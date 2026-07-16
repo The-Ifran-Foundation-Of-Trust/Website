@@ -1,0 +1,87 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/Button";
+import { BookOpen, GraduationCap, ShieldCheck } from "lucide-react";
+
+interface LoginOptionsProps {
+  onSelect: (role: "teacher" | "student" | "admin") => void;
+}
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.15 },
+  },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 12 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 300, damping: 24 },
+  },
+};
+
+export function LoginOptions({ onSelect }: LoginOptionsProps) {
+  return (
+    <div className="w-full h-full flex flex-col justify-center px-8 md:px-14">
+      <motion.div
+        initial={{ opacity: 0, y: -15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2">
+          Sign In to TIFT
+        </h1>
+        <p className="text-gray-500 mb-10 text-sm leading-relaxed">
+          Select your role to access the management portal.
+        </p>
+      </motion.div>
+
+      <motion.div
+        variants={container}
+        initial="hidden"
+        animate="show"
+        className="flex flex-col space-y-3"
+      >
+        <motion.div variants={item}>
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full justify-start px-5 group"
+            onClick={() => onSelect("teacher")}
+          >
+            <BookOpen className="mr-4 h-5 w-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
+            <span>Teacher Login</span>
+          </Button>
+        </motion.div>
+
+        <motion.div variants={item}>
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full justify-start px-5 group"
+            onClick={() => onSelect("student")}
+          >
+            <GraduationCap className="mr-4 h-5 w-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
+            <span>Student Login</span>
+          </Button>
+        </motion.div>
+
+        <motion.div variants={item} className="pt-3">
+          <Button
+            variant="ghost"
+            className="w-full justify-start px-5 text-xs group"
+            onClick={() => onSelect("admin")}
+          >
+            <ShieldCheck className="mr-4 h-4 w-4 opacity-60 group-hover:opacity-100 transition-opacity" />
+            <span>Admin Login</span>
+          </Button>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
