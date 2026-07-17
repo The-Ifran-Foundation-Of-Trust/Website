@@ -1,12 +1,16 @@
 import { AuthCard } from "@/components/auth/AuthCard";
 import { FloatingBlob } from "@/components/background/FloatingBlob";
 import { DecorativeCloud } from "@/components/background/DecorativeCloud";
+import { TopRightAbstract } from "@/components/background/TopRightAbstract";
 
 export default function Home() {
   return (
     <main className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-8 overflow-hidden bg-[#fafafa]">
       {/* Background blobs */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        {/* Abstract shape cloud from top right (Desktop only) */}
+        <TopRightAbstract />
+
         {/* Massive top-left emerald blob */}
         <FloatingBlob
           className="bg-emerald-300 -top-48 -left-48 w-[700px] h-[700px] md:w-[900px] md:h-[900px] opacity-30"

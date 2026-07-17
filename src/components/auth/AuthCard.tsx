@@ -57,6 +57,19 @@ export function AuthCard() {
     setIsAuthenticated(true);
   }, []);
 
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setMousePosition({ x, y });
+  };
+
+  const handleMouseLeave = () => {
+    setMousePosition({ x: 0, y: 0 });
+  };
+
   return (
     <>
       <AnimatePresence>
@@ -68,11 +81,26 @@ export function AuthCard() {
         )}
       </AnimatePresence>
 
-      <div className="w-full max-w-[1100px] mx-auto">
+      <div 
+        className="w-full max-w-[1100px] mx-auto [perspective:2000px]"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+      >
         <motion.div 
           className="glass-card rounded-3xl md:rounded-[2rem] overflow-hidden shadow-glass-lg"
-          animate={{ scale: isAuthenticated ? 0.95 : 1, opacity: isAuthenticated ? 0 : 1 }}
-          transition={{ duration: 0.4, ease: "easeInOut" }}
+          animate={{ 
+            scale: isAuthenticated ? 0.95 : 1, 
+            opacity: isAuthenticated ? 0 : 1,
+            rotateY: mousePosition.x * 10,
+            rotateX: -mousePosition.y * 10,
+          }}
+          transition={{ 
+            duration: 0.4, 
+            ease: "easeOut",
+            rotateY: { type: "spring", stiffness: 100, damping: 30 },
+            rotateX: { type: "spring", stiffness: 100, damping: 30 }
+          }}
+          style={{ transformStyle: "preserve-3d" }}
         >
           <div className="flex flex-col md:flex-row w-full min-h-[580px] md:h-[580px]">
             {/* Left/Form Side */}

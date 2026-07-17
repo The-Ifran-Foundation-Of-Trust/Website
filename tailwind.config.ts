@@ -63,6 +63,7 @@ const config: Config = {
         "blob-float": "blobFloat 20s ease-in-out infinite",
         "blob-float-slow": "blobFloat 30s ease-in-out infinite",
         "fade-in": "fadeIn 0.5s ease-out forwards",
+        "gradient": "gradient 4s ease infinite",
       },
       keyframes: {
         blobFloat: {
@@ -83,6 +84,11 @@ const config: Config = {
           "0%": { opacity: "0", transform: "translateY(10px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        gradient: {
+          "0%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+          "100%": { backgroundPosition: "0% 50%" },
+        }
       },
     },
   },
