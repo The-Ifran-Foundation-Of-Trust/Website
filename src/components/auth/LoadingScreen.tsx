@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 const DEFAULT_MESSAGES = [
   "Preparing your workspace...",
@@ -29,6 +30,9 @@ interface LoadingScreenProps {
 
 export function LoadingScreen({ onComplete, destination = "/dashboard", roleName = "Teacher" }: LoadingScreenProps) {
   const isAdmin = roleName.toLowerCase() === "admin";
+  const isStudent = roleName.toLowerCase() === "student";
+  const isLibrary = roleName.toLowerCase() === "library";
+  
   const messages = isAdmin ? ADMIN_MESSAGES : DEFAULT_MESSAGES;
   const [progress, setProgress] = useState(0);
   const [messageIndex, setMessageIndex] = useState(0);
@@ -71,18 +75,31 @@ export function LoadingScreen({ onComplete, destination = "/dashboard", roleName
     };
   }, [router, destination, onComplete]);
 
+  // Determine background image
+  let bgImage = "/bgs/teacher_bg.jpg";
+  if (isAdmin) bgImage = "/bgs/admin_bg.jpeg";
+  else if (isStudent) bgImage = "/bgs/student_bg.jpeg";
+  else if (isLibrary) bgImage = "/bgs/library_studentbg.jpg";
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-black/40 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-black/60 backdrop-blur-sm"
     >
-      {/* Premium Glass Background */}
+      {/* Role Background Image */}
       <div className="absolute inset-0 z-0">
+        <Image
+          src={bgImage}
+          alt={`${roleName} Background`}
+          fill
+          className="object-cover opacity-30 mix-blend-luminosity scale-105 animate-pulse"
+          priority
+        />
         <motion.div
-          className="absolute -top-1/4 -left-1/4 w-[150%] h-[150%] bg-gradient-to-br from-emerald-900/40 via-emerald-800/20 to-transparent"
+          className="absolute -top-1/4 -left-1/4 w-[150%] h-[150%] bg-gradient-to-br from-emerald-900/40 via-emerald-800/20 to-transparent mix-blend-overlay"
           animate={{ rotate: 360 }}
           transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
         />
@@ -97,19 +114,24 @@ export function LoadingScreen({ onComplete, destination = "/dashboard", roleName
         transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 flex flex-col items-center justify-center p-12 text-center"
       >
+        <div className="relative w-64 h-24 mb-6">
+          <Image
+            src="/bgs/welcome.jpg"
+            alt="Welcome"
+            fill
+            className="object-contain drop-shadow-2xl brightness-110 contrast-125"
+            priority
+          />
+        </div>
+        
         {isAdmin ? (
-          <>
-            <h1 className="text-5xl font-light tracking-widest text-white mb-2">
-              WELCOME
-            </h1>
-            <h2 className="text-xl text-emerald-100/90 font-light mb-12">
-              Preparing Administrator Workspace...
-            </h2>
-          </>
+          <h2 className="text-xl text-emerald-100/90 font-light mb-12">
+            Preparing Administrator Workspace...
+          </h2>
         ) : (
-          <h1 className="text-5xl font-light tracking-tight text-white mb-12">
-            Welcome, {roleName}
-          </h1>
+          <h2 className="text-2xl font-light tracking-tight text-white mb-12 capitalize">
+            {roleName} Portal
+          </h2>
         )}
         
         <div className="h-8 mb-12">
@@ -129,13 +151,13 @@ export function LoadingScreen({ onComplete, destination = "/dashboard", roleName
 
         {/* Progress Display */}
         <div className="flex flex-col items-center space-y-4 w-64">
-          <div className="text-4xl font-extralight text-white tabular-nums tracking-tighter">
+          <div className="text-4xl font-extralight text-white tabular-nums tracking-tighter drop-shadow-lg">
             {progress}%
           </div>
           
-          <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+          <div className="w-full h-1 bg-white/20 rounded-full overflow-hidden shadow-inner">
             <motion.div 
-              className="h-full bg-emerald-400 rounded-full"
+              className="h-full bg-emerald-400 rounded-full shadow-[0_0_10px_rgba(52,211,153,0.7)]"
               style={{ width: `${progress}%` }}
               layout
             />
