@@ -1,0 +1,121 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Check, X, Loader2, AlertCircle } from "lucide-react";
+import { AcceptApplicationModal } from "./AcceptApplicationModal";
+import { api, Application } from "@/lib/api";
+
+export function ApplicationsTable() {
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [selectedApp, setSelectedApp] = useState<Application | null>(null);
+
+  useEffect(() => {
+    const fetchApps = async () => {
+      try {
+        const data = await api.getApplications();
+        setApplications(data);
+      } catch (err) {
+        console.error("Failed to load applications", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchApps();
+  }, []);
+
+  const handleReject = async (appId: number) => {
+    if (confirm("Are you sure you want to reject this application?")) {
+      await api.rejectApplication(appId);
+      setApplications(prev => prev.filter(app => app.id !== appId));
+    }
+  };
+
+  const handleAccepted = (appId: number) => {
+    setApplications(prev => prev.filter(app => app.id !== appId));
+    setSelectedApp(null);
+  };
+
+  return (
+    <div className="w-full flex flex-col h-full space-y-6">
+      <div className="glass-card rounded-3xl overflow-hidden shadow-glass-sm bg-white/60">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-gray-100 bg-gray-50/50">
+                <th className="px-6 py-4 text-sm font-semibold text-gray-900">Username</th>
+                <th className="px-6 py-4 text-sm font-semibold text-gray-900">Requested Class</th>
+                <th className="px-6 py-4 text-sm font-semibold text-gray-900">Description</th>
+                <th className="px-6 py-4 text-sm font-semibold text-gray-900">Date</th>
+                <th className="px-6 py-4 text-sm font-semibold text-gray-900 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-50">
+              {isLoading ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center text-sm text-gray-500">
+                    <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-500 mb-2" />
+                    Loading applications...
+                  </td>
+                </tr>
+              ) : applications.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center text-sm text-gray-500">
+                    <div className="flex flex-col items-center justify-center">
+                      <AlertCircle className="w-8 h-8 text-gray-400 mb-2" />
+                      <p>No pending applications.</p>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                applications.map((app) => (
+                  <tr key={app.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-gray-900">{app.username}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className="px-3 py-1 inline-flex text-xs leading-5 font-medium rounded-full bg-blue-50 text-blue-700">
+                        {app.class}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
+                      {app.description || "No description provided."}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {app.date}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                      <button 
+                        onClick={() => setSelectedApp(app)}
+                        className="inline-flex items-center justify-center px-3 py-1.5 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition-colors font-medium"
+                      >
+                        <Check className="w-4 h-4 mr-1.5" />
+                        Accept
+                      </button>
+                      <button 
+                        onClick={() => handleReject(app.id)}
+                        className="inline-flex items-center justify-center px-3 py-1.5 text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-700 rounded-lg transition-colors font-medium"
+                      >
+                        <X className="w-4 h-4 mr-1.5" />
+                        Reject
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {selectedApp && (
+        <AcceptApplicationModal 
+          isOpen={!!selectedApp} 
+          onClose={() => setSelectedApp(null)} 
+          application={selectedApp} 
+          onSuccess={() => handleAccepted(selectedApp.id)}
+        />
+      )}
+    </div>
+  );
+}

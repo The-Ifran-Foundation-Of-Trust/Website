@@ -1,0 +1,149 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Image as ImageIcon, Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
+
+export default function StudentStatsPage() {
+  const [period, setPeriod] = useState<"week" | "month">("month");
+  const [calendarData, setCalendarData] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCalendar = async () => {
+      setIsLoading(true);
+      try {
+        const data = await api.getStudentAttendanceCalendar(period);
+        setCalendarData(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchCalendar();
+  }, [period]);
+
+  const currentMonth = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  return (
+    <div className="w-full max-w-6xl mx-auto space-y-8 fade-in h-full flex flex-col">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 shrink-0">
+        <div>
+          <div className="flex items-center space-x-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+              <ImageIcon className="w-5 h-5 text-emerald-600" />
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Image Stats</h1>
+          </div>
+          <p className="text-gray-500">
+            Printable attendance reports and detailed calendar view.
+          </p>
+        </div>
+        
+        {/* Toggle */}
+        <div className="flex p-1 bg-white border border-gray-200 rounded-xl shadow-sm">
+          <button
+            onClick={() => setPeriod("week")}
+            className={`px-4 py-2 text-sm font-medium rounded-lg transition-all ${
+              period === "week" ? "bg-emerald-500 text-white shadow-sm" : "text-gray-500 hover:text-gray-900"
+            }`}
+          >
+            Past 7 Days
+          </button>
+          <button
+            onClick={() => setPeriod("month")}
+            className={`px-4 py-2 text-sm font-medium rounded-lg transition-all ${
+              period === "month" ? "bg-emerald-500 text-white shadow-sm" : "text-gray-500 hover:text-gray-900"
+            }`}
+          >
+            Past Month
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content - Calendar Report */}
+      <div className="relative flex-1 bg-white rounded-3xl shadow-glass-sm border border-gray-100 overflow-hidden flex flex-col min-h-[500px]">
+        {/* Watermark Logo */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+          <img src="/tift_logo.png" alt="Watermark" className="w-96 h-96 object-contain" />
+        </div>
+
+        {/* Report Header */}
+        <div className="relative z-10 px-8 py-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center bg-gray-50/50">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 uppercase tracking-widest">Attendance Report</h2>
+            <p className="text-gray-500 font-medium">{currentMonth}</p>
+          </div>
+          <div className="mt-4 md:mt-0 flex gap-8 text-right">
+            <div>
+              <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Student Name</p>
+              <p className="text-gray-900 font-medium">Rohan Sharma</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Class</p>
+              <p className="text-gray-900 font-medium">Class IX</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Attendance</p>
+              <p className="text-emerald-600 font-bold">85%</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Calendar Grid */}
+        <div className="relative z-10 flex-1 p-8">
+          {isLoading ? (
+            <div className="w-full h-full flex items-center justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-7 gap-4">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+                <div key={day} className="text-center text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">
+                  {day}
+                </div>
+              ))}
+              
+              {/* Dummy padding for first week alignment (simplified) */}
+              <div className="aspect-square rounded-xl border border-dashed border-gray-200"></div>
+              <div className="aspect-square rounded-xl border border-dashed border-gray-200"></div>
+              
+              {calendarData.map((data, index) => (
+                <div 
+                  key={index}
+                  className={`
+                    aspect-square rounded-xl flex flex-col items-center justify-center border transition-all hover:scale-105 cursor-default
+                    ${data.status === 'present' ? 'bg-emerald-50 border-emerald-200' : ''}
+                    ${data.status === 'absent' ? 'bg-orange-50 border-orange-200' : ''}
+                    ${data.status === 'future' ? 'bg-white border-gray-100 text-gray-400' : ''}
+                    ${data.status === 'holiday' ? 'bg-[repeating-linear-gradient(45deg,#f3f4f6,#f3f4f6_10px,#ffffff_10px,#ffffff_20px)] border-gray-200' : ''}
+                  `}
+                >
+                  <span className={`text-lg font-bold ${
+                    data.status === 'present' ? 'text-emerald-600' :
+                    data.status === 'absent' ? 'text-orange-600' :
+                    data.status === 'future' ? 'text-gray-300' : 'text-gray-400'
+                  }`}>
+                    {data.day}
+                  </span>
+                  
+                  {data.status === 'holiday' && (
+                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1">Holiday</span>
+                  )}
+                  {data.status === 'present' && (
+                    <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mt-1">Present</span>
+                  )}
+                  {data.status === 'absent' && (
+                    <span className="text-[10px] font-bold text-orange-600 uppercase tracking-wider mt-1">Absent</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

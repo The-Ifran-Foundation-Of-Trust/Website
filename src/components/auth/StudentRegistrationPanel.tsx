@@ -1,0 +1,182 @@
+"use client";
+
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { ArrowLeft, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
+import { api } from "@/lib/api";
+
+interface StudentRegistrationPanelProps {
+  onBack: () => void;
+}
+
+export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
+
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      username: formData.get("username") as string,
+      description: formData.get("description") as string,
+      class: formData.get("class") as string,
+    };
+
+    try {
+      const response = await api.submitRegistrationApplication(data);
+      if (response.success) {
+        setIsSuccess(true);
+      } else {
+        setError("Failed to submit application.");
+      }
+    } catch (err) {
+      setError("An unexpected error occurred.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isSuccess) {
+    return (
+      <div className="relative w-full h-full flex flex-col justify-center items-center px-8 text-center">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-6"
+        >
+          <CheckCircle2 className="w-10 h-10 text-indigo-600" />
+        </motion.div>
+        <motion.h2 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="text-2xl font-bold text-gray-900 mb-3"
+        >
+          Application Submitted!
+        </motion.h2>
+        <motion.p 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="text-gray-500 mb-8 max-w-sm"
+        >
+          Your registration request has been sent to the administration. You will be able to log in once a teacher accepts your application.
+        </motion.p>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <Button variant="outline" onClick={onBack}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Login
+          </Button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14">
+      {/* Back button */}
+      <motion.div
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        className="absolute top-6 left-6"
+      >
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onBack}
+          className="rounded-full"
+          aria-label="Go back to login"
+          disabled={isLoading}
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+      >
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-6">
+          New Registration
+        </h1>
+        <p className="text-gray-500 mb-8 text-sm">
+          Submit an application to join the institute.
+        </p>
+      </motion.div>
+
+      <motion.form
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="space-y-4"
+        onSubmit={handleSubmit}
+      >
+        <Input
+          id="reg-username"
+          name="username"
+          label="Desired Username"
+          placeholder="e.g. rohan_sharma"
+          required
+          disabled={isLoading}
+        />
+        
+        <Input
+          id="reg-desc"
+          name="description"
+          label="Brief Description (Optional)"
+          placeholder="Why do you want to join?"
+          type="text"
+          disabled={isLoading}
+        />
+
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium text-gray-700">Class</label>
+          <select 
+            name="class"
+            className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm transition-shadow appearance-none"
+            required
+            defaultValue=""
+            disabled={isLoading}
+          >
+            <option value="" disabled>Select Class...</option>
+            <option value="Class VI">Class VI</option>
+            <option value="Class IX">Class IX</option>
+            <option value="Class XI">Class XI</option>
+          </select>
+        </div>
+
+        {error && <p className="text-sm text-red-500">{error}</p>}
+
+        <div className="pt-2">
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full group"
+            type="submit"
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                Submit Application
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </>
+            )}
+          </Button>
+        </div>
+      </motion.form>
+    </div>
+  );
+}
