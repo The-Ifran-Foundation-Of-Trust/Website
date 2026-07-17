@@ -1,0 +1,92 @@
+// Prisma schema file for TIFT Management Portal
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Student {
+  id            Int                @id @default(autoincrement())
+  rollNo        String?            @unique
+  name          String
+  username      String             @unique
+  email         String             @unique
+  class         String
+  createdAt     DateTime           @default(now())
+  
+  // Relations
+  attendance    AttendanceRecord[]
+  libraryVisits LibraryVisit[]
+
+  // Index for filtering student directories by class
+  @@index([class])
+}
+
+model AttendanceRecord {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  status    String   // "PRESENT", "ABSENT", "HOLIDAY"
+  remarks   String?
+  createdAt DateTime @default(now())
+
+  // Prevent multiple records for the same student on the same day
+  @@unique([studentId, date])
+  
+  // Compound index for calendar range lookups and streak calculations
+  @@index([studentId, date])
+}
+
+model EnrollmentApplication {
+  id          Int      @id @default(autoincrement())
+  username    String
+  description String
+  class       String
+  date        DateTime @db.Date
+  status      String   // "pending", "accepted", "rejected"
+  createdAt   DateTime @default(now())
+
+  // Index for teacher registration queues
+  @@index([status])
+  @@index([class])
+}
+
+model VerificationRequest {
+  id        Int      @id @default(autoincrement())
+  name      String
+  username  String   @unique
+  email     String   @unique
+  password  String
+  role      String   // "TEACHER", "LIBRARY_STUDENT"
+  status    String   // "pending", "approved", "rejected"
+  createdAt DateTime @default(now())
+
+  // Compound index for administrative queues
+  @@index([status, role])
+}
+
+model LibraryVisit {
+  id           Int      @id @default(autoincrement())
+  studentId    Int
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  visitDate    DateTime @db.Date
+  hoursStudied Float
+  createdAt    DateTime @default(now())
+
+  // Compound index for student library stats and visits history
+  @@index([studentId, visitDate])
+}
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+
+  // Descending index for sorting news feeds
+  @@index([createdAt(sort: Desc)])
+}
