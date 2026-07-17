@@ -29,7 +29,7 @@ export const api = {
   /**
    * Authenticate a user
    */
-  async login(credentials: any) {
+  async login(credentials: any): Promise<{ success: boolean; token?: string; message?: string }> {
     console.log("Mock API Call: login", credentials);
     await new Promise(resolve => setTimeout(resolve, 800));
     return { success: true, token: "mock_jwt_token_12345" };

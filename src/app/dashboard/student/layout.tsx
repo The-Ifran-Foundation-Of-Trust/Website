@@ -1,7 +1,7 @@
 "use client";
 
 import { StudentSidebar } from "@/components/dashboard/StudentSidebar";
-import { DecorativeCloud } from "@/components/dashboard/DecorativeCloud";
+import { DecorativeCloud } from "@/components/background/DecorativeCloud";
 
 export default function StudentLayout({
   children,
@@ -11,9 +11,7 @@ export default function StudentLayout({
   return (
     <div className="flex h-screen bg-[#FAFAFA] overflow-hidden relative selection:bg-emerald-100 selection:text-emerald-900">
       {/* Background abstract decorations */}
-      <DecorativeCloud color="emerald" className="top-[-10%] left-[-5%] opacity-30 animate-pulse-slow" />
-      <DecorativeCloud color="blue" className="bottom-[-20%] right-[-10%] opacity-20" />
-      <DecorativeCloud color="purple" className="top-[30%] right-[20%] w-[30vw] h-[30vw] opacity-10 blur-[120px]" />
+      <DecorativeCloud />
       
       <StudentSidebar />
       
