@@ -1,7 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ChevronRight, BarChart2, Award, User } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronRight, BarChart2, Award, User, Search } from "lucide-react";
 
 const MOCK_PEERS = [
   { id: 1, name: "Ahmed Khan", username: "ahmed_k", rank: 1, streak: "45 Days", hours: 120 },
@@ -12,9 +13,17 @@ const MOCK_PEERS = [
 ];
 
 export default function LibraryStudentsPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filtered = MOCK_PEERS.filter(p => 
+    searchTerm === "" || 
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    p.username.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center text-sm text-gray-500 font-medium">
             <span className="text-gray-400">Dashboard</span>
@@ -31,13 +40,38 @@ export default function LibraryStudentsPage() {
         </div>
       </div>
 
+      {/* Search and Rank Section */}
+      <motion.div 
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="flex flex-col gap-4 mb-8"
+      >
+        <div className="relative max-w-md w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <input 
+            type="text" 
+            placeholder="Search students..." 
+            className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all shadow-sm bg-white"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <p className="text-sm font-medium text-gray-600 flex items-center">
+          <Award className="w-4 h-4 mr-1.5 text-blue-600" />
+          - your rank #14
+        </p>
+      </motion.div>
+
       <div className="space-y-4">
-        {MOCK_PEERS.map((peer, i) => (
-          <motion.div 
-            key={peer.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
+        <AnimatePresence>
+          {filtered.map((peer, i) => (
+            <motion.div 
+              key={peer.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ delay: i * 0.05 }}
             className={`rounded-2xl border shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow ${
               peer.username === 'rohan_lib' ? 'bg-blue-50/50 border-blue-200' : 'bg-white border-gray-100'
             }`}
@@ -81,6 +115,7 @@ export default function LibraryStudentsPage() {
             </div>
           </motion.div>
         ))}
+        </AnimatePresence>
       </div>
     </div>
   );

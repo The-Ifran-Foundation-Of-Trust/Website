@@ -12,7 +12,7 @@ import {
   Tooltip, 
   ResponsiveContainer
 } from 'recharts';
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const weeklyStatsData = [
   { name: 'Mon', hours: 2.5 },
@@ -26,6 +26,22 @@ const weeklyStatsData = [
 
 export default function LibraryDashboardPage() {
   const [marked, setMarked] = useState(false);
+
+  useEffect(() => {
+    // Check local storage for today's attendance in IST
+    const lastMarkedDate = localStorage.getItem("libraryAttendanceDate");
+    const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
+    
+    if (lastMarkedDate === todayIST) {
+      setMarked(true);
+    }
+  }, []);
+
+  const handleMarkAttendance = () => {
+    const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
+    localStorage.setItem("libraryAttendanceDate", todayIST);
+    setMarked(true);
+  };
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-12">
@@ -58,7 +74,7 @@ export default function LibraryDashboardPage() {
         <Button 
           variant="primary" 
           size="lg"
-          onClick={() => setMarked(true)}
+          onClick={handleMarkAttendance}
           disabled={marked}
           className={`flex-1 flex items-center justify-center ${marked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'} shadow-sm`}
         >

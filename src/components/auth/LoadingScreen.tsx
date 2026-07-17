@@ -114,9 +114,9 @@ export function LoadingScreen({ onComplete, destination = "/dashboard", roleName
         transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 flex flex-col items-center justify-center p-12 text-center"
       >
-        <div className="relative w-64 h-24 mb-6">
+        <div className="relative w-80 h-32 md:w-96 md:h-40 mb-6">
           <Image
-            src="/bgs/welcome.jpg"
+            src="/bgs/welcome2.png"
             alt="Welcome"
             fill
             className="object-contain drop-shadow-2xl brightness-110 contrast-125"
