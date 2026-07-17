@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { motion } from "framer-motion";
 import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid, ClipboardList } from "lucide-react";
 import Link from "next/link";
@@ -57,6 +58,9 @@ export function Sidebar() {
       </nav>
 
       <div className="px-4 mt-auto space-y-4">
+        <div className="mb-2">
+          <ThemeToggle />
+        </div>
         {/* Profile Card */}
         <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center space-x-3">
           <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">

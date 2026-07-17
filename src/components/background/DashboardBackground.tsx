@@ -93,7 +93,7 @@ export function DashboardBackground({ role }: DashboardBackgroundProps) {
     <div className="absolute inset-0 pointer-events-none overflow-hidden bg-[#FAFAFA]/50 -z-10">
       {/* Light mesh grid overlay */}
       <div 
-        className="absolute inset-0 opacity-[0.03]"
+        className="absolute inset-0 opacity-[0.03] mesh-grid"
         style={{
           backgroundImage: `linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)`,
           backgroundSize: '32px 32px'

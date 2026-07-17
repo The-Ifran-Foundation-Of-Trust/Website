@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -69,6 +70,10 @@ export function AdminSidebar() {
           );
         })}
       </nav>
+
+      <div className="px-4 mb-2">
+        <ThemeToggle />
+      </div>
 
       {/* Profile Card Bottom Section */}
       <div className="p-4 border-t border-gray-100 bg-gray-50/50">

@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -59,6 +60,10 @@ export function LibrarySidebar() {
           );
         })}
       </nav>
+
+      <div className="px-4 mb-2">
+        <ThemeToggle />
+      </div>
 
       {/* Profile Card Bottom Section */}
       <div className="p-4 border-t border-gray-100 bg-gray-50/50">

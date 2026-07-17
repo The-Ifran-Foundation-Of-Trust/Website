@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -89,6 +90,11 @@ export function StudentSidebar() {
             );
           })}
         </nav>
+
+        {/* Theme Toggle */}
+        <div className={cn("px-4", isCollapsed ? "hidden" : "block")}>
+          <ThemeToggle />
+        </div>
 
         {/* Student Profile Card */}
         <div className="mt-8 space-y-3">
