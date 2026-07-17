@@ -3,7 +3,49 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-export function WelcomePanel() {
+type AuthView = "options" | "teacher" | "student" | "library";
+
+interface WelcomePanelProps {
+  view: AuthView;
+}
+
+export function WelcomePanel({ view }: WelcomePanelProps) {
+  const isOptions = view === "options";
+
+  // Configuration for different views
+  const viewConfig = {
+    options: {
+      title: "Welcome to TIFT",
+      description: "Select your role to access the TIFT Management portal.",
+      image: "/tift_logo.png",
+      alt: "TIFT Management Logo",
+      imageStyle: "object-contain p-4", // Logo should be contained
+    },
+    teacher: {
+      title: "Teacher Portal",
+      description: "Manage your classes, students, and track attendance seamlessly.",
+      image: "/illustration.jpg",
+      alt: "Teacher Illustration",
+      imageStyle: "object-cover",
+    },
+    student: {
+      title: "Student Portal",
+      description: "Access your dashboard, check assignments, and view attendance.",
+      image: "/student_illustration.jpg",
+      alt: "Student Illustration",
+      imageStyle: "object-cover",
+    },
+    library: {
+      title: "Library Portal",
+      description: "Manage digital archives, search books, and track reading progress.",
+      image: "/library_illustration.jpg",
+      alt: "Library Illustration",
+      imageStyle: "object-cover",
+    }
+  };
+
+  const currentConfig = viewConfig[view];
+
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 text-white p-12">
       {/* Decorative glows */}
@@ -21,29 +63,30 @@ export function WelcomePanel() {
       </div>
 
       <motion.div
+        key={view} // Animate on view change
         className="relative z-10 flex flex-col items-center"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
+        transition={{ delay: 0.1, duration: 0.4 }}
       >
         <h2 className="text-4xl font-semibold mb-3 tracking-tight">
-          Welcome Back
+          {currentConfig.title}
         </h2>
         <p className="text-emerald-100/70 mb-10 max-w-xs text-base font-light leading-relaxed">
-          Access your TIFT Management dashboard to manage attendance, classes, and student performance.
+          {currentConfig.description}
         </p>
 
         <motion.div
-          className="relative w-64 h-64 rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/15"
+          className={`relative w-64 h-64 rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/15 ${isOptions ? 'bg-white' : ''}`}
           whileHover={{ scale: 1.03 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-primary-900/30 to-transparent z-10 pointer-events-none" />
+          {!isOptions && <div className="absolute inset-0 bg-gradient-to-t from-primary-900/30 to-transparent z-10 pointer-events-none" />}
           <Image
-            src="/illustration.jpg"
-            alt="Education Illustration — Teacher with students in a classroom"
+            src={currentConfig.image}
+            alt={currentConfig.alt}
             fill
-            className="object-cover"
+            className={currentConfig.imageStyle}
             priority
           />
         </motion.div>
@@ -52,7 +95,7 @@ export function WelcomePanel() {
           className="mt-8 text-xs text-emerald-200/40 tracking-wide uppercase"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
+          transition={{ delay: 0.5 }}
         >
           TIFT Management System
         </motion.p>

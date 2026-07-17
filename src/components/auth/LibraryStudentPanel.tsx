@@ -1,0 +1,143 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
+
+interface LibraryStudentPanelProps {
+  onBack: () => void;
+}
+
+export function LibraryStudentPanel({ onBack }: LibraryStudentPanelProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
+
+    const formData = new FormData(e.currentTarget);
+    const libraryId = formData.get("libraryId") as string;
+    const password = formData.get("password") as string;
+
+    try {
+      const response = await api.login({
+        idOrEmail: libraryId,
+        passwordOrPin: password,
+        role: "library"
+      });
+
+      if (response.success) {
+        // TODO: Redirect to library dashboard
+        console.log("Library Student logged in:", response);
+      } else {
+        setError(response.message || "Login failed");
+      }
+    } catch (err) {
+      setError("An unexpected error occurred.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14">
+      {/* Back button */}
+      <motion.div
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        className="absolute top-6 left-6"
+      >
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onBack}
+          className="rounded-full"
+          aria-label="Go back to role selection"
+          disabled={isLoading}
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+      >
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-6">
+          Library Portal
+        </h1>
+        <p className="text-gray-500 mb-8 text-sm">
+          Enter your Library ID to access the digital archives.
+        </p>
+      </motion.div>
+
+      <motion.form
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="space-y-5"
+        onSubmit={handleSubmit}
+      >
+        <Input
+          id="library-id"
+          name="libraryId"
+          label="Library Card ID"
+          placeholder="e.g. L-123456"
+          autoComplete="username"
+          required
+          disabled={isLoading}
+        />
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between ml-1">
+            <label
+              htmlFor="library-pin"
+              className="block text-sm font-medium text-gray-600"
+            >
+              PIN / Password
+            </label>
+            <button
+              type="button"
+              className="text-xs text-gray-400 hover:text-primary-600 transition-colors"
+            >
+              Forgot PIN?
+            </button>
+          </div>
+          <Input
+            id="library-pin"
+            name="password"
+            placeholder="••••••••"
+            type="password"
+            autoComplete="current-password"
+            required
+            disabled={isLoading}
+            error={error}
+          />
+        </div>
+
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full mt-2 group"
+          type="submit"
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <>
+              Continue
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </>
+          )}
+        </Button>
+      </motion.form>
+    </div>
+  );
+}

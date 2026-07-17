@@ -2,10 +2,10 @@
 
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
-import { BookOpen, GraduationCap, ShieldCheck } from "lucide-react";
+import { BookOpen, GraduationCap, Library } from "lucide-react";
 
 interface LoginOptionsProps {
-  onSelect: (role: "teacher" | "student" | "admin") => void;
+  onSelect: (role: "teacher" | "student" | "library") => void;
 }
 
 const container = {
@@ -71,14 +71,15 @@ export function LoginOptions({ onSelect }: LoginOptionsProps) {
           </Button>
         </motion.div>
 
-        <motion.div variants={item} className="pt-3">
+        <motion.div variants={item}>
           <Button
-            variant="ghost"
-            className="w-full justify-start px-5 text-xs group"
-            onClick={() => onSelect("admin")}
+            variant="outline"
+            size="lg"
+            className="w-full justify-start px-5 group"
+            onClick={() => onSelect("library")}
           >
-            <ShieldCheck className="mr-4 h-4 w-4 opacity-60 group-hover:opacity-100 transition-opacity" />
-            <span>Admin Login</span>
+            <Library className="mr-4 h-5 w-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
+            <span>Library Student Login</span>
           </Button>
         </motion.div>
       </motion.div>

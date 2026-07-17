@@ -6,10 +6,9 @@ import { LoginOptions } from "./LoginOptions";
 import { WelcomePanel } from "./WelcomePanel";
 import { TeacherPanel } from "./TeacherPanel";
 import { StudentPanel } from "./StudentPanel";
-import { Button } from "@/components/ui/Button";
-import { ArrowLeft } from "lucide-react";
+import { LibraryStudentPanel } from "./LibraryStudentPanel";
 
-type AuthView = "options" | "teacher" | "student" | "admin";
+type AuthView = "options" | "teacher" | "student" | "library";
 
 const panelTransition = {
   type: "spring" as const,
@@ -39,7 +38,7 @@ export function AuthCard() {
 
   const isFlipped = view !== "options";
 
-  const handleSelect = useCallback((role: "teacher" | "student" | "admin") => {
+  const handleSelect = useCallback((role: "teacher" | "student" | "library") => {
     setDirection(1);
     setView(role);
   }, []);
@@ -106,33 +105,18 @@ export function AuthCard() {
                 </motion.div>
               )}
 
-              {view === "admin" && (
+              {view === "library" && (
                 <motion.div
-                  key="admin"
+                  key="library"
                   custom={direction}
                   variants={contentVariants}
                   initial="enter"
                   animate="center"
                   exit="exit"
                   transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="w-full h-full flex flex-col items-center justify-center p-12 text-center"
+                  className="w-full h-full"
                 >
-                  <motion.div
-                    initial={{ scale: 0.9 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 0.1 }}
-                  >
-                    <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                      Admin Portal
-                    </h2>
-                    <p className="text-gray-500 mb-8 text-sm">
-                      This section is currently under construction.
-                    </p>
-                    <Button variant="outline" onClick={handleBack}>
-                      <ArrowLeft className="mr-2 h-4 w-4" />
-                      Go Back
-                    </Button>
-                  </motion.div>
+                  <LibraryStudentPanel onBack={handleBack} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -145,7 +129,7 @@ export function AuthCard() {
             className="w-full md:w-1/2 min-h-[300px] md:min-h-0 relative"
             style={{ order: isFlipped ? 1 : 2 }}
           >
-            <WelcomePanel />
+            <WelcomePanel view={view} />
           </motion.div>
         </div>
       </div>

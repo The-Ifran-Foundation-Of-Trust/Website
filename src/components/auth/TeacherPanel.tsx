@@ -1,15 +1,49 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
 
 interface TeacherPanelProps {
   onBack: () => void;
 }
 
 export function TeacherPanel({ onBack }: TeacherPanelProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
+
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+
+    try {
+      const response = await api.login({
+        idOrEmail: email,
+        passwordOrPin: password,
+        role: "teacher"
+      });
+
+      if (response.success) {
+        // TODO: Redirect to teacher dashboard
+        console.log("Teacher logged in:", response);
+      } else {
+        setError(response.message || "Login failed");
+      }
+    } catch (err) {
+      setError("An unexpected error occurred.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14">
       {/* Back button */}
@@ -24,6 +58,7 @@ export function TeacherPanel({ onBack }: TeacherPanelProps) {
           onClick={onBack}
           className="rounded-full"
           aria-label="Go back to role selection"
+          disabled={isLoading}
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
@@ -47,14 +82,17 @@ export function TeacherPanel({ onBack }: TeacherPanelProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
         className="space-y-5"
-        onSubmit={(e) => e.preventDefault()}
+        onSubmit={handleSubmit}
       >
         <Input
           id="teacher-email"
+          name="email"
           label="Email address"
           placeholder="teacher@tift.edu"
           type="email"
           autoComplete="email"
+          required
+          disabled={isLoading}
         />
 
         <div className="space-y-1.5">
@@ -74,9 +112,13 @@ export function TeacherPanel({ onBack }: TeacherPanelProps) {
           </div>
           <Input
             id="teacher-password"
+            name="password"
             placeholder="••••••••"
             type="password"
             autoComplete="current-password"
+            required
+            disabled={isLoading}
+            error={error}
           />
         </div>
 
@@ -85,9 +127,16 @@ export function TeacherPanel({ onBack }: TeacherPanelProps) {
           size="lg"
           className="w-full mt-2 group"
           type="submit"
+          disabled={isLoading}
         >
-          Continue
-          <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+          {isLoading ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <>
+              Continue
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </>
+          )}
         </Button>
       </motion.form>
     </div>
