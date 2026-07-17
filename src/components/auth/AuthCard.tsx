@@ -9,8 +9,9 @@ import { StudentPanel } from "./StudentPanel";
 import { LibraryStudentPanel } from "./LibraryStudentPanel";
 import { LoadingScreen } from "./LoadingScreen";
 import { StudentRegistrationPanel } from "./StudentRegistrationPanel";
+import { RegistrationPanel } from "./RegistrationPanel";
 
-export type AuthView = "options" | "teacher" | "student" | "library" | "register";
+export type AuthView = "options" | "teacher" | "student" | "library" | "register" | "register-teacher" | "register-library";
 
 const panelTransition = {
   type: "spring" as const,
@@ -107,7 +108,11 @@ export function AuthCard() {
                     transition={{ duration: 0.25, ease: "easeOut" }}
                     className="w-full h-full"
                   >
-                    <TeacherPanel onBack={handleBack} onLoginSuccess={handleLoginSuccess} />
+                    <TeacherPanel 
+                      onBack={handleBack} 
+                      onLoginSuccess={handleLoginSuccess} 
+                      onRegister={() => { setDirection(1); setView("register-teacher"); }}
+                    />
                   </motion.div>
                 )}
 
@@ -130,6 +135,24 @@ export function AuthCard() {
                   </motion.div>
                 )}
 
+                {view === "library" && (
+                  <motion.div
+                    key="library"
+                    custom={direction}
+                    variants={contentVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full"
+                  >
+                    <LibraryStudentPanel 
+                      onBack={handleBack} 
+                      onRegister={() => { setDirection(1); setView("register-library"); }}
+                    />
+                  </motion.div>
+                )}
+
                 {view === "register" && (
                   <motion.div
                     key="register"
@@ -147,9 +170,9 @@ export function AuthCard() {
                   </motion.div>
                 )}
 
-                {view === "library" && (
+                {view === "register-teacher" && (
                   <motion.div
-                    key="library"
+                    key="register-teacher"
                     custom={direction}
                     variants={contentVariants}
                     initial="enter"
@@ -158,7 +181,28 @@ export function AuthCard() {
                     transition={{ duration: 0.25, ease: "easeOut" }}
                     className="w-full h-full"
                   >
-                    <LibraryStudentPanel onBack={handleBack} />
+                    <RegistrationPanel 
+                      role="teacher"
+                      onBack={() => { setDirection(-1); setView("teacher"); }} 
+                    />
+                  </motion.div>
+                )}
+
+                {view === "register-library" && (
+                  <motion.div
+                    key="register-library"
+                    custom={direction}
+                    variants={contentVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full"
+                  >
+                    <RegistrationPanel 
+                      role="library"
+                      onBack={() => { setDirection(-1); setView("library"); }} 
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>

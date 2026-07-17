@@ -29,6 +29,18 @@ export const api = {
   /**
    * Authenticate a user
    */
+  async submitTeacherRegistration(data: any) {
+    console.log("Mock API: submitTeacherRegistration", data);
+    await new Promise(r => setTimeout(r, 800));
+    return { success: true };
+  },
+
+  async submitLibraryStudentRegistration(data: any) {
+    console.log("Mock API: submitLibraryStudentRegistration", data);
+    await new Promise(r => setTimeout(r, 800));
+    return { success: true };
+  },
+
   async login(credentials: any): Promise<{ success: boolean; token?: string; message?: string }> {
     console.log("Mock API Call: login", credentials);
     await new Promise(resolve => setTimeout(resolve, 800));

@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-type AuthView = "options" | "teacher" | "student" | "library" | "register";
+type AuthView = "options" | "teacher" | "student" | "library" | "register" | "register-teacher" | "register-library";
 
 interface WelcomePanelProps {
   view: AuthView;
@@ -28,6 +28,14 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
       imageStyle: "object-cover",
       bgClass: "",
     },
+    "register-teacher": {
+      title: "Teacher Registration",
+      description: "Apply to join the faculty. Your request will be reviewed by an administrator.",
+      image: "/illustration.jpg",
+      alt: "Teacher Illustration",
+      imageStyle: "object-cover",
+      bgClass: "",
+    },
     student: {
       title: "Student Portal",
       description: "Access your dashboard, check assignments, and view attendance.",
@@ -47,6 +55,14 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
     library: {
       title: "Library Portal",
       description: "Manage digital archives, search books, and track reading progress.",
+      image: "/library_student.png",
+      alt: "Library Illustration",
+      imageStyle: "object-contain p-4 scale-90",
+      bgClass: "bg-white",
+    },
+    "register-library": {
+      title: "Library Access",
+      description: "Register for library access to view our digital archives.",
       image: "/library_student.png",
       alt: "Library Illustration",
       imageStyle: "object-contain p-4 scale-90",

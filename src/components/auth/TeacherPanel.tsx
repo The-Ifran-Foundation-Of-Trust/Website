@@ -10,9 +10,10 @@ import { api } from "@/lib/api";
 interface TeacherPanelProps {
   onBack: () => void;
   onLoginSuccess: () => void;
+  onRegister: () => void;
 }
 
-export function TeacherPanel({ onBack, onLoginSuccess }: TeacherPanelProps) {
+export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -73,7 +74,7 @@ export function TeacherPanel({ onBack, onLoginSuccess }: TeacherPanelProps) {
           Teacher Portal
         </h1>
         <p className="text-gray-500 mb-8 text-sm">
-          Enter your credentials to access your classes.
+          Enter your credentials to access your dashboard.
         </p>
       </motion.div>
 
@@ -81,15 +82,15 @@ export function TeacherPanel({ onBack, onLoginSuccess }: TeacherPanelProps) {
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="space-y-5"
+        className="space-y-4"
         onSubmit={handleSubmit}
       >
         <Input
           id="teacher-username"
           name="username"
           label="Username"
-          placeholder="teacher_username"
-          type="text"
+          placeholder="e.g. jsmith_math"
+          autoComplete="username"
           required
           disabled={isLoading}
         />
@@ -131,22 +132,35 @@ export function TeacherPanel({ onBack, onLoginSuccess }: TeacherPanelProps) {
           />
         </div>
 
-        <Button
-          variant="primary"
-          size="lg"
-          className="w-full mt-2 group"
-          type="submit"
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <>
-              Continue
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </>
-          )}
-        </Button>
+        <div className="pt-2 space-y-3">
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full group"
+            type="submit"
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                Login
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </>
+            )}
+          </Button>
+
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full"
+            type="button"
+            onClick={onRegister}
+            disabled={isLoading}
+          >
+            Apply for Registration
+          </Button>
+        </div>
       </motion.form>
     </div>
   );

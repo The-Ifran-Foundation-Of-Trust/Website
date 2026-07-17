@@ -9,9 +9,10 @@ import { api } from "@/lib/api";
 
 interface LibraryStudentPanelProps {
   onBack: () => void;
+  onRegister: () => void;
 }
 
-export function LibraryStudentPanel({ onBack }: LibraryStudentPanelProps) {
+export function LibraryStudentPanel({ onBack, onRegister }: LibraryStudentPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,7 +29,7 @@ export function LibraryStudentPanel({ onBack }: LibraryStudentPanelProps) {
       const response = await api.login({
         idOrEmail: libraryId,
         passwordOrPin: password,
-        role: "library"
+        role: "library_student"
       });
 
       if (response.success) {
@@ -73,7 +74,7 @@ export function LibraryStudentPanel({ onBack }: LibraryStudentPanelProps) {
           Library Portal
         </h1>
         <p className="text-gray-500 mb-8 text-sm">
-          Enter your Library ID to access the digital archives.
+          Enter your Library ID to access the reading lounge.
         </p>
       </motion.div>
 
@@ -87,8 +88,8 @@ export function LibraryStudentPanel({ onBack }: LibraryStudentPanelProps) {
         <Input
           id="library-id"
           name="libraryId"
-          label="Library Card ID"
-          placeholder="e.g. L-123456"
+          label="Library ID"
+          placeholder="e.g. LIB-8822"
           autoComplete="username"
           required
           disabled={isLoading}
@@ -121,22 +122,35 @@ export function LibraryStudentPanel({ onBack }: LibraryStudentPanelProps) {
           />
         </div>
 
-        <Button
-          variant="primary"
-          size="lg"
-          className="w-full mt-2 group"
-          type="submit"
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <>
-              Continue
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </>
-          )}
-        </Button>
+        <div className="pt-2 space-y-3">
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full group"
+            type="submit"
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                Continue
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </>
+            )}
+          </Button>
+
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full"
+            type="button"
+            onClick={onRegister}
+            disabled={isLoading}
+          >
+            Apply for Registration
+          </Button>
+        </div>
       </motion.form>
     </div>
   );
