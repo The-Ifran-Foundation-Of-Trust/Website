@@ -16,16 +16,23 @@ interface LibraryStudentPanelProps {
 export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: LibraryStudentPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
+    const formData = new FormData(e.currentTarget);
+    const libraryId = formData.get("libraryId") as string;
+    const password = formData.get("password") as string;
+
     try {
-      // Simulate network request without relying on api.ts
-      await new Promise(resolve => setTimeout(resolve, 800));
-      onLoginSuccess();
+      const response = await api.login({ username: libraryId, password, role: "library_student" });
+      if (response.success) {
+        onLoginSuccess();
+      } else {
+        setError(response.message || "Invalid Library ID or PIN.");
+        setIsLoading(false);
+      }
     } catch (err) {
       setError("An unexpected error occurred.");
       setIsLoading(false);

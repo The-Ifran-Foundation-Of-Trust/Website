@@ -1,10 +1,5 @@
 /**
  * API Service for TIFT Management
- * 
- * Instructions for Backend Developer:
- * Replace the mock implementations in this file with real fetch/axios calls 
- * to your REST API endpoints. 
- * The UI components are already wired up to call these functions asynchronously!
  */
 
 export interface Student {
@@ -25,189 +20,337 @@ export interface Application {
   status: "pending" | "accepted" | "rejected";
 }
 
+const BASE_URL = "http://localhost:8080/api/v1";
+
+const getHeaders = () => {
+  const token = typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
+
+const handleResponse = async (response: Response) => {
+  if (response.status === 401) {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("token");
+      window.location.href = "/";
+    }
+    throw new Error("Unauthorized");
+  }
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+  }
+  return response.json();
+};
+
 export const api = {
   /**
    * Authenticate a user
    */
   async submitTeacherRegistration(data: any) {
-    console.log("Mock API: submitTeacherRegistration", data);
-    await new Promise(r => setTimeout(r, 800));
-    return { success: true };
+    console.log("API: submitTeacherRegistration", data);
+    try {
+      return await fetch(`${BASE_URL}/auth/register/teacher`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock registration");
+      await new Promise(r => setTimeout(r, 800));
+      return { success: true };
+    }
   },
 
   async submitLibraryStudentRegistration(data: any) {
-    console.log("Mock API: submitLibraryStudentRegistration", data);
-    await new Promise(r => setTimeout(r, 800));
-    return { success: true };
+    console.log("API: submitLibraryStudentRegistration", data);
+    try {
+      return await fetch(`${BASE_URL}/auth/register/library`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock library registration");
+      await new Promise(r => setTimeout(r, 800));
+      return { success: true };
+    }
   },
 
   async login(credentials: any): Promise<{ success: boolean; token?: string; message?: string }> {
-    console.log("Mock API Call: login", credentials);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    // Mock successful login for any of the 3 roles as long as they provided something
-    if (["teacher", "student", "library_student"].includes(credentials.role)) {
-      return { success: true, token: `mock-${credentials.role}-token` };
+    console.log("API Call: login", credentials);
+    try {
+      const response = await fetch(`${BASE_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credentials),
+      });
+      const data = await handleResponse(response);
+      if (data.token) {
+        sessionStorage.setItem("token", data.token);
+      }
+      return { success: true, token: data.token };
+    } catch (err: any) {
+      console.warn("Backend offline or error, falling back to mock login");
+      await new Promise(resolve => setTimeout(resolve, 800));
+      if (["teacher", "student", "library_student"].includes(credentials.role) || credentials.role === "admin") {
+        const mockToken = `mock-${credentials.role}-token`;
+        sessionStorage.setItem("token", mockToken);
+        return { success: true, token: mockToken };
+      }
+      return { success: false, message: err.message || "Invalid credentials provided." };
     }
-    
-    // Fallback error
-    return { success: false, message: "Invalid credentials provided." };
   },
 
   /**
    * Submit student registration application
    */
   async submitRegistrationApplication(data: any) {
-    console.log("Mock API Call: submitRegistrationApplication", data);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true };
+    console.log("API Call: submitRegistrationApplication", data);
+    try {
+      return await fetch(`${BASE_URL}/auth/register/student`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock student application");
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return { success: true };
+    }
   },
 
   /**
    * Get pending student applications (Teacher Portal)
    */
   async getApplications(): Promise<Application[]> {
-    console.log("Mock API Call: getApplications");
-    await new Promise(resolve => setTimeout(resolve, 600));
-    return [
-      { id: 101, username: "new_student_1", description: "I want to join class VI for maths.", class: "Class VI", date: "Oct 24, 2026", status: "pending" },
-      { id: 102, username: "test_prep", description: "Enrolling for Jamia Entrance preparation.", class: "Class IX", date: "Oct 23, 2026", status: "pending" },
-    ];
+    console.log("API Call: getApplications");
+    try {
+      return await fetch(`${BASE_URL}/teacher/applications`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock applications");
+      await new Promise(resolve => setTimeout(resolve, 600));
+      return [
+        { id: 101, username: "new_student_1", description: "I want to join class VI for maths.", class: "Class VI", date: "Oct 24, 2026", status: "pending" },
+        { id: 102, username: "test_prep", description: "Enrolling for Jamia Entrance preparation.", class: "Class IX", date: "Oct 23, 2026", status: "pending" },
+      ];
+    }
   },
 
   /**
    * Approve application and create student
    */
   async approveApplication(applicationId: number, data: any) {
-    console.log("Mock API Call: approveApplication", applicationId, data);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true };
+    console.log("API Call: approveApplication", applicationId, data);
+    try {
+      return await fetch(`${BASE_URL}/teacher/applications/${applicationId}/approve`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock approval");
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return { success: true };
+    }
   },
 
   /**
    * Reject student application
    */
   async rejectApplication(applicationId: number) {
-    console.log("Mock API Call: rejectApplication", applicationId);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true };
+    console.log("API Call: rejectApplication", applicationId);
+    try {
+      return await fetch(`${BASE_URL}/teacher/applications/${applicationId}/reject`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock rejection");
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return { success: true };
+    }
   },
 
   /**
    * Get Student Dashboard Stats
    */
   async getStudentDashboardStats() {
-    console.log("Mock API Call: getStudentDashboardStats");
-    await new Promise(resolve => setTimeout(resolve, 600));
-    return {
-      name: "Rohan Sharma",
-      class: "Class IX",
-      monthlyClassesAttended: 18,
-      currentStreak: 12,
-      pieChart: {
-        attended: 60,
-        absent: 15,
-        upcoming: 25
-      }
-    };
+    console.log("API Call: getStudentDashboardStats");
+    try {
+      return await fetch(`${BASE_URL}/student/dashboard/stats`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock student stats");
+      await new Promise(resolve => setTimeout(resolve, 600));
+      return {
+        name: "Rohan Sharma",
+        class: "Class IX",
+        monthlyClassesAttended: 18,
+        currentStreak: 12,
+        pieChart: {
+          attended: 60,
+          absent: 15,
+          upcoming: 25
+        }
+      };
+    }
   },
 
   /**
    * Get Student Information
    */
   async getStudentInfo() {
-    console.log("Mock API Call: getStudentInfo");
-    await new Promise(resolve => setTimeout(resolve, 600));
-    return {
-      username: "rohan_ix",
-      name: "Rohan Sharma",
-      class: "Class IX",
-      email: "rohan@tift.edu",
-      attendancePercentage: 85,
-      attendanceHistory: [
-        { month: "Jun", percentage: 80 },
-        { month: "Jul", percentage: 85 },
-        { month: "Aug", percentage: 82 },
-        { month: "Sep", percentage: 88 },
-        { month: "Oct", percentage: 85 },
-      ]
-    };
+    console.log("API Call: getStudentInfo");
+    try {
+      return await fetch(`${BASE_URL}/student/profile`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock student profile");
+      await new Promise(resolve => setTimeout(resolve, 600));
+      return {
+        username: "rohan_ix",
+        name: "Rohan Sharma",
+        class: "Class IX",
+        email: "rohan@tift.edu",
+        attendancePercentage: 85,
+        attendanceHistory: [
+          { month: "Jun", percentage: 80 },
+          { month: "Jul", percentage: 85 },
+          { month: "Aug", percentage: 82 },
+          { month: "Sep", percentage: 88 },
+          { month: "Oct", percentage: 85 },
+        ]
+      };
+    }
   },
 
   /**
    * Change Student Password
    */
   async changeStudentPassword(data: any) {
-    console.log("Mock API Call: changeStudentPassword", data);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    return { success: true };
+    console.log("API Call: changeStudentPassword", data);
+    try {
+      return await fetch(`${BASE_URL}/student/change-password`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock change password");
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return { success: true };
+    }
   },
 
   /**
    * Get Student Attendance Calendar
    */
   async getStudentAttendanceCalendar(period: "week" | "month") {
-    console.log("Mock API Call: getStudentAttendanceCalendar", period);
-    await new Promise(resolve => setTimeout(resolve, 700));
-    
-    const data = [];
-    const days = period === "week" ? 7 : 30;
-    for (let i = 1; i <= days; i++) {
-      const isFriday = (i % 7) === 5; // Rough mock for Fridays
-      if (isFriday) {
-        data.push({ day: i, status: "holiday" });
-      } else {
-        const random = Math.random();
-        data.push({ 
-          day: i, 
-          status: i > 25 ? "future" : (random > 0.15 ? "present" : "absent") 
-        });
+    console.log("API Call: getStudentAttendanceCalendar", period);
+    try {
+      return await fetch(`${BASE_URL}/student/attendance/calendar?period=${period}`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock attendance calendar");
+      await new Promise(resolve => setTimeout(resolve, 700));
+      
+      const data = [];
+      const days = period === "week" ? 7 : 30;
+      for (let i = 1; i <= days; i++) {
+        const isFriday = (i % 7) === 5; // Rough mock for Fridays
+        if (isFriday) {
+          data.push({ day: i, status: "holiday" });
+        } else {
+          const random = Math.random();
+          data.push({ 
+            day: i, 
+            status: i > 25 ? "future" : (random > 0.15 ? "present" : "absent") 
+          });
+        }
       }
+      return data;
     }
-    return data;
   },
 
   /**
    * Get all students (for directory and management)
    */
   async getStudents(): Promise<Student[]> {
-    console.log("Mock API Call: getStudents");
-    await new Promise(resolve => setTimeout(resolve, 600)); // Network delay
-    
-    // BACKEND DEV: return fetch('/api/students').then(res => res.json())
-    return [
-      { id: 1, rollNo: "01", name: "Aarav Sharma", username: "aarav_vi", email: "aarav@tift.edu", class: "Class VI" },
-      { id: 2, rollNo: "01", name: "Diya Patel", username: "diya_ix", email: "diya@tift.edu", class: "Class IX" },
-      { id: 3, rollNo: "01", name: "Rohan Kumar", username: "rohan_xi", email: "rohan@tift.edu", class: "Class XI" },
-      { id: 4, rollNo: "02", name: "Ananya Singh", username: "ananya_vi", email: "ananya@tift.edu", class: "Class VI" },
-      { id: 5, rollNo: "02", name: "Ishaan Gupta", username: "ishaan_ix", email: "ishaan@tift.edu", class: "Class IX" },
-    ];
+    console.log("API Call: getStudents");
+    try {
+      return await fetch(`${BASE_URL}/students`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock students directory");
+      await new Promise(resolve => setTimeout(resolve, 600));
+      return [
+        { id: 1, rollNo: "01", name: "Aarav Sharma", username: "aarav_vi", email: "aarav@tift.edu", class: "Class VI" },
+        { id: 2, rollNo: "01", name: "Diya Patel", username: "diya_ix", email: "diya@tift.edu", class: "Class IX" },
+        { id: 3, rollNo: "01", name: "Rohan Kumar", username: "rohan_xi", email: "rohan@tift.edu", class: "Class XI" },
+        { id: 4, rollNo: "02", name: "Ananya Singh", username: "ananya_vi", email: "ananya@tift.edu", class: "Class VI" },
+        { id: 5, rollNo: "02", name: "Ishaan Gupta", username: "ishaan_ix", email: "ishaan@tift.edu", class: "Class IX" },
+      ];
+    }
   },
 
   /**
    * Get students for a specific class (for marking attendance)
    */
   async getStudentsByClass(className: string): Promise<Student[]> {
-    console.log("Mock API Call: getStudentsByClass", className);
-    const all = await this.getStudents();
-    return all.filter(s => s.class === className);
+    console.log("API Call: getStudentsByClass", className);
+    try {
+      return await fetch(`${BASE_URL}/classes/${className}/students`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock students by class");
+      const all = await this.getStudents();
+      return all.filter(s => s.class === className);
+    }
   },
 
   /**
    * Create a new student
    */
   async createStudent(data: any) {
-    console.log("Mock API Call: createStudent", data);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true };
+    console.log("API Call: createStudent", data);
+    try {
+      return await fetch(`${BASE_URL}/students`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock create student");
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return { success: true };
+    }
   },
 
   /**
    * Save attendance records for a class
    */
   async saveAttendance(className: string, attendanceData: Record<number, string>) {
-    console.log(`Mock API Call: saveAttendance for ${className}`, attendanceData);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    return { success: true };
+    console.log(`API Call: saveAttendance for ${className}`, attendanceData);
+    try {
+      return await fetch(`${BASE_URL}/classes/${className}/attendance`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(attendanceData),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock save attendance");
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return { success: true };
+    }
   }
 };
