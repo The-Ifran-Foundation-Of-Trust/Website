@@ -1,0 +1,64 @@
+package com.tift.academic.entity;
+
+import com.tift.attendance.entity.AttendanceRecordEntity;
+import com.tift.library.entity.LibraryVisit;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Entity
+@Table(
+    name = "Student",
+    indexes = {
+        @Index(name = "idx_student_class", columnList = "class")
+    }
+)
+public class StudentEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true)
+    private String rollNo;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(unique = true, nullable = false)
+    private String username;
+
+    @Column(unique = true, nullable = false)
+    private String email;
+
+    @Column(name = "class", nullable = false)
+    private String className;
+
+    @Column(name = "createdAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "student", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<AttendanceRecordEntity> attendanceRecords;
+
+    @OneToMany(mappedBy = "student", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<LibraryVisit> libraryVisits;
+
+    // Getters and setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getRollNo() { return rollNo; }
+    public void setRollNo(String rollNo) { this.rollNo = rollNo; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getClassName() { return className; }
+    public void setClassName(String className) { this.className = className; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public List<AttendanceRecordEntity> getAttendanceRecords() { return attendanceRecords; }
+    public void setAttendanceRecords(List<AttendanceRecordEntity> attendanceRecords) { this.attendanceRecords = attendanceRecords; }
+    public List<LibraryVisit> getLibraryVisits() { return libraryVisits; }
+    public void setLibraryVisits(List<LibraryVisit> libraryVisits) { this.libraryVisits = libraryVisits; }
+}

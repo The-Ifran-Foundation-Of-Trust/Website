@@ -1,0 +1,45 @@
+package com.tift.attendance.entity;
+
+import com.tift.academic.entity.StudentEntity;
+import jakarta.persistence.*;
+import java.time.LocalDate;
+
+@Entity
+@Table(
+    name = "AttendanceRecord",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uc_student_date", columnNames = {"student_id", "date"})
+    },
+    indexes = {
+        @Index(name = "idx_attendance_student_date", columnList = "student_id, date")
+    }
+)
+public class AttendanceRecordEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "student_id", nullable = false)
+    private StudentEntity student;
+
+    @Column(nullable = false)
+    private LocalDate date;
+
+    @Column(nullable = false)
+    private String status; // "PRESENT", "ABSENT", "HOLIDAY"
+
+    private String remarks;
+
+    // Getters and setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public StudentEntity getStudent() { return student; }
+    public void setStudent(StudentEntity student) { this.student = student; }
+    public LocalDate getDate() { return date; }
+    public void setDate(LocalDate date) { this.date = date; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public String getRemarks() { return remarks; }
+    public void setRemarks(String remarks) { this.remarks = remarks; }
+}
