@@ -107,7 +107,7 @@ export function AuthCard() {
             <motion.div
               layout
               transition={panelTransition}
-              className="w-full md:w-1/2 relative bg-white/60"
+              className="w-full md:w-1/2 relative bg-indigo-50/70 backdrop-blur-3xl"
               style={{ order: isFlipped ? 2 : 1 }}
             >
               <AnimatePresence mode="wait" custom={direction}>

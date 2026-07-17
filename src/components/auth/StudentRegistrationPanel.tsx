@@ -48,9 +48,9 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-6"
+          className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-6"
         >
-          <CheckCircle2 className="w-10 h-10 text-emerald-600" />
+          <CheckCircle2 className="w-10 h-10 text-indigo-600" />
         </motion.div>
         <motion.h2 
           initial={{ opacity: 0, y: 10 }}
@@ -144,7 +144,7 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
           <label className="block text-sm font-medium text-gray-700">Class</label>
           <select 
             name="class"
-            className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm shadow-sm transition-shadow appearance-none"
+            className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm transition-shadow appearance-none"
             required
             defaultValue=""
             disabled={isLoading}

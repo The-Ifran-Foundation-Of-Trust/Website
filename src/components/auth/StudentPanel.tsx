@@ -115,7 +115,7 @@ export function StudentPanel({ onBack, onLoginSuccess, onRegister }: StudentPane
             </label>
             <button
               type="button"
-              className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
             >
               Forgot password?
             </button>

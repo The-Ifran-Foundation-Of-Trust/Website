@@ -69,8 +69,8 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center mb-6 border border-emerald-100 shadow-sm">
-          <ShieldCheck className="h-6 w-6 text-emerald-600" />
+        <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 border border-indigo-100 shadow-sm">
+          <ShieldCheck className="h-6 w-6 text-indigo-600" />
         </div>
         <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2">
           Administrator
@@ -120,7 +120,7 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
           <Button
             variant="primary"
             size="lg"
-            className="w-full group bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/25"
+            className="w-full group bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/25"
             type="submit"
             disabled={isLoading}
           >

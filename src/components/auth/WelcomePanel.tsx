@@ -81,7 +81,7 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
   const currentConfig = viewConfig[view];
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 text-white p-12">
+    <div className="relative w-full h-full flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-br from-[#0b0b2a] via-[#1a0b3a] to-[#0a1930] text-white p-12">
       {/* Decorative glows */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <motion.div
@@ -106,7 +106,7 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
         <h2 className="text-4xl font-semibold mb-3 tracking-tight">
           {currentConfig.title}
         </h2>
-        <p className="text-emerald-100/70 mb-10 max-w-xs text-base font-light leading-relaxed">
+        <p className="text-indigo-100/70 mb-10 max-w-xs text-base font-light leading-relaxed">
           {currentConfig.description}
         </p>
 
@@ -128,7 +128,7 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
         </motion.div>
 
         <motion.p
-          className="mt-8 text-xs text-emerald-200/40 tracking-wide uppercase"
+          className="mt-8 text-xs text-indigo-200/40 tracking-wide uppercase"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}

@@ -87,11 +87,11 @@ export function LoginOptions({ onSelect }: LoginOptionsProps) {
           <Button
             variant="outline"
             size="lg"
-            className="w-full justify-start px-5 group border-emerald-100 hover:border-emerald-300 hover:bg-emerald-50/50"
+            className="w-full justify-start px-5 group border-indigo-100 hover:border-indigo-300 hover:bg-indigo-50/50"
             onClick={() => onSelect("admin")}
           >
-            <Shield className="mr-4 h-5 w-5 text-emerald-400 group-hover:text-emerald-600 transition-colors" />
-            <span className="text-emerald-700 font-medium">Login as Admin</span>
+            <Shield className="mr-4 h-5 w-5 text-indigo-400 group-hover:text-indigo-600 transition-colors" />
+            <span className="text-indigo-700 font-medium">Login as Admin</span>
           </Button>
         </motion.div>
       </motion.div>

@@ -63,9 +63,9 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-6"
+          className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-6"
         >
-          <CheckCircle2 className="w-10 h-10 text-emerald-600" />
+          <CheckCircle2 className="w-10 h-10 text-indigo-600" />
         </motion.div>
         <motion.h2 
           initial={{ opacity: 0, y: 10 }}

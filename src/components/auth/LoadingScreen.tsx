@@ -79,9 +79,9 @@ export function LoadingScreen({ onComplete, destination = "/dashboard", roleName
   let gradientText = "from-purple-400 via-fuchsia-300 to-pink-500";
 
   if (isAdmin) {
-    blob1Color = "rgba(16,185,129,0.5)"; // Admin emerald
+    blob1Color = "rgba(16,185,129,0.5)"; // Admin indigo
     blob2Color = "rgba(6,182,212,0.5)"; // Admin cyan
-    gradientText = "from-emerald-400 via-teal-300 to-cyan-500";
+    gradientText = "from-indigo-400 via-teal-300 to-cyan-500";
   } else if (isStudent) {
     blob1Color = "rgba(59,130,246,0.5)"; // Student blue
     blob2Color = "rgba(147,197,253,0.5)"; // Student light blue
