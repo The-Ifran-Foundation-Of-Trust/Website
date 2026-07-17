@@ -4,13 +4,17 @@ import { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, BarChart2, Search, Loader2 } from "lucide-react";
 import { AnalyticsModal } from "./AnalyticsModal";
 import { AddStudentModal } from "./AddStudentModal";
+import { EditStudentModal } from "./EditStudentModal";
+import { DeleteStudentModal } from "./DeleteStudentModal";
 import { api, Student } from "@/lib/api";
 
 export function ManageStudentsTable() {
   const [students, setStudents] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
+  const [selectedStudentForAnalytics, setSelectedStudentForAnalytics] = useState<string | null>(null);
+  const [selectedStudentForEdit, setSelectedStudentForEdit] = useState<string | null>(null);
+  const [selectedStudentForDelete, setSelectedStudentForDelete] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   useEffect(() => {
@@ -100,19 +104,21 @@ export function ManageStudentsTable() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                       <button 
-                        onClick={() => setSelectedStudent(student.name)}
+                        onClick={() => setSelectedStudentForAnalytics(student.name)}
                         className="inline-flex items-center justify-center p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
                         title="View Analytics"
                       >
                         <BarChart2 className="h-4 w-4" />
                       </button>
                       <button 
+                        onClick={() => setSelectedStudentForEdit(student.name)}
                         className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         title="Edit Student"
                       >
                         <Edit2 className="h-4 w-4" />
                       </button>
                       <button 
+                        onClick={() => setSelectedStudentForDelete(student.name)}
                         className="inline-flex items-center justify-center p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         title="Delete Student"
                       >
@@ -128,14 +134,26 @@ export function ManageStudentsTable() {
       </div>
 
       <AnalyticsModal 
-        isOpen={!!selectedStudent} 
-        onClose={() => setSelectedStudent(null)} 
-        studentName={selectedStudent || ""} 
+        isOpen={!!selectedStudentForAnalytics} 
+        onClose={() => setSelectedStudentForAnalytics(null)} 
+        studentName={selectedStudentForAnalytics || ""} 
       />
       
       <AddStudentModal 
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
+      />
+
+      <EditStudentModal 
+        isOpen={!!selectedStudentForEdit}
+        onClose={() => setSelectedStudentForEdit(null)}
+        studentName={selectedStudentForEdit || ""}
+      />
+
+      <DeleteStudentModal 
+        isOpen={!!selectedStudentForDelete}
+        onClose={() => setSelectedStudentForDelete(null)}
+        studentName={selectedStudentForDelete || ""}
       />
     </div>
   );

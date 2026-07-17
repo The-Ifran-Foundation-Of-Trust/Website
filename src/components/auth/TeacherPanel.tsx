@@ -22,12 +22,12 @@ export function TeacherPanel({ onBack, onLoginSuccess }: TeacherPanelProps) {
     setError("");
 
     const formData = new FormData(e.currentTarget);
-    const email = formData.get("email") as string;
+    const username = formData.get("username") as string;
     const password = formData.get("password") as string;
 
     try {
       const response = await api.login({
-        idOrEmail: email,
+        idOrEmail: username,
         passwordOrPin: password,
         role: "teacher"
       });
@@ -85,13 +85,22 @@ export function TeacherPanel({ onBack, onLoginSuccess }: TeacherPanelProps) {
         onSubmit={handleSubmit}
       >
         <Input
+          id="teacher-username"
+          name="username"
+          label="Username"
+          placeholder="teacher_username"
+          type="text"
+          required
+          disabled={isLoading}
+        />
+
+        <Input
           id="teacher-email"
           name="email"
-          label="Email address"
+          label="Email address (Optional)"
           placeholder="teacher@tift.edu"
           type="email"
           autoComplete="email"
-          required
           disabled={isLoading}
         />
 
@@ -105,7 +114,7 @@ export function TeacherPanel({ onBack, onLoginSuccess }: TeacherPanelProps) {
             </label>
             <button
               type="button"
-              className="text-xs text-gray-400 hover:text-primary-600 transition-colors"
+              className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors"
             >
               Forgot password?
             </button>

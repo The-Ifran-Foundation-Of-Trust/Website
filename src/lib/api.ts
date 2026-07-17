@@ -16,6 +16,15 @@ export interface Student {
   class: string;
 }
 
+export interface Application {
+  id: number;
+  username: string;
+  description: string;
+  class: string;
+  date: string;
+  status: "pending" | "accepted" | "rejected";
+}
+
 export const api = {
   /**
    * Authenticate a user
@@ -24,6 +33,45 @@ export const api = {
     console.log("Mock API Call: login", credentials);
     await new Promise(resolve => setTimeout(resolve, 800));
     return { success: true, token: "mock_jwt_token_12345" };
+  },
+
+  /**
+   * Submit student registration application
+   */
+  async submitRegistrationApplication(data: any) {
+    console.log("Mock API Call: submitRegistrationApplication", data);
+    await new Promise(resolve => setTimeout(resolve, 800));
+    return { success: true };
+  },
+
+  /**
+   * Get pending student applications (Teacher Portal)
+   */
+  async getApplications(): Promise<Application[]> {
+    console.log("Mock API Call: getApplications");
+    await new Promise(resolve => setTimeout(resolve, 600));
+    return [
+      { id: 101, username: "new_student_1", description: "I want to join class VI for maths.", class: "Class VI", date: "Oct 24, 2026", status: "pending" },
+      { id: 102, username: "test_prep", description: "Enrolling for Jamia Entrance preparation.", class: "Class IX", date: "Oct 23, 2026", status: "pending" },
+    ];
+  },
+
+  /**
+   * Approve application and create student
+   */
+  async approveApplication(applicationId: number, data: any) {
+    console.log("Mock API Call: approveApplication", applicationId, data);
+    await new Promise(resolve => setTimeout(resolve, 800));
+    return { success: true };
+  },
+
+  /**
+   * Reject student application
+   */
+  async rejectApplication(applicationId: number) {
+    console.log("Mock API Call: rejectApplication", applicationId);
+    await new Promise(resolve => setTimeout(resolve, 800));
+    return { success: true };
   },
 
   /**

@@ -1,13 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid } from "lucide-react";
+import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { name: "General", icon: LayoutGrid, href: "/dashboard/teacher" },
+  { name: "Applications", icon: ClipboardList, href: "/dashboard/teacher/applications", badge: true },
   { name: "Students", icon: Users, href: "/dashboard/teacher/students" },
   { name: "Mark Attendance", icon: CalendarCheck, href: "/dashboard/teacher/attendance" },
   { name: "Manage Students", icon: Settings, href: "/dashboard/teacher/manage" },
@@ -45,7 +46,10 @@ export function Sidebar() {
                 isActive ? "text-emerald-700 font-medium" : "text-gray-500 hover:text-gray-900 hover:bg-gray-50/80"
               )}>
                 <item.icon className={cn("w-5 h-5 mr-3", isActive ? "text-emerald-600" : "text-gray-400")} />
-                {item.name}
+                <span className="flex-1">{item.name}</span>
+                {item.badge && (
+                  <span className="w-2 h-2 rounded-full bg-black shadow-sm" />
+                )}
               </div>
             </Link>
           );

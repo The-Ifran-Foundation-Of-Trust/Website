@@ -8,8 +8,9 @@ import { TeacherPanel } from "./TeacherPanel";
 import { StudentPanel } from "./StudentPanel";
 import { LibraryStudentPanel } from "./LibraryStudentPanel";
 import { LoadingScreen } from "./LoadingScreen";
+import { StudentRegistrationPanel } from "./StudentRegistrationPanel";
 
-type AuthView = "options" | "teacher" | "student" | "library";
+export type AuthView = "options" | "teacher" | "student" | "library" | "register";
 
 const panelTransition = {
   type: "spring" as const,
@@ -121,7 +122,28 @@ export function AuthCard() {
                     transition={{ duration: 0.25, ease: "easeOut" }}
                     className="w-full h-full"
                   >
-                    <StudentPanel onBack={handleBack} />
+                    <StudentPanel 
+                      onBack={handleBack} 
+                      onLoginSuccess={handleLoginSuccess}
+                      onRegister={() => { setDirection(1); setView("register"); }}
+                    />
+                  </motion.div>
+                )}
+
+                {view === "register" && (
+                  <motion.div
+                    key="register"
+                    custom={direction}
+                    variants={contentVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full"
+                  >
+                    <StudentRegistrationPanel 
+                      onBack={() => { setDirection(-1); setView("student"); }} 
+                    />
                   </motion.div>
                 )}
 

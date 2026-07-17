@@ -9,9 +9,11 @@ import { api } from "@/lib/api";
 
 interface StudentPanelProps {
   onBack: () => void;
+  onLoginSuccess: () => void;
+  onRegister: () => void;
 }
 
-export function StudentPanel({ onBack }: StudentPanelProps) {
+export function StudentPanel({ onBack, onLoginSuccess, onRegister }: StudentPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -21,25 +23,24 @@ export function StudentPanel({ onBack }: StudentPanelProps) {
     setError("");
 
     const formData = new FormData(e.currentTarget);
-    const studentId = formData.get("studentId") as string;
+    const username = formData.get("username") as string;
     const password = formData.get("password") as string;
 
     try {
       const response = await api.login({
-        idOrEmail: studentId,
+        idOrEmail: username,
         passwordOrPin: password,
         role: "student"
       });
 
       if (response.success) {
-        // TODO: Redirect to student dashboard
-        console.log("Student logged in:", response);
+        onLoginSuccess();
       } else {
         setError(response.message || "Login failed");
+        setIsLoading(false);
       }
     } catch (err) {
       setError("An unexpected error occurred.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -73,7 +74,7 @@ export function StudentPanel({ onBack }: StudentPanelProps) {
           Student Portal
         </h1>
         <p className="text-gray-500 mb-8 text-sm">
-          Enter your student ID to access your dashboard.
+          Enter your credentials to access your dashboard.
         </p>
       </motion.div>
 
@@ -81,36 +82,46 @@ export function StudentPanel({ onBack }: StudentPanelProps) {
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="space-y-5"
+        className="space-y-4"
         onSubmit={handleSubmit}
       >
         <Input
-          id="student-id"
-          name="studentId"
-          label="Student ID"
-          placeholder="e.g. S-123456"
+          id="student-username"
+          name="username"
+          label="Username"
+          placeholder="student_username"
           autoComplete="username"
           required
+          disabled={isLoading}
+        />
+        
+        <Input
+          id="student-email"
+          name="email"
+          label="Email address (Optional)"
+          placeholder="student@tift.edu"
+          type="email"
+          autoComplete="email"
           disabled={isLoading}
         />
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between ml-1">
             <label
-              htmlFor="student-pin"
+              htmlFor="student-password"
               className="block text-sm font-medium text-gray-600"
             >
-              PIN / Password
+              Password
             </label>
             <button
               type="button"
-              className="text-xs text-gray-400 hover:text-primary-600 transition-colors"
+              className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors"
             >
-              Forgot PIN?
+              Forgot password?
             </button>
           </div>
           <Input
-            id="student-pin"
+            id="student-password"
             name="password"
             placeholder="••••••••"
             type="password"
@@ -121,22 +132,35 @@ export function StudentPanel({ onBack }: StudentPanelProps) {
           />
         </div>
 
-        <Button
-          variant="primary"
-          size="lg"
-          className="w-full mt-2 group"
-          type="submit"
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <>
-              Continue
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </>
-          )}
-        </Button>
+        <div className="pt-2 space-y-3">
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full group"
+            type="submit"
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                Login
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </>
+            )}
+          </Button>
+          
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full"
+            type="button"
+            onClick={onRegister}
+            disabled={isLoading}
+          >
+            Apply for Registration
+          </Button>
+        </div>
       </motion.form>
     </div>
   );
