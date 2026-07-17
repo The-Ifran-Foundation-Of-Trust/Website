@@ -7,6 +7,7 @@ import { WelcomePanel } from "./WelcomePanel";
 import { TeacherPanel } from "./TeacherPanel";
 import { StudentPanel } from "./StudentPanel";
 import { LibraryStudentPanel } from "./LibraryStudentPanel";
+import { LoadingScreen } from "./LoadingScreen";
 
 type AuthView = "options" | "teacher" | "student" | "library";
 
@@ -35,6 +36,7 @@ const contentVariants = {
 export function AuthCard() {
   const [view, setView] = useState<AuthView>("options");
   const [direction, setDirection] = useState(1);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const isFlipped = view !== "options";
 
@@ -48,91 +50,110 @@ export function AuthCard() {
     setView("options");
   }, []);
 
+  const handleLoginSuccess = useCallback(() => {
+    setIsAuthenticated(true);
+  }, []);
+
   return (
-    <div className="w-full max-w-[1100px] mx-auto">
-      <div className="glass-card rounded-3xl md:rounded-[2rem] overflow-hidden shadow-glass-lg">
-        <div className="flex flex-col md:flex-row w-full min-h-[580px] md:h-[580px]">
-          {/* Left/Form Side */}
-          <motion.div
-            layout
-            transition={panelTransition}
-            className="w-full md:w-1/2 relative bg-white/60"
-            style={{ order: isFlipped ? 2 : 1 }}
-          >
-            <AnimatePresence mode="wait" custom={direction}>
-              {view === "options" && (
-                <motion.div
-                  key="options"
-                  custom={direction}
-                  variants={contentVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="w-full h-full"
-                >
-                  <LoginOptions onSelect={handleSelect} />
-                </motion.div>
-              )}
+    <>
+      <AnimatePresence>
+        {isAuthenticated && (
+          <LoadingScreen 
+            roleName={view.charAt(0).toUpperCase() + view.slice(1)} 
+            destination={`/dashboard/${view}`} 
+          />
+        )}
+      </AnimatePresence>
 
-              {view === "teacher" && (
-                <motion.div
-                  key="teacher"
-                  custom={direction}
-                  variants={contentVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="w-full h-full"
-                >
-                  <TeacherPanel onBack={handleBack} />
-                </motion.div>
-              )}
+      <div className="w-full max-w-[1100px] mx-auto">
+        <motion.div 
+          className="glass-card rounded-3xl md:rounded-[2rem] overflow-hidden shadow-glass-lg"
+          animate={{ scale: isAuthenticated ? 0.95 : 1, opacity: isAuthenticated ? 0 : 1 }}
+          transition={{ duration: 0.4, ease: "easeInOut" }}
+        >
+          <div className="flex flex-col md:flex-row w-full min-h-[580px] md:h-[580px]">
+            {/* Left/Form Side */}
+            <motion.div
+              layout
+              transition={panelTransition}
+              className="w-full md:w-1/2 relative bg-white/60"
+              style={{ order: isFlipped ? 2 : 1 }}
+            >
+              <AnimatePresence mode="wait" custom={direction}>
+                {view === "options" && (
+                  <motion.div
+                    key="options"
+                    custom={direction}
+                    variants={contentVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full"
+                  >
+                    <LoginOptions onSelect={handleSelect} />
+                  </motion.div>
+                )}
 
-              {view === "student" && (
-                <motion.div
-                  key="student"
-                  custom={direction}
-                  variants={contentVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="w-full h-full"
-                >
-                  <StudentPanel onBack={handleBack} />
-                </motion.div>
-              )}
+                {view === "teacher" && (
+                  <motion.div
+                    key="teacher"
+                    custom={direction}
+                    variants={contentVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full"
+                  >
+                    <TeacherPanel onBack={handleBack} onLoginSuccess={handleLoginSuccess} />
+                  </motion.div>
+                )}
 
-              {view === "library" && (
-                <motion.div
-                  key="library"
-                  custom={direction}
-                  variants={contentVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="w-full h-full"
-                >
-                  <LibraryStudentPanel onBack={handleBack} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+                {view === "student" && (
+                  <motion.div
+                    key="student"
+                    custom={direction}
+                    variants={contentVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full"
+                  >
+                    <StudentPanel onBack={handleBack} />
+                  </motion.div>
+                )}
 
-          {/* Right/Welcome Side */}
-          <motion.div
-            layout
-            transition={panelTransition}
-            className="w-full md:w-1/2 min-h-[300px] md:min-h-0 relative"
-            style={{ order: isFlipped ? 1 : 2 }}
-          >
-            <WelcomePanel view={view} />
-          </motion.div>
-        </div>
+                {view === "library" && (
+                  <motion.div
+                    key="library"
+                    custom={direction}
+                    variants={contentVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full"
+                  >
+                    <LibraryStudentPanel onBack={handleBack} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Right/Welcome Side */}
+            <motion.div
+              layout
+              transition={panelTransition}
+              className="w-full md:w-1/2 min-h-[300px] md:min-h-0 relative"
+              style={{ order: isFlipped ? 1 : 2 }}
+            >
+              <WelcomePanel view={view} />
+            </motion.div>
+          </div>
+        </motion.div>
       </div>
-    </div>
+    </>
   );
 }

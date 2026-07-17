@@ -9,9 +9,10 @@ import { api } from "@/lib/api";
 
 interface TeacherPanelProps {
   onBack: () => void;
+  onLoginSuccess: () => void;
 }
 
-export function TeacherPanel({ onBack }: TeacherPanelProps) {
+export function TeacherPanel({ onBack, onLoginSuccess }: TeacherPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -32,14 +33,13 @@ export function TeacherPanel({ onBack }: TeacherPanelProps) {
       });
 
       if (response.success) {
-        // TODO: Redirect to teacher dashboard
-        console.log("Teacher logged in:", response);
+        onLoginSuccess();
       } else {
         setError(response.message || "Login failed");
+        setIsLoading(false);
       }
     } catch (err) {
       setError("An unexpected error occurred.");
-    } finally {
       setIsLoading(false);
     }
   };

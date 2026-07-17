@@ -4,27 +4,51 @@ import { motion } from "framer-motion";
 
 export function DecorativeCloud() {
   return (
-    <motion.div
-      // Hidden on small screens (mobile), visible on medium and larger (PC)
-      className="hidden md:block absolute w-[400px] h-[200px] bg-emerald-400/30 filter blur-[80px] rounded-[100%] pointer-events-none z-0"
-      initial={{ 
-        x: "-20vw", 
-        y: "-10vh",
-        scale: 0.8,
-        opacity: 0.1
-      }}
-      animate={{
-        // Move from top-left to middle, then back
-        x: ["-20vw", "40vw", "-20vw"],
-        y: ["-10vh", "30vh", "-10vh"],
-        scale: [0.8, 1.2, 0.8],
-        opacity: [0.2, 0.5, 0.2]
-      }}
-      transition={{
-        duration: 25,
-        repeat: Infinity,
-        ease: "easeInOut",
-      }}
-    />
+    <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none z-0">
+      <motion.div
+        className="absolute w-[600px] h-[400px] rounded-full blur-[100px] mix-blend-multiply"
+        style={{
+          background: "radial-gradient(circle, rgba(16,185,129,0.8) 0%, rgba(52,211,153,0.4) 50%, rgba(255,255,255,0) 70%)",
+        }}
+        initial={{ 
+          x: "-20vw", 
+          y: "-20vh",
+          rotate: 0,
+          scale: 1,
+        }}
+        animate={{
+          x: ["-20vw", "30vw", "-20vw"],
+          y: ["-20vh", "20vh", "-20vh"],
+          rotate: [0, 90, 0],
+          scale: [1, 1.3, 1],
+        }}
+        transition={{
+          duration: 30,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+      <motion.div
+        className="absolute w-[500px] h-[500px] rounded-full blur-[120px] mix-blend-multiply"
+        style={{
+          background: "radial-gradient(circle, rgba(6,78,59,0.7) 0%, rgba(5,150,105,0.3) 50%, rgba(255,255,255,0) 70%)",
+        }}
+        initial={{ 
+          x: "10vw", 
+          y: "30vh",
+          rotate: 0,
+        }}
+        animate={{
+          x: ["10vw", "-10vw", "10vw"],
+          y: ["30vh", "10vh", "30vh"],
+          rotate: [0, -90, 0],
+        }}
+        transition={{
+          duration: 25,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+    </div>
   );
 }

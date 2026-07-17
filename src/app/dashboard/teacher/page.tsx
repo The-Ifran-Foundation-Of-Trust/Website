@@ -1,0 +1,58 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { AttendanceGraph } from "@/components/dashboard/AttendanceGraph";
+
+export default function TeacherDashboard() {
+  const date = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  return (
+    <div className="w-full h-full flex flex-col pb-12">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="mb-10"
+      >
+        <p className="text-emerald-600 font-medium tracking-wide text-sm mb-1 uppercase">General Dashboard</p>
+        <h1 className="text-4xl font-semibold tracking-tight text-gray-900 mb-2">Good Morning, Mr. Rajesh</h1>
+        <p className="text-gray-500">{date}</p>
+      </motion.div>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        {/* Placeholder Stat Cards */}
+        {[
+          { label: "Total Students", value: "124" },
+          { label: "Present Today", value: "112", trend: "+2%" },
+          { label: "Absent Today", value: "12", trend: "-1%" },
+          { label: "Attendance %", value: "90.3%" },
+        ].map((stat, i) => (
+          <motion.div
+            key={stat.label}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 * i, duration: 0.4 }}
+            className="p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+          >
+            <p className="text-sm font-medium text-gray-500 mb-2">{stat.label}</p>
+            <div className="flex items-end justify-between">
+              <h3 className="text-3xl font-semibold tracking-tight text-gray-900">{stat.value}</h3>
+              {stat.trend && (
+                <span className={`text-sm font-medium ${stat.trend.startsWith("+") ? "text-emerald-600" : "text-rose-500"}`}>
+                  {stat.trend}
+                </span>
+              )}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      <AttendanceGraph />
+    </div>
+  );
+}
