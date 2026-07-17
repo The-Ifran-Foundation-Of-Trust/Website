@@ -3,15 +3,13 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-type AuthView = "options" | "teacher" | "student" | "library";
+type AuthView = "options" | "teacher" | "student" | "library" | "register";
 
 interface WelcomePanelProps {
   view: AuthView;
 }
 
 export function WelcomePanel({ view }: WelcomePanelProps) {
-  const isOptions = view === "options";
-
   // Configuration for different views
   const viewConfig = {
     options: {
@@ -19,7 +17,8 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
       description: "Select your role to access the TIFT Management portal.",
       image: "/tift_logo.png",
       alt: "TIFT Management Logo",
-      imageStyle: "object-contain p-4", // Logo should be contained
+      imageStyle: "object-contain p-4",
+      bgClass: "bg-white",
     },
     teacher: {
       title: "Teacher Portal",
@@ -27,20 +26,31 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
       image: "/illustration.jpg",
       alt: "Teacher Illustration",
       imageStyle: "object-cover",
+      bgClass: "",
     },
     student: {
       title: "Student Portal",
       description: "Access your dashboard, check assignments, and view attendance.",
-      image: "/student_illustration.jpg",
+      image: "/student.png",
       alt: "Student Illustration",
-      imageStyle: "object-cover",
+      imageStyle: "object-contain p-4 scale-90",
+      bgClass: "bg-white",
+    },
+    register: {
+      title: "New Registration",
+      description: "Submit an application to join our institute and begin learning.",
+      image: "/student.png",
+      alt: "Registration Illustration",
+      imageStyle: "object-contain p-4 scale-90",
+      bgClass: "bg-white",
     },
     library: {
       title: "Library Portal",
       description: "Manage digital archives, search books, and track reading progress.",
-      image: "/library_illustration.jpg",
+      image: "/library_student.png",
       alt: "Library Illustration",
-      imageStyle: "object-cover",
+      imageStyle: "object-contain p-4 scale-90",
+      bgClass: "bg-white",
     }
   };
 
@@ -77,11 +87,13 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
         </p>
 
         <motion.div
-          className={`relative w-64 h-64 rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/15 ${isOptions ? 'bg-white' : ''}`}
+          className={`relative w-64 h-64 rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/15 ${currentConfig.bgClass}`}
           whileHover={{ scale: 1.03 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
         >
-          {!isOptions && <div className="absolute inset-0 bg-gradient-to-t from-primary-900/30 to-transparent z-10 pointer-events-none" />}
+          {currentConfig.bgClass === "" && (
+            <div className="absolute inset-0 bg-gradient-to-t from-primary-900/30 to-transparent z-10 pointer-events-none" />
+          )}
           <Image
             src={currentConfig.image}
             alt={currentConfig.alt}

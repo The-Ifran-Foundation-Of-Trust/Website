@@ -75,6 +75,80 @@ export const api = {
   },
 
   /**
+   * Get Student Dashboard Stats
+   */
+  async getStudentDashboardStats() {
+    console.log("Mock API Call: getStudentDashboardStats");
+    await new Promise(resolve => setTimeout(resolve, 600));
+    return {
+      name: "Rohan Sharma",
+      class: "Class IX",
+      monthlyClassesAttended: 18,
+      currentStreak: 12,
+      pieChart: {
+        attended: 60,
+        absent: 15,
+        upcoming: 25
+      }
+    };
+  },
+
+  /**
+   * Get Student Information
+   */
+  async getStudentInfo() {
+    console.log("Mock API Call: getStudentInfo");
+    await new Promise(resolve => setTimeout(resolve, 600));
+    return {
+      username: "rohan_ix",
+      name: "Rohan Sharma",
+      class: "Class IX",
+      email: "rohan@tift.edu",
+      attendancePercentage: 85,
+      attendanceHistory: [
+        { month: "Jun", percentage: 80 },
+        { month: "Jul", percentage: 85 },
+        { month: "Aug", percentage: 82 },
+        { month: "Sep", percentage: 88 },
+        { month: "Oct", percentage: 85 },
+      ]
+    };
+  },
+
+  /**
+   * Change Student Password
+   */
+  async changeStudentPassword(data: any) {
+    console.log("Mock API Call: changeStudentPassword", data);
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return { success: true };
+  },
+
+  /**
+   * Get Student Attendance Calendar
+   */
+  async getStudentAttendanceCalendar(period: "week" | "month") {
+    console.log("Mock API Call: getStudentAttendanceCalendar", period);
+    await new Promise(resolve => setTimeout(resolve, 700));
+    
+    const data = [];
+    const days = period === "week" ? 7 : 30;
+    for (let i = 1; i <= days; i++) {
+      const isFriday = (i % 7) === 5; // Rough mock for Fridays
+      if (isFriday) {
+        data.push({ day: i, status: "holiday" });
+      } else {
+        const random = Math.random();
+        data.push({ 
+          day: i, 
+          status: i > 25 ? "future" : (random > 0.15 ? "present" : "absent") 
+        });
+      }
+    }
+    return data;
+  },
+
+  /**
    * Get all students (for directory and management)
    */
   async getStudents(): Promise<Student[]> {
