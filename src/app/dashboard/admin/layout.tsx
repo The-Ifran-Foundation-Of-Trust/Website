@@ -1,5 +1,5 @@
 import { AdminSidebar } from "@/components/dashboard/AdminSidebar";
-import { DecorativeCloud } from "@/components/background/DecorativeCloud";
+import { DashboardBackground } from "@/components/background/DashboardBackground";
 
 export default function AdminLayout({
   children,
@@ -9,7 +9,7 @@ export default function AdminLayout({
   return (
     <div className="flex h-screen bg-[#F8FAFC] overflow-hidden relative selection:bg-emerald-100 selection:text-emerald-900">
       {/* Subtle Background decor */}
-      <DecorativeCloud />
+      <DashboardBackground role="admin" />
       
       <AdminSidebar />
       

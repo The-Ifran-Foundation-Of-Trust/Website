@@ -1,4 +1,5 @@
 import { Sidebar } from "@/components/dashboard/Sidebar";
+import { DashboardBackground } from "@/components/background/DashboardBackground";
 
 export default function DashboardLayout({
   children,
@@ -6,7 +7,8 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen bg-[#fafafa] overflow-hidden">
+    <div className="flex h-screen bg-[#fafafa] overflow-hidden relative">
+      <DashboardBackground role="teacher" />
       <Sidebar />
       <main className="flex-1 overflow-y-auto">
         <div className="h-full w-full max-w-[1400px] mx-auto p-8">
