@@ -1,5 +1,6 @@
 import { AuthCard } from "@/components/auth/AuthCard";
 import { FloatingBlob } from "@/components/background/FloatingBlob";
+import { DecorativeCloud } from "@/components/background/DecorativeCloud";
 
 export default function Home() {
   return (
@@ -18,6 +19,9 @@ export default function Home() {
           delay={3}
           duration={30}
         />
+        
+        {/* PC-Only Moving Green Cloud from Top-Left to Mid */}
+        <DecorativeCloud />
       </div>
 
       {/* Auth Card */}
