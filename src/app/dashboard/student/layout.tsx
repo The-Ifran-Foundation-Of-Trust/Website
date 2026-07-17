@@ -15,7 +15,7 @@ export default function StudentLayout({
       
       <StudentSidebar />
       
-      <main className="flex-1 overflow-y-auto relative z-10 p-4 md:p-8 lg:p-12 h-screen custom-scrollbar">
+      <main className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 h-screen custom-scrollbar">
         {children}
       </main>
     </div>
