@@ -1,24 +1,33 @@
 "use client";
 
-import { useState } from "react";
-import { Search, ChevronDown, BarChart2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search, ChevronDown, BarChart2, Loader2 } from "lucide-react";
 import { AnalyticsModal } from "./AnalyticsModal";
-
-const MOCK_STUDENTS = [
-  { id: 1, name: "Aarav Sharma", username: "aarav_vi", class: "Class VI" },
-  { id: 2, name: "Diya Patel", username: "diya_ix", class: "Class IX" },
-  { id: 3, name: "Rohan Kumar", username: "rohan_xi", class: "Class XI" },
-  { id: 4, name: "Ananya Singh", username: "ananya_vi", class: "Class VI" },
-  { id: 5, name: "Ishaan Gupta", username: "ishaan_ix", class: "Class IX" },
-];
+import { api, Student } from "@/lib/api";
 
 export function StudentTable() {
+  const [students, setStudents] = useState<Student[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClass, setSelectedClass] = useState("All Classes");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
 
-  const filteredStudents = MOCK_STUDENTS.filter((student) => {
+  useEffect(() => {
+    const fetchStudents = async () => {
+      try {
+        const data = await api.getStudents();
+        setStudents(data);
+      } catch (err) {
+        console.error("Failed to load students", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchStudents();
+  }, []);
+
+  const filteredStudents = students.filter((student) => {
     const matchesSearch = student.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           student.username.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesClass = selectedClass === "All Classes" || student.class === selectedClass;
@@ -96,46 +105,53 @@ export function StudentTable() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-50">
-              {filteredStudents.map((student) => (
-                <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                        <span className="text-emerald-700 font-medium text-xs">
-                          {student.name.split(" ").map(n => n[0]).join("")}
-                        </span>
-                      </div>
-                      <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">{student.name}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-500">@{student.username}</div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="px-3 py-1 inline-flex text-xs leading-5 font-medium rounded-full bg-blue-50 text-blue-700">
-                      {student.class}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <button 
-                      onClick={() => setSelectedStudent(student.name)}
-                      className="inline-flex items-center text-emerald-600 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors"
-                    >
-                      <BarChart2 className="w-4 h-4 mr-2" />
-                      View Analytics
-                    </button>
+              {isLoading ? (
+                <tr>
+                  <td colSpan={4} className="px-6 py-12 text-center text-sm text-gray-500">
+                    <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-500 mb-2" />
+                    Loading students...
                   </td>
                 </tr>
-              ))}
-              
-              {filteredStudents.length === 0 && (
+              ) : filteredStudents.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-12 text-center text-sm text-gray-500">
                     No students found matching your search.
                   </td>
                 </tr>
+              ) : (
+                filteredStudents.map((student) => (
+                  <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                          <span className="text-emerald-700 font-medium text-xs">
+                            {student.name.split(" ").map(n => n[0]).join("")}
+                          </span>
+                        </div>
+                        <div className="ml-4">
+                          <div className="text-sm font-medium text-gray-900">{student.name}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-500">@{student.username}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className="px-3 py-1 inline-flex text-xs leading-5 font-medium rounded-full bg-blue-50 text-blue-700">
+                        {student.class}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <button 
+                        onClick={() => setSelectedStudent(student.name)}
+                        className="inline-flex items-center text-emerald-600 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors"
+                      >
+                        <BarChart2 className="w-4 h-4 mr-2" />
+                        View Analytics
+                      </button>
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>
