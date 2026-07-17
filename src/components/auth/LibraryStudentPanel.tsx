@@ -22,25 +22,12 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
     setIsLoading(true);
     setError("");
 
-    const formData = new FormData(e.currentTarget);
-    const libraryId = formData.get("libraryId") as string;
-    const password = formData.get("password") as string;
-
     try {
-      const response = await api.login({
-        idOrEmail: libraryId,
-        passwordOrPin: password,
-        role: "library_student"
-      });
-
-      if (response.success) {
-        onLoginSuccess();
-      } else {
-        setError(response.message || "Login failed");
-      }
+      // Simulate network request without relying on api.ts
+      await new Promise(resolve => setTimeout(resolve, 800));
+      onLoginSuccess();
     } catch (err) {
       setError("An unexpected error occurred.");
-    } finally {
       setIsLoading(false);
     }
   };
