@@ -1,0 +1,94 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { 
+  LayoutDashboard, 
+  Users,
+  LogOut, 
+  ArrowLeft,
+  BookOpen
+} from "lucide-react";
+
+const navItems = [
+  { name: "General", href: "/dashboard/library", icon: LayoutDashboard },
+  { name: "Students", href: "/dashboard/library/students", icon: Users },
+];
+
+export function LibrarySidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  return (
+    <aside className="h-screen w-72 bg-white/70 backdrop-blur-xl border-r border-gray-100 flex flex-col z-30 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] flex-shrink-0">
+      <div className="p-6">
+        <h2 className="text-2xl font-bold tracking-tight text-gray-900">Library Portal</h2>
+        <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-medium">Student Dashboard</p>
+      </div>
+
+      <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto custom-scrollbar">
+        {navItems.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <Link key={item.name} href={item.href}>
+              <span
+                className={`flex items-center px-4 py-3 rounded-xl transition-all duration-200 group relative ${
+                  isActive
+                    ? "text-blue-700 bg-blue-50/80 font-medium"
+                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                }`}
+              >
+                {isActive && (
+                  <motion.div 
+                    layoutId="library-active-nav"
+                    className="absolute left-0 w-1 h-6 bg-blue-500 rounded-r-full"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+                <item.icon
+                  className={`mr-3 h-5 w-5 ${
+                    isActive ? "text-blue-600" : "text-gray-400 group-hover:text-gray-500"
+                  }`}
+                />
+                {item.name}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Profile Card Bottom Section */}
+      <div className="p-4 border-t border-gray-100 bg-gray-50/50">
+        <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 mb-2 flex items-center space-x-3">
+          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+            <BookOpen className="h-5 w-5 text-blue-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-gray-900 truncate">Rohan Sharma</p>
+            <p className="text-xs text-gray-500 truncate">@rohan_lib</p>
+          </div>
+        </div>
+        
+        <div className="flex space-x-2">
+          <button 
+            onClick={() => router.push("/")}
+            className="flex-1 flex items-center justify-center px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+          >
+            <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+            Home
+          </button>
+          <button 
+            onClick={() => router.push("/")}
+            className="flex-1 flex items-center justify-center px-3 py-2 bg-red-50 border border-red-100 rounded-lg text-xs font-medium text-red-600 hover:bg-red-100 transition-colors"
+          >
+            <LogOut className="mr-1.5 h-3.5 w-3.5" />
+            Logout
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
