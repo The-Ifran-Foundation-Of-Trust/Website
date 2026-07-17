@@ -44,7 +44,14 @@ export const api = {
   async login(credentials: any): Promise<{ success: boolean; token?: string; message?: string }> {
     console.log("Mock API Call: login", credentials);
     await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true, token: "mock_jwt_token_12345" };
+    
+    // Mock successful login for any of the 3 roles as long as they provided something
+    if (["teacher", "student", "library_student"].includes(credentials.role)) {
+      return { success: true, token: `mock-${credentials.role}-token` };
+    }
+    
+    // Fallback error
+    return { success: false, message: "Invalid credentials provided." };
   },
 
   /**
