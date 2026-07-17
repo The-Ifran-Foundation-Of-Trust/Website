@@ -4,12 +4,21 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 
-const MESSAGES = [
+const DEFAULT_MESSAGES = [
   "Preparing your workspace...",
   "Loading attendance records...",
   "Setting up your dashboard...",
   "Almost ready...",
   "Welcome!"
+];
+
+const ADMIN_MESSAGES = [
+  "Preparing dashboard...",
+  "Loading analytics...",
+  "Loading teachers...",
+  "Loading students...",
+  "Syncing workspace...",
+  "Almost ready..."
 ];
 
 interface LoadingScreenProps {
@@ -19,6 +28,8 @@ interface LoadingScreenProps {
 }
 
 export function LoadingScreen({ onComplete, destination = "/dashboard", roleName = "Teacher" }: LoadingScreenProps) {
+  const isAdmin = roleName.toLowerCase() === "admin";
+  const messages = isAdmin ? ADMIN_MESSAGES : DEFAULT_MESSAGES;
   const [progress, setProgress] = useState(0);
   const [messageIndex, setMessageIndex] = useState(0);
   const router = useRouter();
@@ -51,8 +62,8 @@ export function LoadingScreen({ onComplete, destination = "/dashboard", roleName
 
     // Messages rotation
     const messageInterval = setInterval(() => {
-      setMessageIndex((prev) => Math.min(prev + 1, MESSAGES.length - 1));
-    }, duration / MESSAGES.length);
+      setMessageIndex((prev) => Math.min(prev + 1, messages.length - 1));
+    }, duration / messages.length);
 
     return () => {
       clearInterval(timer);
@@ -86,9 +97,20 @@ export function LoadingScreen({ onComplete, destination = "/dashboard", roleName
         transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 flex flex-col items-center justify-center p-12 text-center"
       >
-        <h1 className="text-5xl font-light tracking-tight text-white mb-2">
-          Welcome, {roleName}
-        </h1>
+        {isAdmin ? (
+          <>
+            <h1 className="text-5xl font-light tracking-widest text-white mb-2">
+              WELCOME
+            </h1>
+            <h2 className="text-xl text-emerald-100/90 font-light mb-12">
+              Preparing Administrator Workspace...
+            </h2>
+          </>
+        ) : (
+          <h1 className="text-5xl font-light tracking-tight text-white mb-12">
+            Welcome, {roleName}
+          </h1>
+        )}
         
         <div className="h-8 mb-12">
           <AnimatePresence mode="wait">
@@ -100,7 +122,7 @@ export function LoadingScreen({ onComplete, destination = "/dashboard", roleName
               transition={{ duration: 0.3 }}
               className="text-emerald-100/70 text-lg font-light tracking-wide"
             >
-              {MESSAGES[messageIndex]}
+              {messages[messageIndex]}
             </motion.p>
           </AnimatePresence>
         </div>

@@ -10,9 +10,10 @@ import { api } from "@/lib/api";
 interface LibraryStudentPanelProps {
   onBack: () => void;
   onRegister: () => void;
+  onLoginSuccess: () => void;
 }
 
-export function LibraryStudentPanel({ onBack, onRegister }: LibraryStudentPanelProps) {
+export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: LibraryStudentPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -33,8 +34,7 @@ export function LibraryStudentPanel({ onBack, onRegister }: LibraryStudentPanelP
       });
 
       if (response.success) {
-        // TODO: Redirect to library dashboard
-        console.log("Library Student logged in:", response);
+        onLoginSuccess();
       } else {
         setError(response.message || "Login failed");
       }

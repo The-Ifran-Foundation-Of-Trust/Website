@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-type AuthView = "options" | "teacher" | "student" | "library" | "register" | "register-teacher" | "register-library";
+type AuthView = "options" | "teacher" | "student" | "library" | "register" | "register-teacher" | "register-library" | "admin";
 
 interface WelcomePanelProps {
   view: AuthView;
@@ -67,6 +67,14 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
       alt: "Library Illustration",
       imageStyle: "object-contain p-4 scale-90",
       bgClass: "bg-white",
+    },
+    admin: {
+      title: "Administrator",
+      description: "Enterprise management and oversight for the TIFT network.",
+      image: "/admin.jpg",
+      alt: "Admin Illustration",
+      imageStyle: "object-cover",
+      bgClass: "",
     }
   };
 
