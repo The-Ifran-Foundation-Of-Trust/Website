@@ -90,7 +90,7 @@ export function DashboardBackground({ role }: DashboardBackgroundProps) {
   };
 
   return (
-    <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-[#FAFAFA]/50">
+    <div className="absolute inset-0 pointer-events-none overflow-hidden bg-[#FAFAFA]/50 -z-10">
       {/* Light mesh grid overlay */}
       <div 
         className="absolute inset-0 opacity-[0.03]"
