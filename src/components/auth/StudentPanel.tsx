@@ -70,7 +70,7 @@ export function StudentPanel({ onBack, onLoginSuccess, onRegister }: StudentPane
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-14 md:mt-6">
           Student Portal
         </h1>
         <p className="text-gray-500 mb-8 text-sm">

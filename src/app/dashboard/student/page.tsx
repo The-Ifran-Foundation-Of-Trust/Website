@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Calendar, Flame, AlertCircle, Loader2 } from "lucide-react";
+import { HoverCard } from "@/components/ui/HoverCard";
 import { api } from "@/lib/api";
 
 const COLORS = {
@@ -61,7 +62,7 @@ export default function StudentDashboardPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Stat Cards */}
-        <div className="glass-card rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col justify-center">
+        <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col justify-center">
           <div className="flex items-center space-x-4 mb-2">
             <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600">
               <Calendar className="w-6 h-6" />
@@ -74,9 +75,9 @@ export default function StudentDashboardPage() {
               </div>
             </div>
           </div>
-        </div>
+        </HoverCard>
 
-        <div className="glass-card rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col justify-center">
+        <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col justify-center">
           <div className="flex items-center space-x-4 mb-2">
             <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600">
               <Flame className="w-6 h-6" />
@@ -89,12 +90,12 @@ export default function StudentDashboardPage() {
               </div>
             </div>
           </div>
-        </div>
+        </HoverCard>
       </div>
 
       {/* Pie Chart Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card rounded-3xl p-8 shadow-glass-sm bg-white/60">
+        <HoverCard className="lg:col-span-2 rounded-3xl p-8 shadow-glass-sm bg-white/60">
           <h2 className="text-xl font-bold text-gray-900 mb-6">Attendance Overview</h2>
           
           <div className="flex flex-col md:flex-row items-center">
@@ -155,10 +156,10 @@ export default function StudentDashboardPage() {
               </div>
             </div>
           </div>
-        </div>
+        </HoverCard>
 
         {/* Holiday Badge */}
-        <div className="glass-card rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col items-center justify-center text-center space-y-4">
+        <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col items-center justify-center text-center space-y-4">
           <div className="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center">
             <AlertCircle className="w-8 h-8 text-indigo-500" />
           </div>
@@ -168,7 +169,7 @@ export default function StudentDashboardPage() {
               Attendance is not counted on Fridays. Fridays do not affect your streak or percentage.
             </p>
           </div>
-        </div>
+        </HoverCard>
       </div>
     </div>
   );

@@ -49,3 +49,53 @@ body {
     text-wrap: balance;
   }
 }
+
+/* --- Global Dark Mode Overrides --- */
+/* This cleanly converts all hardcoded light mode classes in the dashboard */
+.dark body {
+  background-color: #020617 !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .bg-white {
+  background-color: #0f172a !important;
+}
+
+.dark .bg-gray-50, .dark .bg-gray-100 {
+  background-color: #1e293b !important;
+}
+
+.dark .text-gray-900, .dark .text-gray-800 {
+  color: #f8fafc !important;
+}
+
+.dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400 {
+  color: #cbd5e1 !important;
+}
+
+.dark .border-gray-100, .dark .border-gray-200, .dark .border-gray-300 {
+  border-color: #334155 !important;
+}
+
+.dark .bg-\[\#F8FAFC\], .dark .bg-\[\#FAFAFA\], .dark .bg-\[\#fafafa\] {
+  background-color: #020617 !important;
+}
+
+.dark .bg-emerald-50, .dark .bg-blue-50 {
+  background-color: rgba(5, 150, 105, 0.1) !important;
+}
+
+.dark .shadow-sm {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Ensure glassmorphism looks right in dark mode */
+.dark .glass-card {
+  background-color: rgba(15, 23, 42, 0.7) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark .mesh-grid {
+  background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px) !important;
+  opacity: 0.05 !important;
+}
