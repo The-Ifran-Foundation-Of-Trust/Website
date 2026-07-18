@@ -87,7 +87,7 @@ export function AuthCard() {
         onMouseLeave={handleMouseLeave}
       >
         <motion.div 
-          className="bg-[#0f152a]/80 backdrop-blur-xl border border-slate-700/30 rounded-3xl md:rounded-[2rem] overflow-hidden shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)]"
+          className="bg-white/70 backdrop-blur-2xl border border-white rounded-3xl md:rounded-[2rem] overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)]"
           animate={{ 
             scale: isAuthenticated ? 0.95 : 1, 
             opacity: isAuthenticated ? 0 : 1,
@@ -107,7 +107,7 @@ export function AuthCard() {
             <motion.div
               layout
               transition={panelTransition}
-              className="w-full md:w-1/2 relative bg-[#0a0f1c]/90 backdrop-blur-3xl border-r border-slate-800/50"
+              className="w-full md:w-1/2 relative bg-white/80 backdrop-blur-3xl border-r border-slate-100"
               style={{ order: isFlipped ? 2 : 1 }}
             >
               <AnimatePresence mode="wait" custom={direction}>

@@ -1,14 +1,14 @@
 export function EducationPatternBackground() {
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden bg-[#0a0f1c]">
+    <div className="fixed inset-0 z-0 overflow-hidden bg-slate-50">
       {/* Soft gradient overlay for a premium feel */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/20 via-[#0a0f1c]/50 to-[#0a0f1c] pointer-events-none z-10" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-100/30 via-transparent to-transparent pointer-events-none z-10" />
       
       {/* Tileable SVG Pattern (WhatsApp / Telegram Chat Style) */}
-      <svg className="absolute inset-0 w-full h-full opacity-[0.06] z-0" xmlns="http://www.w3.org/2000/svg">
+      <svg className="absolute inset-0 w-full h-full opacity-30 z-0" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="edu-pattern" x="0" y="0" width="240" height="240" patternUnits="userSpaceOnUse">
-            <g stroke="#ffffff" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <g stroke="#94a3b8" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
               
               {/* 1. Book */}
               <g transform="translate(30, 30) scale(1.5) rotate(-10)">
@@ -22,10 +22,10 @@ export function EducationPatternBackground() {
                 <path d="M8.5 2h7" />
                 <path d="M14 9.31 19 17H5l5-7.69" />
                 {/* Dots / particles coming up */}
-                <circle cx="12" cy="15" r="0.5" fill="#ffffff" />
-                <circle cx="14" cy="18" r="0.5" fill="#ffffff" />
-                <circle cx="9" cy="19" r="0.5" fill="#ffffff" />
-                <circle cx="12" cy="11" r="0.5" fill="#ffffff" />
+                <circle cx="12" cy="15" r="0.5" fill="#94a3b8" />
+                <circle cx="14" cy="18" r="0.5" fill="#94a3b8" />
+                <circle cx="9" cy="19" r="0.5" fill="#94a3b8" />
+                <circle cx="12" cy="11" r="0.5" fill="#94a3b8" />
               </g>
 
               {/* 3. Computer Monitor */}
@@ -50,9 +50,9 @@ export function EducationPatternBackground() {
               
               {/* Extra Ambient Dots/Crosses to fill space like WhatsApp */}
               <g opacity="0.5">
-                <circle cx="100" cy="40" r="1.5" fill="#ffffff" />
-                <circle cx="210" cy="120" r="1.5" fill="#ffffff" />
-                <circle cx="30" cy="110" r="1" fill="#ffffff" />
+                <circle cx="100" cy="40" r="1.5" fill="#94a3b8" />
+                <circle cx="210" cy="120" r="1.5" fill="#94a3b8" />
+                <circle cx="30" cy="110" r="1" fill="#94a3b8" />
                 <path d="M120 200 v4 M118 202 h4" />
                 <path d="M200 60 v4 M198 62 h4" />
               </g>
