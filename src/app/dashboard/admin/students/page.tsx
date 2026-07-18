@@ -90,7 +90,8 @@ export default function ManageStudentsPage() {
         transition={{ delay: 0.2 }}
         className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
       >
-        <div className="overflow-x-auto">
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50/50 border-b border-gray-100">
@@ -148,6 +149,47 @@ export default function ManageStudentsPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card View */}
+        <div className="md:hidden flex flex-col p-4 space-y-4 bg-gray-50">
+          <AnimatePresence>
+            {filtered.map((student) => (
+              <motion.div 
+                key={student.id} 
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -20 }}
+                className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md"
+              >
+                <div className="flex justify-between items-start mb-3">
+                  <div>
+                    <h3 className="font-bold text-gray-900 text-lg mb-1">{student.name}</h3>
+                    <p className="text-sm text-gray-500 mb-2">@{student.username}</p>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                      {student.class}
+                    </span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">{student.attendance}</span>
+                </div>
+                
+                <div className="flex items-center justify-end gap-2 mt-4 pt-4 border-t border-gray-100">
+                  <button onClick={() => setModalOpen("analytics")} className="flex-1 flex justify-center items-center py-2 text-gray-500 hover:text-blue-600 rounded-xl hover:bg-blue-50 transition-colors font-medium text-sm">
+                    <BarChart2 className="w-4 h-4 mr-1.5" /> Analytics
+                  </button>
+                  <button onClick={() => setModalOpen("edit")} className="flex-1 flex justify-center items-center py-2 text-gray-500 hover:text-emerald-600 rounded-xl hover:bg-emerald-50 transition-colors font-medium text-sm">
+                    <Edit2 className="w-4 h-4 mr-1.5" /> Edit
+                  </button>
+                  <button onClick={() => handleDelete(student.id)} className="flex-1 flex justify-center items-center py-2 text-gray-500 hover:text-red-600 rounded-xl hover:bg-red-50 transition-colors font-medium text-sm">
+                    <Trash2 className="w-4 h-4 mr-1.5" /> Delete
+                  </button>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          {filtered.length === 0 && (
+            <div className="py-12 text-center text-gray-500">
+              No students found matching your criteria.
+            </div>
+          )}
         </div>
       </motion.div>
 
