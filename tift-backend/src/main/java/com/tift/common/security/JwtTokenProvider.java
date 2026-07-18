@@ -8,7 +8,8 @@ import java.util.List;
 @Component
 public class JwtTokenProvider {
 
-    private final String jwtSecret = "tiftSecretKeyWithEnoughEntropyToSatisfyJjwtRequirementsOf256BitsOrMoreSecurity";
+    @org.springframework.beans.factory.annotation.Value("${jwt.secret}")
+    private String jwtSecret;
     private final int jwtExpirationInMs = 604800000; // 7 days
 
     public String generateToken(String username, List<String> roles) {
