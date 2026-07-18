@@ -73,18 +73,16 @@ export default function LibraryDashboardPage() {
       <div className="flex flex-col sm:flex-row gap-4">
         <Button 
           variant="primary" 
-          size="lg"
           onClick={handleMarkAttendance}
           disabled={marked}
-          className={`flex-1 flex items-center justify-center ${marked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'} shadow-sm`}
+          className={`flex-1 flex items-center justify-center py-6 text-xl h-auto transition-all ${marked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700 shadow-blue-600/30'} shadow-xl`}
         >
-          <CalendarCheck className="w-5 h-5 mr-2" />
+          <CalendarCheck className="w-7 h-7 mr-3" />
           {marked ? 'Attendance Marked!' : 'Mark Attendance'}
         </Button>
         <Button 
           variant="outline" 
-          size="lg"
-          className="flex-1 flex items-center justify-center bg-white shadow-sm"
+          className="flex-1 flex items-center justify-center bg-white shadow-md py-6 text-lg h-auto"
         >
           <TrendingUp className="w-5 h-5 mr-2 text-blue-600" />
           Your Weekly Stats
