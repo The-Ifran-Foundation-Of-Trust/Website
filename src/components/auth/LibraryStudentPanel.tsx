@@ -26,7 +26,7 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
     const password = formData.get("password") as string;
 
     try {
-      const response = await api.login({ username: libraryId, password, role: "library_student" });
+      const response = await api.login({ username: libraryId, password, role: "LIBRARY_STAFF" });
       if (response.success) {
         onLoginSuccess();
       } else {

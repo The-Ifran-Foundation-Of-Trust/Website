@@ -24,23 +24,38 @@ const weeklyStatsData = [
   { name: 'Sun', hours: 3.0 },
 ];
 
+import { api } from "@/lib/api";
+
 export default function LibraryDashboardPage() {
   const [marked, setMarked] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check local storage for today's attendance in IST
-    const lastMarkedDate = localStorage.getItem("libraryAttendanceDate");
-    const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
-    
-    if (lastMarkedDate === todayIST) {
-      setMarked(true);
+    async function checkAttendance() {
+      try {
+        const res = await api.checkLibraryAttendance();
+        if (res.marked) {
+          setMarked(true);
+        }
+      } catch (err) {
+        console.error("Failed to check attendance:", err);
+      } finally {
+        setLoading(false);
+      }
     }
+    checkAttendance();
   }, []);
 
-  const handleMarkAttendance = () => {
-    const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
-    localStorage.setItem("libraryAttendanceDate", todayIST);
-    setMarked(true);
+  const handleMarkAttendance = async () => {
+    try {
+      setLoading(true);
+      await api.markLibraryAttendance();
+      setMarked(true);
+    } catch (err) {
+      console.error("Failed to mark attendance:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -75,7 +90,7 @@ export default function LibraryDashboardPage() {
           variant="primary" 
           size="lg"
           onClick={handleMarkAttendance}
-          disabled={marked}
+          disabled={marked || loading}
           className={`flex-1 flex items-center justify-center ${marked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'} shadow-sm`}
         >
           <CalendarCheck className="w-5 h-5 mr-2" />

@@ -352,5 +352,42 @@ export const api = {
       await new Promise(resolve => setTimeout(resolve, 1000));
       return { success: true };
     }
+  },
+
+  /**
+   * Check if library attendance is marked for today
+   */
+  async checkLibraryAttendance() {
+    console.log("API Call: checkLibraryAttendance");
+    try {
+      return await fetch(`${BASE_URL}/library/attendance/check`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock check library attendance");
+      await new Promise(resolve => setTimeout(resolve, 300));
+      const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
+      const marked = sessionStorage.getItem("mockLibraryAttendance") === todayIST;
+      return { marked };
+    }
+  },
+
+  /**
+   * Mark library attendance for today
+   */
+  async markLibraryAttendance() {
+    console.log("API Call: markLibraryAttendance");
+    try {
+      return await fetch(`${BASE_URL}/library/attendance/mark`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock mark library attendance");
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
+      sessionStorage.setItem("mockLibraryAttendance", todayIST);
+      return { success: true };
+    }
   }
 };
