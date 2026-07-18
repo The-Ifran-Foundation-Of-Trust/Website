@@ -14,7 +14,7 @@ export default function DashboardLayout({
         <Sidebar />
       </MobileSidebar>
       <main className="flex-1 overflow-y-auto">
-        <div className="h-full w-full max-w-[1400px] mx-auto p-4 pt-20 md:p-8">
+        <div className="h-full w-full max-w-[1400px] mx-auto p-4 pt-20 lg:p-8">
           {children}
         </div>
       </main>
