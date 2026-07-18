@@ -65,7 +65,8 @@ export function ManageStudentsTable() {
 
       {/* Table */}
       <div className="flex-1 bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden flex flex-col">
-        <div className="overflow-x-auto flex-1">
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto flex-1">
           <table className="min-w-full divide-y divide-gray-100">
             <thead className="bg-gray-50/50">
               <tr>
@@ -139,6 +140,67 @@ export function ManageStudentsTable() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card View */}
+        <div className="md:hidden flex flex-col p-4 space-y-4 bg-gray-50 flex-1 overflow-y-auto">
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-gray-500">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-500 mb-2" />
+              Loading students...
+            </div>
+          ) : filteredStudents.length === 0 ? (
+            <div className="py-12 text-center text-sm text-gray-500">
+              No students found.
+            </div>
+          ) : (
+            filteredStudents.map((student, index) => (
+              <div key={student.id} className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md">
+                <div className="mb-4">
+                  {index < 3 ? (
+                    <div className="transform scale-[0.85] origin-top-left -mb-4">
+                      <RankNameplate 
+                        rank={(index + 1) as 1 | 2 | 3} 
+                        name={student.name} 
+                        attendance={100 - index * 2} 
+                      />
+                    </div>
+                  ) : (
+                    <p className="font-bold text-gray-900 text-lg">{student.name}</p>
+                  )}
+                  <div className="flex items-center mt-1 text-sm text-gray-500 space-x-2">
+                    <span>@{student.username}</span>
+                    <span>•</span>
+                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium">{student.class}</span>
+                  </div>
+                </div>
+                
+                <div className="flex justify-between items-center pt-3 border-t border-gray-50">
+                  <span className="text-xs text-gray-400 truncate max-w-[120px]">{student.email}</span>
+                  <div className="flex space-x-1">
+                    <button 
+                      onClick={() => setSelectedStudentForAnalytics(student.name)}
+                      className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors bg-gray-50"
+                    >
+                      <BarChart2 className="w-4 h-4" />
+                    </button>
+                    <button 
+                      onClick={() => setSelectedStudentForEdit(student.name)}
+                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors bg-gray-50"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button 
+                      onClick={() => setSelectedStudentForDelete(student.name)}
+                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors bg-gray-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
