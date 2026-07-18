@@ -45,15 +45,17 @@ export function LightPreloader() {
           <div className="relative z-10 flex flex-col items-center">
             {/* Logo */}
             <motion.div
-              className="w-28 h-28 mb-8 flex items-center justify-center relative"
+              className="w-40 h-40 mb-8 relative flex items-center justify-center"
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.8, type: "spring", bounce: 0.5 }}
             >
-              <div className="absolute inset-0 bg-blue-500 rounded-3xl blur-xl opacity-30 animate-pulse" />
-              <div className="w-24 h-24 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-3xl flex items-center justify-center shadow-2xl relative z-10 border border-white/20">
-                <span className="text-6xl font-black text-white tracking-tighter">T</span>
-              </div>
+              <div className="absolute inset-0 bg-blue-500 rounded-full blur-2xl opacity-20 animate-pulse" />
+              <img 
+                src="/tift_logo.png" 
+                alt="TIFT Logo" 
+                className="w-full h-full object-contain relative z-10 drop-shadow-2xl"
+              />
             </motion.div>
 
             {/* Title */}
