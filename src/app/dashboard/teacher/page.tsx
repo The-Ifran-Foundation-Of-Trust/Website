@@ -35,7 +35,8 @@ export default function TeacherDashboard() {
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-20px" }}
             transition={{ delay: 0.1 * i, duration: 0.4 }}
             className="p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
           >

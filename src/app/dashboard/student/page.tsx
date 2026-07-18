@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { motion } from "framer-motion";
 import { Calendar, Flame, AlertCircle, Loader2 } from "lucide-react";
 import { HoverCard } from "@/components/ui/HoverCard";
 import { api } from "@/lib/api";
@@ -51,18 +52,28 @@ export default function StudentDashboardPage() {
   });
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 fade-in">
+    <div className="w-full max-w-6xl mx-auto space-y-8">
       {/* Welcome Header */}
-      <div>
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      >
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
           Good Morning, <span className="text-emerald-600">{stats.name.split(" ")[0]}</span>
         </h1>
         <p className="text-gray-500 mt-1 font-medium">{currentDate}</p>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Stat Cards */}
-        <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+        >
+          <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col justify-center h-full">
           <div className="flex items-center space-x-4 mb-2">
             <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600">
               <Calendar className="w-6 h-6" />
@@ -76,8 +87,15 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </HoverCard>
+        </motion.div>
 
-        <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
+        >
+          <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col justify-center h-full">
           <div className="flex items-center space-x-4 mb-2">
             <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600">
               <Flame className="w-6 h-6" />
@@ -91,11 +109,19 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </HoverCard>
+        </motion.div>
       </div>
 
       {/* Pie Chart Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <HoverCard className="lg:col-span-2 rounded-3xl p-8 shadow-glass-sm bg-white/60">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="lg:col-span-2"
+        >
+          <HoverCard className="rounded-3xl p-8 shadow-glass-sm bg-white/60 h-full">
           <h2 className="text-xl font-bold text-gray-900 mb-6">Attendance Overview</h2>
           
           <div className="flex flex-col md:flex-row items-center">
@@ -157,9 +183,16 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </HoverCard>
+        </motion.div>
 
         {/* Holiday Badge */}
-        <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col items-center justify-center text-center space-y-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
+        >
+          <HoverCard className="rounded-3xl p-6 shadow-glass-sm bg-white/60 flex flex-col items-center justify-center text-center space-y-4 h-full">
           <div className="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center">
             <AlertCircle className="w-8 h-8 text-indigo-500" />
           </div>

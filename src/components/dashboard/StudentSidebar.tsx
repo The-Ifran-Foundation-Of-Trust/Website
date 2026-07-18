@@ -37,7 +37,7 @@ export function StudentSidebar() {
       {/* Mobile Hamburger */}
       <button 
         onClick={() => setIsMobileOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-40 p-2 bg-white rounded-xl shadow-sm border border-gray-100 text-gray-600"
+        className="md:hidden fixed top-4 left-4 z-40 p-2 bg-white rounded-xl shadow-md border border-gray-100 text-gray-700"
       >
         <LayoutDashboard className="w-6 h-6" />
       </button>
@@ -45,17 +45,17 @@ export function StudentSidebar() {
       {/* Mobile Overlay */}
       {isMobileOpen && (
         <div 
-          className="lg:hidden fixed inset-0 bg-gray-900/20 backdrop-blur-sm z-40"
+          className="md:hidden fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-40"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
       <motion.aside
-        animate={{ width: isCollapsed && typeof window !== 'undefined' && window.innerWidth >= 1024 ? 80 : 280 }}
+        animate={{ width: isCollapsed && typeof window !== 'undefined' && window.innerWidth >= 768 ? 80 : 280 }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className={cn(
-          "h-screen bg-white/70 backdrop-blur-xl border-r border-gray-100 flex flex-col relative z-50 flex-shrink-0 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] fixed lg:static top-0 left-0 transition-transform duration-300",
-          isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          "h-screen bg-white/70 backdrop-blur-xl border-r border-gray-100 flex flex-col relative z-50 flex-shrink-0 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] fixed md:static top-0 left-0 transition-transform duration-300",
+          isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
         <div className="p-6 flex items-center justify-between border-b border-gray-100/50">
@@ -81,14 +81,14 @@ export function StudentSidebar() {
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
             className={cn(
-              "hidden lg:block p-2 rounded-xl bg-gray-50 text-gray-400 hover:bg-emerald-50 hover:text-emerald-600 transition-all",
+              "hidden md:block p-2 rounded-xl bg-gray-50 text-gray-400 hover:bg-emerald-50 hover:text-emerald-600 transition-all",
               isCollapsed ? "mx-auto w-10 h-10 flex items-center justify-center" : ""
             )}
           >
             {isCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </button>
           
-          <button className="lg:hidden text-gray-400" onClick={() => setIsMobileOpen(false)}>
+          <button className="md:hidden text-gray-400" onClick={() => setIsMobileOpen(false)}>
             <ArrowLeft className="w-5 h-5" />
           </button>
         </div>
@@ -105,7 +105,7 @@ export function StudentSidebar() {
                     isCollapsed ? "justify-center" : "justify-start"
                   )} title={isCollapsed ? item.name : undefined}>
                     <item.icon className={cn("w-5 h-5 shrink-0 transition-colors", isActive ? "text-white" : "text-gray-400 group-hover:text-emerald-600", !isCollapsed && "mr-3")} />
-                    {(!isCollapsed || (typeof window !== 'undefined' && window.innerWidth < 1024)) && (
+                    {(!isCollapsed || (typeof window !== 'undefined' && window.innerWidth < 768)) && (
                       <span className={cn(isActive ? "text-white font-semibold" : "text-gray-600")}>
                         {item.name}
                       </span>
@@ -162,7 +162,7 @@ export function StudentSidebar() {
             {isCollapsed && (
               <button
                 onClick={handleLogout}
-                className="hidden lg:flex w-full items-center justify-center p-3 text-gray-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-colors"
+                className="hidden md:flex w-full items-center justify-center p-3 text-gray-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-colors"
                 title="Logout"
               >
                 <LogOut className="w-5 h-5" />

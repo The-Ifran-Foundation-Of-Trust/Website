@@ -37,7 +37,7 @@ export function AdminSidebar() {
       {/* Mobile Hamburger */}
       <button 
         onClick={() => setIsMobileOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-40 p-2 bg-white rounded-xl shadow-sm border border-gray-100 text-gray-600"
+        className="md:hidden fixed top-4 left-4 z-40 p-2 bg-white rounded-xl shadow-md border border-gray-100 text-gray-700"
       >
         <LayoutDashboard className="w-6 h-6" />
       </button>
@@ -45,18 +45,18 @@ export function AdminSidebar() {
       {/* Mobile Overlay */}
       {isMobileOpen && (
         <div 
-          className="lg:hidden fixed inset-0 bg-gray-900/20 backdrop-blur-sm z-40"
+          className="md:hidden fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-40"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
-      <aside className={`h-screen w-72 bg-white border-r border-gray-100 flex flex-col z-50 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] flex-shrink-0 fixed lg:static top-0 left-0 transition-transform duration-300 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+      <aside className={`h-screen w-72 bg-white border-r border-gray-100 flex flex-col z-50 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] flex-shrink-0 fixed md:static top-0 left-0 transition-transform duration-300 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
         <div className="p-6 flex justify-between items-center">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-gray-900">Admin Center</h2>
             <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-medium">Enterprise Management</p>
           </div>
-          <button className="lg:hidden text-gray-400" onClick={() => setIsMobileOpen(false)}>
+          <button className="md:hidden text-gray-400" onClick={() => setIsMobileOpen(false)}>
             <ArrowLeft className="w-5 h-5" />
           </button>
         </div>

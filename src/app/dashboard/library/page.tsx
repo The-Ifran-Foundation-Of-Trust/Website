@@ -94,7 +94,8 @@ export default function LibraryDashboardPage() {
         <div className="space-y-6 flex flex-col">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-20px" }}
             transition={{ delay: 0.1 }}
             className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-6"
           >
@@ -110,7 +111,8 @@ export default function LibraryDashboardPage() {
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-20px" }}
             transition={{ delay: 0.2 }}
             className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-6 flex-1"
           >
@@ -128,7 +130,8 @@ export default function LibraryDashboardPage() {
         {/* Weekly Stats Graph */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-20px" }}
           transition={{ delay: 0.3 }}
           className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm"
         >
