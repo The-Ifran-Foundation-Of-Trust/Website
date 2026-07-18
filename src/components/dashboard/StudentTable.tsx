@@ -86,7 +86,8 @@ export function StudentTable() {
 
       {/* Table */}
       <div className="flex-1 bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden flex flex-col">
-        <div className="overflow-x-auto flex-1">
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto flex-1">
           <table className="min-w-full divide-y divide-gray-100">
             <thead className="bg-gray-50/50">
               <tr>
@@ -155,6 +156,48 @@ export function StudentTable() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card View */}
+        <div className="md:hidden flex flex-col p-4 space-y-4 bg-gray-50 flex-1 overflow-y-auto">
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-gray-500">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-500 mb-2" />
+              Loading students...
+            </div>
+          ) : filteredStudents.length === 0 ? (
+            <div className="py-12 text-center text-sm text-gray-500">
+              No students found matching your search.
+            </div>
+          ) : (
+            filteredStudents.map((student) => (
+              <div key={student.id} className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md">
+                <div className="flex items-center mb-4">
+                  <div className="h-10 w-10 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                    <span className="text-emerald-700 font-bold text-sm">
+                      {student.name.split(" ").map(n => n[0]).join("")}
+                    </span>
+                  </div>
+                  <div className="ml-4 flex-1">
+                    <p className="font-bold text-gray-900 text-base">{student.name}</p>
+                    <div className="flex items-center text-sm text-gray-500 space-x-2 mt-0.5">
+                      <span>@{student.username}</span>
+                      <span>•</span>
+                      <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium">{student.class}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <button 
+                  onClick={() => setSelectedStudent(student.name)}
+                  className="w-full inline-flex items-center justify-center text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-4 py-3 rounded-xl transition-colors font-medium border border-emerald-100/50"
+                >
+                  <BarChart2 className="w-4 h-4 mr-2" />
+                  View Analytics
+                </button>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
