@@ -41,18 +41,18 @@ export default function StudentInfoPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <div className="flex items-center space-x-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
               <User className="w-5 h-5 text-emerald-600" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Your Information</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">Your Information</h1>
           </div>
-          <p className="text-gray-500">
+          <p className="text-sm md:text-base text-gray-500">
             View your profile details and attendance history.
           </p>
         </div>
         <button
           onClick={() => setIsSettingsOpen(true)}
-          className="inline-flex items-center justify-center px-4 py-2 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900 rounded-xl transition-colors font-medium shadow-sm"
+          className="w-full md:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900 rounded-xl transition-colors font-medium shadow-sm"
         >
           <Settings className="w-4 h-4 mr-2" />
           Settings

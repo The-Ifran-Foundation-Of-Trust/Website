@@ -93,35 +93,35 @@ export default function StudentStatsPage() {
         </div>
 
         {/* Calendar Grid */}
-        <div className="relative z-10 flex-1 p-8">
+        <div className="relative z-10 flex-1 p-4 md:p-8">
           {isLoading ? (
             <div className="w-full h-full flex items-center justify-center">
               <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
             </div>
           ) : (
-            <div className="grid grid-cols-7 gap-4">
+            <div className="grid grid-cols-7 gap-2 md:gap-4">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-                <div key={day} className="text-center text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">
-                  {day}
+                <div key={day} className="text-center text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-widest mb-1 md:mb-2 truncate">
+                  {day.charAt(0)}<span className="hidden sm:inline">{day.slice(1)}</span>
                 </div>
               ))}
               
               {/* Dummy padding for first week alignment (simplified) */}
-              <div className="aspect-square rounded-xl border border-dashed border-gray-200"></div>
-              <div className="aspect-square rounded-xl border border-dashed border-gray-200"></div>
+              <div className="aspect-square rounded-lg md:rounded-xl border border-dashed border-gray-200"></div>
+              <div className="aspect-square rounded-lg md:rounded-xl border border-dashed border-gray-200"></div>
               
               {calendarData.map((data, index) => (
                 <div 
                   key={index}
                   className={`
-                    aspect-square rounded-xl flex flex-col items-center justify-center border transition-all hover:scale-105 cursor-default
+                    aspect-square rounded-lg md:rounded-xl flex flex-col items-center justify-center border transition-all hover:scale-105 cursor-default
                     ${data.status === 'present' ? 'bg-emerald-50 border-emerald-200' : ''}
                     ${data.status === 'absent' ? 'bg-orange-50 border-orange-200' : ''}
                     ${data.status === 'future' ? 'bg-white border-gray-100 text-gray-400' : ''}
                     ${data.status === 'holiday' ? 'bg-[repeating-linear-gradient(45deg,#f3f4f6,#f3f4f6_10px,#ffffff_10px,#ffffff_20px)] border-gray-200' : ''}
                   `}
                 >
-                  <span className={`text-lg font-bold ${
+                  <span className={`text-sm md:text-lg font-bold ${
                     data.status === 'present' ? 'text-emerald-600' :
                     data.status === 'absent' ? 'text-orange-600' :
                     data.status === 'future' ? 'text-gray-300' : 'text-gray-400'
@@ -130,13 +130,13 @@ export default function StudentStatsPage() {
                   </span>
                   
                   {data.status === 'holiday' && (
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1">Holiday</span>
+                    <span className="hidden sm:block text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1">Holiday</span>
                   )}
                   {data.status === 'present' && (
-                    <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mt-1">Present</span>
+                    <span className="hidden sm:block text-[10px] font-bold text-emerald-600 uppercase tracking-wider mt-1">Present</span>
                   )}
                   {data.status === 'absent' && (
-                    <span className="text-[10px] font-bold text-orange-600 uppercase tracking-wider mt-1">Absent</span>
+                    <span className="hidden sm:block text-[10px] font-bold text-orange-600 uppercase tracking-wider mt-1">Absent</span>
                   )}
                 </div>
               ))}
