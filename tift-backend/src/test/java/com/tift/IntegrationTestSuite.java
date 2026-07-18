@@ -24,7 +24,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Transactional
 public class IntegrationTestSuite {
 
     @Autowired
@@ -61,6 +60,7 @@ public class IntegrationTestSuite {
     @Test
     @DisplayName("POST /api/v1/teacher/applications/{id}/approve - Teacher approves enrollment request")
     @WithMockUser(username = "teacher_1", roles = {"TEACHER"})
+    @Transactional
     void approveStudentApplication_Success() throws Exception {
         EnrollmentApplication app = new EnrollmentApplication();
         app.setUsername("seeded_student");
