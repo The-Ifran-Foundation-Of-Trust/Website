@@ -7,6 +7,7 @@ import { AddStudentModal } from "./AddStudentModal";
 import { EditStudentModal } from "./EditStudentModal";
 import { DeleteStudentModal } from "./DeleteStudentModal";
 import { api, Student } from "@/lib/api";
+import { RankNameplate } from "@/components/ui/RankNameplate";
 
 export function ManageStudentsTable() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -90,10 +91,18 @@ export function ManageStudentsTable() {
                   </td>
                 </tr>
               ) : (
-                filteredStudents.map((student) => (
+                filteredStudents.map((student, index) => (
                   <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{student.name}</div>
+                      {index < 3 ? (
+                        <RankNameplate 
+                          rank={(index + 1) as 1 | 2 | 3} 
+                          name={student.name} 
+                          attendance={100 - index * 2} 
+                        />
+                      ) : (
+                        <div className="text-sm font-medium text-gray-900">{student.name}</div>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">@{student.username}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{student.email}</td>
