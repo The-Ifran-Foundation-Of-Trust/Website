@@ -2,6 +2,7 @@
 
 import { StudentSidebar } from "@/components/dashboard/StudentSidebar";
 import { DashboardBackground } from "@/components/background/DashboardBackground";
+import { MobileSidebar } from "@/components/dashboard/MobileSidebar";
 
 export default function StudentLayout({
   children,
@@ -9,14 +10,15 @@ export default function StudentLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen bg-[#FAFAFA] overflow-hidden relative selection:bg-emerald-100 selection:text-emerald-900">
-      {/* Background abstract decorations */}
+    <div className="flex h-screen bg-[#fafafa] overflow-hidden relative">
       <DashboardBackground role="student" />
-      
-      <StudentSidebar />
-      
-      <main className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 h-screen custom-scrollbar">
-        {children}
+      <MobileSidebar>
+        <StudentSidebar />
+      </MobileSidebar>
+      <main className="flex-1 overflow-y-auto">
+        <div className="h-full w-full max-w-[1400px] mx-auto p-4 pt-20 md:p-8">
+          {children}
+        </div>
       </main>
     </div>
   );

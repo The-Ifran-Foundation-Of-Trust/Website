@@ -1,5 +1,6 @@
 import { LibrarySidebar } from "@/components/dashboard/LibrarySidebar";
 import { DashboardBackground } from "@/components/background/DashboardBackground";
+import { MobileSidebar } from "@/components/dashboard/MobileSidebar";
 
 export default function LibraryLayout({
   children,
@@ -10,10 +11,14 @@ export default function LibraryLayout({
     <div className="flex h-screen bg-[#F8FAFC] overflow-hidden relative selection:bg-blue-100 selection:text-blue-900">
       <DashboardBackground role="library" />
       
-      <LibrarySidebar />
+      <MobileSidebar>
+        <LibrarySidebar />
+      </MobileSidebar>
       
-      <main className="flex-1 overflow-y-auto p-6 md:p-8 lg:p-10 h-screen custom-scrollbar">
-        {children}
+      <main className="flex-1 overflow-y-auto">
+        <div className="h-full w-full max-w-[1400px] mx-auto p-4 pt-20 md:p-8">
+          {children}
+        </div>
       </main>
     </div>
   );
