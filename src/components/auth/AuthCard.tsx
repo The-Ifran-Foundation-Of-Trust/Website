@@ -260,7 +260,7 @@ export function AuthCard() {
             <motion.div
               layout
               transition={panelTransition}
-              className="w-full md:w-1/2 min-h-[300px] md:min-h-0 relative"
+              className="hidden md:block w-full md:w-1/2 min-h-[300px] md:min-h-0 relative"
               style={{ order: isFlipped ? 1 : 2 }}
             >
               <WelcomePanel view={view} />
