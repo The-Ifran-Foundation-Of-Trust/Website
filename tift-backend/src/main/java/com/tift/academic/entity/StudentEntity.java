@@ -2,6 +2,7 @@ package com.tift.academic.entity;
 
 import com.tift.attendance.entity.AttendanceRecordEntity;
 import com.tift.library.entity.LibraryVisit;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -54,6 +55,7 @@ public class StudentEntity {
     public void setUsername(String username) { this.username = username; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    @JsonProperty("class")
     public String getClassName() { return className; }
     public void setClassName(String className) { this.className = className; }
     public LocalDateTime getCreatedAt() { return createdAt; }

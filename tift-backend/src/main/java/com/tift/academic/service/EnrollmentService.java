@@ -6,7 +6,10 @@ import com.tift.academic.repository.EnrollmentApplicationRepository;
 import com.tift.academic.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class EnrollmentService {
@@ -21,8 +24,22 @@ public class EnrollmentService {
     }
 
     @Transactional(readOnly = true)
-    public java.util.List<EnrollmentApplication> getAllApplications() {
+    public List<EnrollmentApplication> getAllApplications() {
         return applicationRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getAllApplicationsAsDto() {
+        return applicationRepository.findAll().stream()
+                .map(a -> Map.<String, Object>of(
+                        "id", a.getId(),
+                        "username", a.getUsername(),
+                        "description", a.getDescription() != null ? a.getDescription() : "",
+                        "class", a.getClassName(),
+                        "date", a.getDate() != null ? a.getDate().toString() : "",
+                        "status", a.getStatus()
+                ))
+                .collect(Collectors.toList());
     }
 
     /**

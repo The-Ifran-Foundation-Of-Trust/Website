@@ -10,13 +10,15 @@ import java.util.Optional;
 
 public interface StudentRepository extends JpaRepository<StudentEntity, Long> {
 
-    // Fetch student profile along with all attendance records using JPA EntityGraph (1 query total)
-    @EntityGraph(attributePaths = {"attendanceRecords"})
+    // Fetch student profile with both attendance and library visit relations in one query (prevents N+1)
+    @EntityGraph(attributePaths = {"attendanceRecords", "libraryVisits"})
     Optional<StudentEntity> findByUsername(String username);
 
-    // Eagerly load students in a class with their attendance using JOIN FETCH DISTINCT to avoid N+1 query problem and duplicate rows
+    // Eagerly load class students with attendance using JOIN FETCH DISTINCT to avoid N+1 and duplicate rows
     @Query("SELECT DISTINCT s FROM StudentEntity s LEFT JOIN FETCH s.attendanceRecords WHERE s.className = :className")
     List<StudentEntity> findByClassNameWithAttendance(@Param("className") String className);
 
+    // Class-filtered list with attendance eager-loaded (no N+1 on attendanceRecords access)
+    @EntityGraph(attributePaths = {"attendanceRecords"})
     List<StudentEntity> findByClassName(String className);
 }

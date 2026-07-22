@@ -1,7 +1,6 @@
 package com.tift.academic.controller;
 
 import com.tift.academic.dto.StudentDto;
-import com.tift.academic.entity.EnrollmentApplication;
 import com.tift.academic.service.EnrollmentService;
 import com.tift.academic.service.StudentService;
 import jakarta.validation.Valid;
@@ -25,22 +24,23 @@ public class AcademicController {
     }
 
     @GetMapping("/teacher/applications")
-    public ResponseEntity<List<EnrollmentApplication>> getApplications() {
-        List<EnrollmentApplication> apps = enrollmentService.getAllApplications();
-        return ResponseEntity.ok(apps);
+    public ResponseEntity<List<Map<String, Object>>> getApplications() {
+        return ResponseEntity.ok(enrollmentService.getAllApplicationsAsDto());
     }
 
     @PostMapping("/teacher/applications/{id}/approve")
-    public ResponseEntity<Void> approveApplication(@PathVariable Long id, @RequestBody(required = false) Map<String, String> body) {
+    public ResponseEntity<Map<String, Object>> approveApplication(
+            @PathVariable Long id,
+            @RequestBody(required = false) Map<String, String> body) {
         String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : "ROLL-" + System.currentTimeMillis();
         enrollmentService.approveEnrollment(id, rollNo);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(Map.of("success", true, "message", "Application approved successfully"));
     }
 
     @PostMapping("/teacher/applications/{id}/reject")
-    public ResponseEntity<Void> rejectApplication(@PathVariable Long id) {
+    public ResponseEntity<Map<String, Object>> rejectApplication(@PathVariable Long id) {
         enrollmentService.rejectApplication(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(Map.of("success", true, "message", "Application rejected successfully"));
     }
 
     @GetMapping("/students")

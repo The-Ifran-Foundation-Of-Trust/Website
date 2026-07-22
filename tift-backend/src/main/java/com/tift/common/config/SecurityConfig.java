@@ -36,31 +36,40 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // Public auth endpoints
                 .requestMatchers("/api/v1/auth/login").permitAll()
                 .requestMatchers("/api/v1/auth/register/teacher").permitAll()
                 .requestMatchers("/api/v1/auth/register/library").permitAll()
                 .requestMatchers("/api/v1/auth/register/student").permitAll()
-                
-                .requestMatchers("/api/v1/teacher/applications/**").hasRole("TEACHER")
+
+                // Teacher routes: base URL + wildcard both required to avoid trailing-slash bypass
+                .requestMatchers("/api/v1/teacher/applications", "/api/v1/teacher/applications/**").hasRole("TEACHER")
                 .requestMatchers("/api/v1/classes/*/students").hasRole("TEACHER")
                 .requestMatchers("/api/v1/classes/*/attendance").hasRole("TEACHER")
-                
+
+                // Student dashboard routes
                 .requestMatchers("/api/v1/student/dashboard/stats").hasRole("STUDENT")
                 .requestMatchers("/api/v1/student/profile").hasRole("STUDENT")
                 .requestMatchers("/api/v1/student/change-password").hasRole("STUDENT")
                 .requestMatchers("/api/v1/student/attendance/calendar").hasRole("STUDENT")
-                
+
+                // Shared student directory (TEACHER and ADMIN)
                 .requestMatchers(HttpMethod.GET, "/api/v1/students").hasAnyRole("TEACHER", "ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/students").hasRole("ADMIN")
-                
-                .requestMatchers("/api/v1/admin/verifications/**").hasRole("ADMIN")
+
+                // Admin verification: base URL + wildcard
+                .requestMatchers("/api/v1/admin/verifications", "/api/v1/admin/verifications/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/admin/announcements").hasRole("ADMIN")
-                
+
+                // Library staff routes
                 .requestMatchers("/api/v1/library/attendance/check").hasRole("LIBRARY_STUDENT")
                 .requestMatchers("/api/v1/library/attendance/mark").hasRole("LIBRARY_STUDENT")
                 .requestMatchers("/api/v1/library/stats").hasRole("LIBRARY_STUDENT")
-                
+
+                // Announcements: readable by all authenticated users
                 .requestMatchers(HttpMethod.GET, "/api/v1/announcements").authenticated()
+
+                // Actuator health check
                 .requestMatchers("/actuator/health").permitAll()
                 .anyRequest().authenticated()
             );

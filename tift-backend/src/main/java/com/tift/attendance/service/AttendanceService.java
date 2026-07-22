@@ -69,4 +69,18 @@ public class AttendanceService {
     public List<AttendanceRecordEntity> getCalendarForAuthenticatedStudent(Long studentId, LocalDate startDate, LocalDate endDate) {
         return attendanceRecordRepository.findByStudentIdAndDateBetween(studentId, startDate, endDate);
     }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getCalendarDtoForStudent(String username, LocalDate startDate, LocalDate endDate) {
+        StudentEntity student = studentRepository.findByUsername(username)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Student not found: " + username));
+
+        return attendanceRecordRepository.findByStudentIdAndDateBetween(student.getId(), startDate, endDate)
+                .stream()
+                .map(r -> Map.<String, Object>of(
+                        "day", r.getDate().getDayOfMonth(),
+                        "status", r.getStatus().toLowerCase()
+                ))
+                .collect(Collectors.toList());
+    }
 }

@@ -8,6 +8,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
@@ -27,20 +29,20 @@ public class AuthController {
     }
 
     @PostMapping("/register/teacher")
-    public ResponseEntity<String> registerTeacher(@Valid @RequestBody RegistrationRequestDto dto) {
+    public ResponseEntity<Map<String, Object>> registerTeacher(@Valid @RequestBody RegistrationRequestDto dto) {
         verificationService.register(dto.getName(), dto.getUsername(), dto.getEmail(), dto.getPassword(), "TEACHER");
-        return ResponseEntity.ok("Teacher registration request submitted successfully.");
+        return ResponseEntity.ok(Map.of("success", true, "message", "Teacher registration request submitted successfully."));
     }
 
     @PostMapping("/register/library")
-    public ResponseEntity<String> registerLibrary(@Valid @RequestBody RegistrationRequestDto dto) {
+    public ResponseEntity<Map<String, Object>> registerLibrary(@Valid @RequestBody RegistrationRequestDto dto) {
         verificationService.register(dto.getName(), dto.getUsername(), dto.getEmail(), dto.getPassword(), "LIBRARY_STAFF");
-        return ResponseEntity.ok("Library staff registration request submitted successfully.");
+        return ResponseEntity.ok(Map.of("success", true, "message", "Library staff registration request submitted successfully."));
     }
 
     @PostMapping("/register/student")
-    public ResponseEntity<String> registerStudent(@Valid @RequestBody RegistrationRequestDto dto) {
+    public ResponseEntity<Map<String, Object>> registerStudent(@Valid @RequestBody RegistrationRequestDto dto) {
         verificationService.register(dto.getName(), dto.getUsername(), dto.getEmail(), dto.getPassword(), "STUDENT");
-        return ResponseEntity.ok("Student registration request submitted successfully.");
+        return ResponseEntity.ok(Map.of("success", true, "message", "Student registration request submitted successfully."));
     }
 }

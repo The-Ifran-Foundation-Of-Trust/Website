@@ -12,4 +12,5 @@ public interface RegistrationRequestRepository extends JpaRepository<Registratio
     Optional<RegistrationRequest> findByUsername(String username);
     Optional<RegistrationRequest> findByEmail(String email);
     List<RegistrationRequest> findByStatusAndRole(String status, String role);
+    List<RegistrationRequest> findByStatus(String status);
 }
