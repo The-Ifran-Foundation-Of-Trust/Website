@@ -79,12 +79,14 @@ body {
 }
 
 .dark .dashboard-root .text-gray-900, 
-.dark .dashboard-root .text-gray-800 {
+.dark .dashboard-root .text-gray-800,
+.dark .dashboard-root .text-gray-700 {
   color: #f8fafc !important;
 }
 
 .dark .dashboard-root .hover\:text-gray-900:hover,
-.dark .dashboard-root .hover\:text-gray-800:hover {
+.dark .dashboard-root .hover\:text-gray-800:hover,
+.dark .dashboard-root .hover\:text-gray-700:hover {
   color: #f8fafc !important;
 }
 
@@ -113,6 +115,13 @@ body {
 
 .dark .dashboard-root .shadow-sm {
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark .dashboard-root .shadow-emerald-200,
+.dark .dashboard-root [class*="shadow-emerald-"],
+.dark .dashboard-root [class*="shadow-blue-"],
+.dark .dashboard-root [class*="shadow-purple-"] {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3) !important;
 }
 
 /* Ensure glassmorphism looks right in dark mode */

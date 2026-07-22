@@ -23,7 +23,6 @@ const NAV_ITEMS = [
 ];
 
 export function StudentSidebar() {
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -50,127 +49,78 @@ export function StudentSidebar() {
         />
       )}
 
-      <motion.aside
-        animate={{ width: isCollapsed && typeof window !== 'undefined' && window.innerWidth >= 768 ? 80 : 280 }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className={cn(
-          "h-screen bg-white/70 backdrop-blur-xl border-r border-gray-100 flex flex-col relative z-50 flex-shrink-0 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] fixed md:static top-0 left-0 transition-transform duration-300",
-          isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        )}
-      >
-        <div className="p-6 flex items-center justify-between border-b border-gray-100/50">
-          <AnimatePresence mode="wait">
-            {!isCollapsed && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.2 }}
-                className="flex items-center space-x-3"
-              >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-200">
-                  <span className="text-white font-bold text-xl">S</span>
-                </div>
-                <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 tracking-tight">
-                  Student
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className={cn(
-              "hidden md:block p-2 rounded-xl bg-gray-50 text-gray-400 hover:bg-emerald-50 hover:text-emerald-600 transition-all",
-              isCollapsed ? "mx-auto w-10 h-10 flex items-center justify-center" : ""
-            )}
-          >
-            {isCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
-          </button>
-          
+      {/* Sidebar */}
+      <aside className={cn(
+        "h-full bg-white border-r border-gray-100 flex flex-col pt-8 pb-6 shadow-sm z-50 fixed md:static top-0 left-0 transition-transform duration-300 w-[280px]",
+        isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+      )}>
+        <div className="px-8 mb-10 flex justify-between items-center">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-400 flex items-center justify-center">
+              <span className="text-white font-bold text-xl">S</span>
+            </div>
+            <span className="text-xl font-bold tracking-tight text-gray-900">
+              Student
+            </span>
+          </div>
           <button className="md:hidden text-gray-400" onClick={() => setIsMobileOpen(false)}>
             <ArrowLeft className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 px-4 py-8 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-between">
-          <nav className="space-y-2">
-            {NAV_ITEMS.map((item) => {
-              const isActive = pathname === item.href;
-              return (
-                <Link key={item.name} href={item.href} onClick={() => setIsMobileOpen(false)}>
-                  <div className={cn(
-                    "group flex items-center px-4 py-3 text-sm font-medium rounded-2xl transition-all duration-200 cursor-pointer relative",
-                    isActive ? "bg-emerald-500 shadow-md shadow-emerald-200" : "hover:bg-gray-50/80",
-                    isCollapsed ? "justify-center" : "justify-start"
-                  )} title={isCollapsed ? item.name : undefined}>
-                    <item.icon className={cn("w-5 h-5 shrink-0 transition-colors", isActive ? "text-white" : "text-gray-400 group-hover:text-emerald-600", !isCollapsed && "mr-3")} />
-                    {(!isCollapsed || (typeof window !== 'undefined' && window.innerWidth < 768)) && (
-                      <span className={cn(isActive ? "text-white font-semibold" : "text-gray-600")}>
-                        {item.name}
-                      </span>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
-          </nav>
+        <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
+          {NAV_ITEMS.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link key={item.name} href={item.href} className="block relative" onClick={() => setIsMobileOpen(false)}>
+                {isActive && (
+                  <motion.div
+                    layoutId="sidebar-active"
+                    className="absolute inset-0 bg-emerald-50 rounded-xl"
+                    initial={false}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+                <div className={cn(
+                  "relative flex items-center px-4 py-3 rounded-xl transition-colors duration-200",
+                  isActive ? "text-emerald-700 font-medium" : "text-gray-500 hover:text-gray-900 hover:bg-gray-50/80"
+                )}>
+                  <item.icon className={cn("w-5 h-5 mr-3", isActive ? "text-emerald-600" : "text-gray-400")} />
+                  <span className="flex-1">{item.name}</span>
+                </div>
+              </Link>
+            );
+          })}
+        </nav>
 
-          {/* Theme Toggle */}
-          <div className={cn("px-4", isCollapsed ? "hidden" : "block")}>
+        <div className="px-4 mt-auto space-y-4 pt-4">
+          <div className="mb-2">
             <ThemeToggle />
           </div>
-
-          {/* Student Profile Card */}
-          <div className="mt-8 space-y-3">
-            <div className={cn(
-              "bg-gray-50 rounded-2xl p-4 transition-all duration-300",
-              isCollapsed ? "items-center flex flex-col" : "flex flex-col"
-            )}>
-              <div className={cn("flex items-center", isCollapsed ? "justify-center mb-0" : "mb-4")}>
-                <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 border border-emerald-200">
-                  <span className="text-emerald-700 font-bold text-sm">RS</span>
-                </div>
-                {!isCollapsed && (
-                  <div className="ml-3 overflow-hidden">
-                    <p className="text-sm font-bold text-gray-900 truncate">Rohan Sharma</p>
-                    <p className="text-xs font-medium text-emerald-600">Class IX</p>
-                  </div>
-                )}
-              </div>
-
-              {!isCollapsed && (
-                <div className="space-y-2">
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 hover:text-emerald-600 transition-colors"
-                  >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Logout
-                  </button>
-                  <button
-                    onClick={() => router.push("/")}
-                    className="w-full flex items-center justify-center px-4 py-2 text-xs font-medium text-gray-500 hover:text-gray-900 transition-colors"
-                  >
-                    <ArrowLeft className="w-3 h-3 mr-1" />
-                    Back to Landing
-                  </button>
-                </div>
-              )}
+          {/* Profile Card */}
+          <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+              <span className="text-emerald-700 font-semibold text-sm">RS</span>
             </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-gray-900 truncate">Rohan Sharma</p>
+              <p className="text-xs text-gray-500 truncate">Class IX</p>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <button onClick={handleLogout} className="w-full flex items-center px-4 py-2.5 text-sm font-medium text-red-600 rounded-xl hover:bg-red-50 transition-colors">
+              <LogOut className="w-4 h-4 mr-3" />
+              Logout
+            </button>
             
-            {isCollapsed && (
-              <button
-                onClick={handleLogout}
-                className="hidden md:flex w-full items-center justify-center p-3 text-gray-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-colors"
-                title="Logout"
-              >
-                <LogOut className="w-5 h-5" />
-              </button>
-            )}
+            <Link href="/" className="w-full flex items-center px-4 py-2.5 text-sm font-medium text-gray-500 rounded-xl hover:bg-gray-50 transition-colors">
+              <ArrowLeft className="w-4 h-4 mr-3" />
+              Back to Home
+            </Link>
           </div>
         </div>
-      </motion.aside>
+      </aside>
     </>
   );
 }
