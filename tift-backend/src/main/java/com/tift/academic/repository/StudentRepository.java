@@ -14,7 +14,9 @@ public interface StudentRepository extends JpaRepository<StudentEntity, Long> {
     @EntityGraph(attributePaths = {"attendanceRecords"})
     Optional<StudentEntity> findByUsername(String username);
 
-    // Eagerly load students in a class with their attendance using JOIN FETCH to avoid N+1 query problem
-    @Query("SELECT s FROM StudentEntity s LEFT JOIN FETCH s.attendanceRecords WHERE s.className = :className")
+    // Eagerly load students in a class with their attendance using JOIN FETCH DISTINCT to avoid N+1 query problem and duplicate rows
+    @Query("SELECT DISTINCT s FROM StudentEntity s LEFT JOIN FETCH s.attendanceRecords WHERE s.className = :className")
     List<StudentEntity> findByClassNameWithAttendance(@Param("className") String className);
+
+    List<StudentEntity> findByClassName(String className);
 }

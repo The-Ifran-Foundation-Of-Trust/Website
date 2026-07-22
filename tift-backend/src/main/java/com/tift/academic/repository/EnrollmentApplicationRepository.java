@@ -6,4 +6,5 @@ import java.util.Optional;
 
 public interface EnrollmentApplicationRepository extends JpaRepository<EnrollmentApplication, Long> {
     Optional<EnrollmentApplication> findById(Long id);
+    java.util.List<EnrollmentApplication> findByStatus(String status);
 }

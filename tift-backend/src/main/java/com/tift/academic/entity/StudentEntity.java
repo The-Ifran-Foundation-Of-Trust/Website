@@ -4,7 +4,8 @@ import com.tift.attendance.entity.AttendanceRecordEntity;
 import com.tift.library.entity.LibraryVisit;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 @Entity
 @Table(
@@ -37,10 +38,10 @@ public class StudentEntity {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @OneToMany(mappedBy = "student", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<AttendanceRecordEntity> attendanceRecords;
+    private Set<AttendanceRecordEntity> attendanceRecords = new HashSet<>();
 
     @OneToMany(mappedBy = "student", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<LibraryVisit> libraryVisits;
+    private Set<LibraryVisit> libraryVisits = new HashSet<>();
 
     // Getters and setters
     public Long getId() { return id; }
@@ -57,8 +58,8 @@ public class StudentEntity {
     public void setClassName(String className) { this.className = className; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public List<AttendanceRecordEntity> getAttendanceRecords() { return attendanceRecords; }
-    public void setAttendanceRecords(List<AttendanceRecordEntity> attendanceRecords) { this.attendanceRecords = attendanceRecords; }
-    public List<LibraryVisit> getLibraryVisits() { return libraryVisits; }
-    public void setLibraryVisits(List<LibraryVisit> libraryVisits) { this.libraryVisits = libraryVisits; }
+    public Set<AttendanceRecordEntity> getAttendanceRecords() { return attendanceRecords; }
+    public void setAttendanceRecords(Set<AttendanceRecordEntity> attendanceRecords) { this.attendanceRecords = attendanceRecords; }
+    public Set<LibraryVisit> getLibraryVisits() { return libraryVisits; }
+    public void setLibraryVisits(Set<LibraryVisit> libraryVisits) { this.libraryVisits = libraryVisits; }
 }

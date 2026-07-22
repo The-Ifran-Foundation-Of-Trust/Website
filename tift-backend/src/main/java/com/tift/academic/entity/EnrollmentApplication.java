@@ -1,5 +1,6 @@
 package com.tift.academic.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -23,6 +24,7 @@ public class EnrollmentApplication {
     private String description;
 
     @Column(name = "class", nullable = false)
+    @JsonProperty("class")
     private String className;
 
     @Column(nullable = false)
@@ -38,6 +40,7 @@ public class EnrollmentApplication {
     public void setUsername(String username) { this.username = username; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+    @JsonProperty("class")
     public String getClassName() { return className; }
     public void setClassName(String className) { this.className = className; }
     public LocalDate getDate() { return date; }

@@ -20,25 +20,38 @@ public class EnrollmentService {
         this.studentRepository = studentRepository;
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<EnrollmentApplication> getAllApplications() {
+        return applicationRepository.findAll();
+    }
+
     /**
      * Process student enrollment approval.
      * Enforces exclusive transaction boundary at the service layer.
      */
     @Transactional
     public void approveEnrollment(Long applicationId, String rollNo) {
-        Optional<EnrollmentApplication> appOpt = applicationRepository.findById(applicationId);
-        if (appOpt.isPresent()) {
-            EnrollmentApplication application = appOpt.get();
-            application.setStatus("accepted");
-            applicationRepository.save(application);
+        EnrollmentApplication application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Enrollment application not found: " + applicationId));
 
-            StudentEntity student = new StudentEntity();
-            student.setName(application.getUsername());
-            student.setUsername(application.getUsername());
-            student.setEmail(application.getUsername() + "@tift.edu");
-            student.setClassName(application.getClassName());
-            student.setRollNo(rollNo);
-            studentRepository.save(student);
-        }
+        application.setStatus("accepted");
+        applicationRepository.save(application);
+
+        StudentEntity student = new StudentEntity();
+        student.setName(application.getUsername());
+        student.setUsername(application.getUsername());
+        student.setEmail(application.getUsername() + "@tift.edu");
+        student.setClassName(application.getClassName());
+        student.setRollNo(rollNo);
+        studentRepository.save(student);
+    }
+
+    @Transactional
+    public void rejectApplication(Long applicationId) {
+        EnrollmentApplication application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Enrollment application not found: " + applicationId));
+
+        application.setStatus("rejected");
+        applicationRepository.save(application);
     }
 }
