@@ -4,8 +4,9 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { motion } from "framer-motion";
 import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid, ClipboardList } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 const NAV_ITEMS = [
   { name: "General", icon: LayoutGrid, href: "/dashboard/teacher" },
@@ -17,6 +18,12 @@ const NAV_ITEMS = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    api.clearToken();
+    router.push("/");
+  };
 
   return (
     <div className="w-[280px] h-full bg-white border-r border-gray-100 flex flex-col pt-8 pb-6 shadow-sm z-10">
@@ -73,7 +80,7 @@ export function Sidebar() {
         </div>
 
         <div className="space-y-1">
-          <button className="w-full flex items-center px-4 py-2.5 text-sm font-medium text-red-600 rounded-xl hover:bg-red-50 transition-colors">
+          <button onClick={handleLogout} className="w-full flex items-center px-4 py-2.5 text-sm font-medium text-red-600 rounded-xl hover:bg-red-50 transition-colors">
             <LogOut className="w-4 h-4 mr-3" />
             Logout
           </button>

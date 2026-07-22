@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 const NAV_ITEMS = [
   { name: "General", icon: LayoutDashboard, href: "/dashboard/student" },
@@ -28,6 +29,7 @@ export function StudentSidebar() {
   const router = useRouter();
 
   const handleLogout = () => {
+    api.clearToken();
     router.push("/");
   };
 

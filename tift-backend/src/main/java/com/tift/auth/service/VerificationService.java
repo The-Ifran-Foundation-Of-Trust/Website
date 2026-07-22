@@ -30,7 +30,7 @@ public class VerificationService {
         
         // Create a new registration request with status 'pending'
         String encodedPassword = passwordEncoder.encode(password);
-        RegistrationRequest request = new RegistrationRequest(name, username, email, encodedPassword, role.toUpperCase(), "pending");
+        RegistrationRequest request = new RegistrationRequest(name, username, email, encodedPassword, role.toUpperCase(), "PENDING");
         return registrationRequestRepository.save(request);
     }
 }

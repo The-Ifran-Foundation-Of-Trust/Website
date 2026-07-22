@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   BookOpen
 } from "lucide-react";
+import { api } from "@/lib/api";
 
 const navItems = [
   { name: "General", href: "/dashboard/library", icon: LayoutDashboard },
@@ -20,6 +21,11 @@ const navItems = [
 export function LibrarySidebar() {
   const pathname = usePathname();
   const router = useRouter();
+
+  const handleLogout = () => {
+    api.clearToken();
+    router.push("/");
+  };
 
   return (
     <aside className="h-screen w-72 bg-white/70 backdrop-blur-xl border-r border-gray-100 flex flex-col z-30 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] flex-shrink-0">
@@ -86,7 +92,7 @@ export function LibrarySidebar() {
             Home
           </button>
           <button 
-            onClick={() => router.push("/")}
+            onClick={handleLogout}
             className="flex-1 flex items-center justify-center px-3 py-2 bg-red-50 border border-red-100 rounded-lg text-xs font-medium text-red-600 hover:bg-red-100 transition-colors"
           >
             <LogOut className="mr-1.5 h-3.5 w-3.5" />

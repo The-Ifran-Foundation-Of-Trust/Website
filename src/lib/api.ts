@@ -530,5 +530,14 @@ export const api = {
       return { id: Date.now(), title, content, createdAt: new Date().toISOString() };
     }
   },
+
+  /**
+   * Clear JWT token from client session storage
+   */
+  clearToken() {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("token");
+    }
+  },
 };
 
