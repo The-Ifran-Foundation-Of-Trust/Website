@@ -202,7 +202,8 @@ export default function StudentDashboardPage() {
               Attendance is not counted on Fridays. Fridays do not affect your streak or percentage.
             </p>
           </div>
-        </HoverCard>
+          </HoverCard>
+        </motion.div>
       </div>
     </div>
   );
