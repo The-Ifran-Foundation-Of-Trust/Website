@@ -20,6 +20,28 @@ export interface Application {
   status: "pending" | "accepted" | "rejected";
 }
 
+export interface VerificationRequest {
+  id: number;
+  name: string;
+  username: string;
+  email: string;
+  role: string;
+  status: string;
+}
+
+export interface Announcement {
+  id: number;
+  title: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface LibraryStats {
+  streak: number;
+  rank: number;
+  weeklyStats: Array<{ name: string; hours: number }>;
+}
+
 const BASE_URL = "http://localhost:8080/api/v1";
 
 const getHeaders = () => {
@@ -389,5 +411,124 @@ export const api = {
       sessionStorage.setItem("mockLibraryAttendance", todayIST);
       return { success: true };
     }
-  }
+  },
+
+  /**
+   * Get library stats for the authenticated library student
+   */
+  async getLibraryStats(): Promise<LibraryStats> {
+    console.log("API Call: getLibraryStats");
+    try {
+      return await fetch(`${BASE_URL}/library/stats`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock library stats");
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return {
+        streak: 7,
+        rank: 3,
+        weeklyStats: [
+          { name: "Mon", hours: 2 },
+          { name: "Tue", hours: 3 },
+          { name: "Wed", hours: 1.5 },
+          { name: "Thu", hours: 4 },
+          { name: "Fri", hours: 2.5 },
+          { name: "Sat", hours: 0 },
+          { name: "Sun", hours: 0 },
+        ],
+      };
+    }
+  },
+
+  /**
+   * Get pending teacher/library-staff verification requests (Admin)
+   */
+  async getPendingVerifications(): Promise<VerificationRequest[]> {
+    console.log("API Call: getPendingVerifications");
+    try {
+      return await fetch(`${BASE_URL}/admin/verifications`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock verifications");
+      await new Promise(resolve => setTimeout(resolve, 600));
+      return [
+        { id: 1, name: "Ali Hassan", username: "ali_teacher", email: "ali@tift.edu", role: "TEACHER", status: "PENDING" },
+        { id: 2, name: "Sara Khan", username: "sara_lib", email: "sara@tift.edu", role: "LIBRARY_STAFF", status: "PENDING" },
+      ];
+    }
+  },
+
+  /**
+   * Approve a verification request (Admin)
+   */
+  async approveVerification(id: number) {
+    console.log("API Call: approveVerification", id);
+    try {
+      return await fetch(`${BASE_URL}/admin/verifications/${id}/approve`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock approve verification");
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return { success: true };
+    }
+  },
+
+  /**
+   * Reject a verification request (Admin)
+   */
+  async rejectVerification(id: number) {
+    console.log("API Call: rejectVerification", id);
+    try {
+      return await fetch(`${BASE_URL}/admin/verifications/${id}/reject`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock reject verification");
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return { success: true };
+    }
+  },
+
+  /**
+   * Get latest announcements (all authenticated roles)
+   */
+  async getAnnouncements(): Promise<Announcement[]> {
+    console.log("API Call: getAnnouncements");
+    try {
+      return await fetch(`${BASE_URL}/announcements`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock announcements");
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return [
+        { id: 1, title: "Midterm Exams Schedule", content: "Midterm examinations will begin on August 1st.", createdAt: new Date().toISOString() },
+        { id: 2, title: "Library Hours Extended", content: "Library will remain open until 8 PM on weekdays.", createdAt: new Date().toISOString() },
+      ];
+    }
+  },
+
+  /**
+   * Create and broadcast an announcement (Admin only)
+   */
+  async createAnnouncement(title: string, content: string): Promise<Announcement> {
+    console.log("API Call: createAnnouncement", { title, content });
+    try {
+      return await fetch(`${BASE_URL}/admin/announcements`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({ title, content }),
+      }).then(handleResponse);
+    } catch (err) {
+      console.warn("Backend offline, falling back to mock create announcement");
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return { id: Date.now(), title, content, createdAt: new Date().toISOString() };
+    }
+  },
 };
+

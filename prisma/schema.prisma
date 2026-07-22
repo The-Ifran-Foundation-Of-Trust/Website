@@ -89,6 +89,8 @@ model LibraryVisit {
 
   // Compound index for student library stats and visits history
   @@index([studentId, visitDate])
+  // Enforce one visit per student per day (idempotency guarantee)
+  @@unique([studentId, visitDate], name: "uc_student_visit_date")
 }
 
 model Announcement {

@@ -1,0 +1,63 @@
+package com.tift.attendance.controller;
+
+import com.tift.attendance.service.AttendanceService;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/v1")
+public class AttendanceController {
+
+    private final AttendanceService attendanceService;
+
+    public AttendanceController(AttendanceService attendanceService) {
+        this.attendanceService = attendanceService;
+    }
+
+    /**
+     * POST /api/v1/classes/{className}/attendance
+     * Role: TEACHER
+     * Body: Map of studentId (as String key) to status ("PRESENT", "ABSENT", "HOLIDAY")
+     * Query: ?date=2026-07-22 (optional, defaults to today)
+     */
+    @PostMapping("/classes/{className}/attendance")
+    public ResponseEntity<Map<String, Object>> saveAttendance(
+            @PathVariable String className,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestBody Map<String, String> statusMap) {
+
+        LocalDate attendanceDate = (date != null) ? date : LocalDate.now();
+
+        Map<Long, String> studentStatusMap = statusMap.entrySet().stream()
+                .collect(Collectors.toMap(e -> Long.parseLong(e.getKey()), Map.Entry::getValue));
+
+        attendanceService.saveBatchAttendance(attendanceDate, studentStatusMap);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Attendance records saved successfully."));
+    }
+
+    /**
+     * GET /api/v1/student/attendance/calendar
+     * Role: STUDENT
+     * Query: ?period=week|month (defaults to month)
+     * Returns: [{ "day": N, "status": "present|absent|holiday" }]
+     */
+    @GetMapping("/student/attendance/calendar")
+    public ResponseEntity<List<Map<String, Object>>> getCalendar(
+            @RequestParam(defaultValue = "month") String period,
+            Authentication authentication) {
+
+        String username = authentication.getName();
+        LocalDate today = LocalDate.now();
+        LocalDate startDate = period.equals("week") ? today.minusDays(6) : today.withDayOfMonth(1);
+
+        return ResponseEntity.ok(attendanceService.getCalendarDtoForStudent(username, startDate, today));
+    }
+}
