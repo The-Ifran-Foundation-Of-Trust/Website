@@ -63,12 +63,28 @@ body {
 }
 
 .dark .dashboard-root .bg-gray-50, 
-.dark .dashboard-root .bg-gray-100 {
+.dark .dashboard-root .bg-gray-100,
+.dark .dashboard-root .bg-gray-50\/50,
+.dark .dashboard-root .bg-gray-50\/80,
+.dark .dashboard-root .bg-gray-50\/90,
+.dark .dashboard-root .bg-gray-100\/50 {
   background-color: #1e293b !important;
+}
+
+.dark .dashboard-root .hover\:bg-gray-50:hover,
+.dark .dashboard-root .hover\:bg-gray-100:hover,
+.dark .dashboard-root .hover\:bg-gray-50\/50:hover,
+.dark .dashboard-root .hover\:bg-gray-50\/80:hover {
+  background-color: #334155 !important;
 }
 
 .dark .dashboard-root .text-gray-900, 
 .dark .dashboard-root .text-gray-800 {
+  color: #f8fafc !important;
+}
+
+.dark .dashboard-root .hover\:text-gray-900:hover,
+.dark .dashboard-root .hover\:text-gray-800:hover {
   color: #f8fafc !important;
 }
 
