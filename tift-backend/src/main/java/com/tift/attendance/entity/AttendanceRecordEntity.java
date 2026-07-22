@@ -31,6 +31,15 @@ public class AttendanceRecordEntity {
 
     private String remarks;
 
+    public AttendanceRecordEntity() {}
+
+    public AttendanceRecordEntity(StudentEntity student, LocalDate date, String status, String remarks) {
+        this.student = student;
+        this.date = date;
+        this.status = status;
+        this.remarks = remarks;
+    }
+
     // Getters and setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

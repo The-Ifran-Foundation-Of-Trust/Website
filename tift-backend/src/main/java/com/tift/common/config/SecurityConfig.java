@@ -56,6 +56,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/admin/verifications/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/admin/announcements").hasRole("ADMIN")
                 
+                .requestMatchers("/api/v1/library/attendance/check").hasRole("LIBRARY_STUDENT")
                 .requestMatchers("/api/v1/library/attendance/mark").hasRole("LIBRARY_STUDENT")
                 .requestMatchers("/api/v1/library/stats").hasRole("LIBRARY_STUDENT")
                 
