@@ -7,7 +7,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen bg-[#F8FAFC] overflow-hidden relative selection:bg-emerald-100 selection:text-emerald-900">
+    <div className="dashboard-root flex h-screen bg-[#F8FAFC] overflow-hidden relative selection:bg-emerald-100 selection:text-emerald-900">
       {/* Subtle Background decor */}
       <DashboardBackground role="admin" />
       

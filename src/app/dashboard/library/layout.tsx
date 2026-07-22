@@ -7,7 +7,7 @@ export default function LibraryLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen bg-[#F8FAFC] overflow-hidden relative selection:bg-blue-100 selection:text-blue-900">
+    <div className="dashboard-root flex h-screen bg-[#F8FAFC] overflow-hidden relative selection:bg-blue-100 selection:text-blue-900">
       <DashboardBackground role="library" />
       
       <LibrarySidebar />

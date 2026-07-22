@@ -17,16 +17,29 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="flex items-center w-full px-4 py-3 text-sm font-medium rounded-2xl transition-all duration-200 text-gray-500 hover:bg-gray-50 hover:text-gray-900 group"
+      className="flex items-center justify-between w-full px-4 py-3 text-sm font-medium rounded-2xl transition-all duration-200 text-gray-500 hover:bg-gray-50/50 hover:text-gray-900 group"
     >
-      {theme === "dark" ? (
-        <Sun className="mr-3 h-5 w-5 text-gray-400 group-hover:text-amber-500 transition-colors" />
-      ) : (
-        <Moon className="mr-3 h-5 w-5 text-gray-400 group-hover:text-indigo-500 transition-colors" />
-      )}
-      <span className="font-semibold text-gray-600 group-hover:text-gray-900 transition-colors">
-        {theme === "dark" ? "Light Mode" : "Dark Mode"}
-      </span>
+      <div className="flex items-center">
+        {theme === "dark" ? (
+          <Moon className="mr-3 h-5 w-5 text-indigo-400 group-hover:text-indigo-500 transition-colors" />
+        ) : (
+          <Sun className="mr-3 h-5 w-5 text-amber-500 group-hover:text-amber-600 transition-colors" />
+        )}
+        <span className="font-semibold text-gray-600 group-hover:text-gray-900 transition-colors">
+          Dark Mode
+        </span>
+      </div>
+      <div
+        className={`w-10 h-6 flex items-center rounded-full p-1 transition-colors duration-300 ${
+          theme === "dark" ? "bg-indigo-500" : "bg-gray-300"
+        }`}
+      >
+        <div
+          className={`bg-white w-4 h-4 rounded-full shadow-sm transform transition-transform duration-300 ${
+            theme === "dark" ? "translate-x-4" : "translate-x-0"
+          }`}
+        />
+      </div>
     </button>
   );
 }
