@@ -33,7 +33,16 @@ public class IntegrationTestSuite {
     private ObjectMapper objectMapper;
 
     @Autowired
+    private com.tift.academic.repository.StudentRepository studentRepository;
+
+    @Autowired
     private EnrollmentApplicationRepository applicationRepository;
+
+    @org.junit.jupiter.api.AfterEach
+    void tearDown() {
+        studentRepository.deleteAll();
+        applicationRepository.deleteAll();
+    }
 
     @Test
     @DisplayName("POST /api/v1/auth/login - Failure with Invalid Password")
@@ -58,9 +67,8 @@ public class IntegrationTestSuite {
     }
 
     @Test
-    @DisplayName("POST /api/v1/teacher/applications/{id}/approve - Teacher approves enrollment request")
+    @DisplayName("POST /api/v1/teacher/applications/{id}/approve - Teacher approves enrollment request without method-level @Transactional")
     @WithMockUser(username = "teacher_1", roles = {"TEACHER"})
-    @Transactional
     void approveStudentApplication_Success() throws Exception {
         EnrollmentApplication app = new EnrollmentApplication();
         app.setUsername("seeded_student");
@@ -77,6 +85,22 @@ public class IntegrationTestSuite {
         mockMvc.perform(post("/api/v1/teacher/applications/" + app.getId() + "/approve")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(approvalData)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/teacher/applications - Teacher gets applications list")
+    @WithMockUser(username = "teacher_1", roles = {"TEACHER"})
+    void getApplications_SuccessForTeacher() throws Exception {
+        mockMvc.perform(get("/api/v1/teacher/applications"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/students - Admin gets all students")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void getStudents_SuccessForAdmin() throws Exception {
+        mockMvc.perform(get("/api/v1/students"))
                 .andExpect(status().isOk());
     }
 }
