@@ -6,12 +6,12 @@ import java.time.LocalDate;
 
 @Entity
 @Table(
-    name = "LibraryVisit",
+    name = "\"LibraryVisit\"",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uc_student_visit_date", columnNames = {"student_id", "visitDate"})
+        @UniqueConstraint(name = "uc_student_visit_date", columnNames = {"\"studentId\"", "\"visitDate\""})
     },
     indexes = {
-        @Index(name = "idx_library_visit_student_date", columnList = "student_id, visitDate")
+        @Index(name = "idx_library_visit_student_date", columnList = "\"studentId\", \"visitDate\"")
     }
 )
 public class LibraryVisit {
@@ -20,13 +20,13 @@ public class LibraryVisit {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "student_id", nullable = false)
+    @JoinColumn(name = "\"studentId\"", nullable = false)
     private StudentEntity student;
 
-    @Column(nullable = false)
+    @Column(name = "\"visitDate\"", nullable = false)
     private LocalDate visitDate;
 
-    @Column(nullable = false)
+    @Column(name = "\"hoursStudied\"", nullable = false)
     private Double hoursStudied;
 
     // Getters and setters

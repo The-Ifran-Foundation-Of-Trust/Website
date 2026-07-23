@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "\"Announcement\"", indexes = {
-    @Index(name = "idx_announcement_created_at", columnList = "createdAt DESC")
+    @Index(name = "idx_announcement_created_at", columnList = "\"createdAt\" DESC")
 })
 public class Announcement {
 
@@ -19,7 +19,7 @@ public class Announcement {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(nullable = false, updatable = false)
+    @Column(name = "\"createdAt\"", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     public Announcement() {}

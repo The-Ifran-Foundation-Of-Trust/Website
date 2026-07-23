@@ -10,7 +10,7 @@ import java.util.HashSet;
 
 @Entity
 @Table(
-    name = "Student",
+    name = "\"Student\"",
     indexes = {
         @Index(name = "idx_student_class", columnList = "class")
     }
@@ -20,7 +20,7 @@ public class StudentEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
+    @Column(name = "\"rollNo\"", unique = true)
     private String rollNo;
 
     @Column(nullable = false)
@@ -35,7 +35,7 @@ public class StudentEntity {
     @Column(name = "class", nullable = false)
     private String className;
 
-    @Column(name = "createdAt", nullable = false, updatable = false)
+    @Column(name = "\"createdAt\"", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @OneToMany(mappedBy = "student", fetch = FetchType.LAZY, cascade = CascadeType.ALL)

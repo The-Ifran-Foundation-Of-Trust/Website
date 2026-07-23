@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 @Entity
 @Table(
-    name = "EnrollmentApplication",
+    name = "\"EnrollmentApplication\"",
     indexes = {
         @Index(name = "idx_enrollment_status", columnList = "status"),
         @Index(name = "idx_enrollment_class", columnList = "class")
