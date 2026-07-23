@@ -33,6 +33,7 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
     }
 
     const data = {
+      name: formData.get("fullName"),
       fullName: formData.get("fullName"),
       username: formData.get("username"),
       email: formData.get("email"),
