@@ -93,10 +93,9 @@ export const api = {
         headers: getHeaders(),
         body: JSON.stringify(data),
       }).then(handleResponse);
-    } catch (err) {
-      console.warn("Backend offline, falling back to mock registration");
-      await new Promise(r => setTimeout(r, 800));
-      return { success: true };
+    } catch (err: any) {
+      console.warn("Backend error in submitTeacherRegistration:", err);
+      return { success: false, message: err.message || "Failed to submit teacher registration." };
     }
   },
 
@@ -108,10 +107,9 @@ export const api = {
         headers: getHeaders(),
         body: JSON.stringify(data),
       }).then(handleResponse);
-    } catch (err) {
-      console.warn("Backend offline, falling back to mock library registration");
-      await new Promise(r => setTimeout(r, 800));
-      return { success: true };
+    } catch (err: any) {
+      console.warn("Backend error in submitLibraryStudentRegistration:", err);
+      return { success: false, message: err.message || "Failed to submit library registration." };
     }
   },
 
