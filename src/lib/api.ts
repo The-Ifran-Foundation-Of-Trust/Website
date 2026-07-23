@@ -90,7 +90,7 @@ export const api = {
     try {
       return await fetch(`${getBaseUrl()}/auth/register/teacher`, {
         method: "POST",
-        headers: getHeaders(),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }).then(handleResponse);
     } catch (err: any) {
@@ -104,7 +104,7 @@ export const api = {
     try {
       return await fetch(`${getBaseUrl()}/auth/register/library`, {
         method: "POST",
-        headers: getHeaders(),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }).then(handleResponse);
     } catch (err: any) {
@@ -147,7 +147,7 @@ export const api = {
     try {
       return await fetch(`${getBaseUrl()}/auth/register/student`, {
         method: "POST",
-        headers: getHeaders(),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }).then(handleResponse);
     } catch (err) {
