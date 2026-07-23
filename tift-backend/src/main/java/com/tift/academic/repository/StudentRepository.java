@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface StudentRepository extends JpaRepository<StudentEntity, Long> {
+public interface StudentRepository extends JpaRepository<StudentEntity, Integer> {
 
     // Fetch student profile with both attendance and library visit relations in one query (prevents N+1)
     @EntityGraph(attributePaths = {"attendanceRecords", "libraryVisits"})

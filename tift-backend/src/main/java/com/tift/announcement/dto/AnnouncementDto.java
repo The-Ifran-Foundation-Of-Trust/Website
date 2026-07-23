@@ -4,22 +4,22 @@ import java.time.LocalDateTime;
 
 public class AnnouncementDto {
 
-    private Long id;
+    private Integer id;
     private String title;
     private String content;
     private LocalDateTime createdAt;
 
     public AnnouncementDto() {}
 
-    public AnnouncementDto(Long id, String title, String content, LocalDateTime createdAt) {
+    public AnnouncementDto(Integer id, String title, String content, LocalDateTime createdAt) {
         this.id = id;
         this.title = title;
         this.content = content;
         this.createdAt = createdAt;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

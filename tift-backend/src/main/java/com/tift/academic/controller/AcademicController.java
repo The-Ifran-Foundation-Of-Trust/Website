@@ -30,15 +30,15 @@ public class AcademicController {
 
     @PostMapping("/teacher/applications/{id}/approve")
     public ResponseEntity<Map<String, Object>> approveApplication(
-            @PathVariable Long id,
+            @PathVariable Integer id,
             @RequestBody(required = false) Map<String, String> body) {
-        String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : "ROLL-" + System.currentTimeMillis();
+        String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : "ROLL_" + System.currentTimeMillis() % 10000;
         enrollmentService.approveEnrollment(id, rollNo);
         return ResponseEntity.ok(Map.of("success", true, "message", "Application approved successfully"));
     }
 
     @PostMapping("/teacher/applications/{id}/reject")
-    public ResponseEntity<Map<String, Object>> rejectApplication(@PathVariable Long id) {
+    public ResponseEntity<Map<String, Object>> rejectApplication(@PathVariable Integer id) {
         enrollmentService.rejectApplication(id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Application rejected successfully"));
     }

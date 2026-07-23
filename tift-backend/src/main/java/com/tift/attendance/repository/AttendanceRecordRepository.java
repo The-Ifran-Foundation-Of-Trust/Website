@@ -6,8 +6,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-public interface AttendanceRecordRepository extends JpaRepository<AttendanceRecordEntity, Long> {
-    Optional<AttendanceRecordEntity> findByStudentIdAndDate(Long studentId, LocalDate date);
-    List<AttendanceRecordEntity> findByStudentIdInAndDate(java.util.Collection<Long> studentIds, LocalDate date);
-    List<AttendanceRecordEntity> findByStudentIdAndDateBetween(Long studentId, LocalDate startDate, LocalDate endDate);
+public interface AttendanceRecordRepository extends JpaRepository<AttendanceRecordEntity, Integer> {
+    Optional<AttendanceRecordEntity> findByStudentIdAndDate(Integer studentId, LocalDate date);
+    List<AttendanceRecordEntity> findByStudentIdInAndDate(java.util.Collection<Integer> studentIds, LocalDate date);
+    List<AttendanceRecordEntity> findByStudentIdAndDateBetween(Integer studentId, LocalDate startDate, LocalDate endDate);
 }

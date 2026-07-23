@@ -103,7 +103,7 @@ public class LibraryService {
 
         // Fetch ALL visits across the full current month for all students (not just one day)
         List<LibraryVisit> allMonthVisits = libraryVisitRepository.findByVisitDateBetween(monthStart, today);
-        Map<Long, Long> studentCounts = allMonthVisits.stream()
+        Map<Integer, Long> studentCounts = allMonthVisits.stream()
                 .collect(Collectors.groupingBy(v -> v.getStudent().getId(), Collectors.counting()));
         int rank = (int) studentCounts.values().stream().filter(c -> c > myMonthlyCount).count() + 1;
 

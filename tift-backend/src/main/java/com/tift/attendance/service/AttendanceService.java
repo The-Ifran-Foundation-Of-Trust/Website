@@ -28,23 +28,23 @@ public class AttendanceService {
     }
 
     @Transactional
-    public void saveBatchAttendance(LocalDate date, Map<Long, String> studentStatusMap) {
+    public void saveBatchAttendance(LocalDate date, Map<Integer, String> studentStatusMap) {
         if (studentStatusMap == null || studentStatusMap.isEmpty()) {
             return;
         }
 
-        Set<Long> studentIds = studentStatusMap.keySet();
+        Set<Integer> studentIds = studentStatusMap.keySet();
 
-        Map<Long, StudentEntity> studentMap = studentRepository.findAllById(studentIds).stream()
+        Map<Integer, StudentEntity> studentMap = studentRepository.findAllById(studentIds).stream()
                 .collect(Collectors.toMap(StudentEntity::getId, s -> s));
 
-        Map<Long, AttendanceRecordEntity> existingRecordMap = attendanceRecordRepository.findByStudentIdInAndDate(studentIds, date).stream()
+        Map<Integer, AttendanceRecordEntity> existingRecordMap = attendanceRecordRepository.findByStudentIdInAndDate(studentIds, date).stream()
                 .collect(Collectors.toMap(r -> r.getStudent().getId(), r -> r));
 
         List<AttendanceRecordEntity> recordsToSave = new ArrayList<>();
 
-        for (Map.Entry<Long, String> entry : studentStatusMap.entrySet()) {
-            Long studentId = entry.getKey();
+        for (Map.Entry<Integer, String> entry : studentStatusMap.entrySet()) {
+            Integer studentId = entry.getKey();
             String status = entry.getValue();
 
             StudentEntity student = studentMap.get(studentId);
@@ -66,7 +66,7 @@ public class AttendanceService {
     }
 
     @Transactional(readOnly = true)
-    public List<AttendanceRecordEntity> getCalendarForAuthenticatedStudent(Long studentId, LocalDate startDate, LocalDate endDate) {
+    public List<AttendanceRecordEntity> getCalendarForAuthenticatedStudent(Integer studentId, LocalDate startDate, LocalDate endDate) {
         return attendanceRecordRepository.findByStudentIdAndDateBetween(studentId, startDate, endDate);
     }
 

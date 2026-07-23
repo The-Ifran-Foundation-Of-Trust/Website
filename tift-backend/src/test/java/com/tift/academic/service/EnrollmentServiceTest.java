@@ -39,7 +39,7 @@ class EnrollmentServiceTest {
     @BeforeEach
     void setUp() {
         sampleApp = new EnrollmentApplication();
-        sampleApp.setId(101L);
+        sampleApp.setId(101);
         sampleApp.setUsername("test_student");
         sampleApp.setDescription("Requesting enrollment in Class X");
         sampleApp.setClassName("Class X");
@@ -62,9 +62,9 @@ class EnrollmentServiceTest {
     @Test
     @DisplayName("approveEnrollment - Successfully accepts application and creates StudentEntity")
     void approveEnrollment_Success() {
-        when(applicationRepository.findById(101L)).thenReturn(Optional.of(sampleApp));
+        when(applicationRepository.findById(101)).thenReturn(Optional.of(sampleApp));
 
-        enrollmentService.approveEnrollment(101L, "ROLL-101");
+        enrollmentService.approveEnrollment(101, "ROLL-101");
 
         assertEquals("accepted", sampleApp.getStatus());
         verify(applicationRepository, times(1)).save(sampleApp);
@@ -79,20 +79,20 @@ class EnrollmentServiceTest {
     }
 
     @Test
-    @DisplayName("approveEnrollment - Throws EntityNotFoundException when application does not exist")
+    @DisplayName("approveEnrollment - Throws Exception when application does not exist")
     void approveEnrollment_NotFound_ThrowsException() {
-        when(applicationRepository.findById(999L)).thenReturn(Optional.empty());
+        when(applicationRepository.findById(999)).thenReturn(Optional.empty());
 
-        assertThrows(EntityNotFoundException.class, () -> enrollmentService.approveEnrollment(999L, "ROLL-999"));
+        assertThrows(RuntimeException.class, () -> enrollmentService.approveEnrollment(999, "ROLL-999"));
         verify(studentRepository, never()).save(any());
     }
 
     @Test
     @DisplayName("rejectApplication - Successfully marks application as rejected")
     void rejectApplication_Success() {
-        when(applicationRepository.findById(101L)).thenReturn(Optional.of(sampleApp));
+        when(applicationRepository.findById(101)).thenReturn(Optional.of(sampleApp));
 
-        enrollmentService.rejectApplication(101L);
+        enrollmentService.rejectApplication(101);
 
         assertEquals("rejected", sampleApp.getStatus());
         verify(applicationRepository, times(1)).save(sampleApp);

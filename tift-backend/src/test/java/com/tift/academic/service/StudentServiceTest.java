@@ -45,7 +45,7 @@ class StudentServiceTest {
     @BeforeEach
     void setUp() {
         sampleStudent = new StudentEntity();
-        sampleStudent.setId(1L);
+        sampleStudent.setId(1);
         sampleStudent.setName("Aarav Sharma");
         sampleStudent.setUsername("aarav_vi");
         sampleStudent.setEmail("aarav@tift.edu");
@@ -102,7 +102,7 @@ class StudentServiceTest {
         when(studentRepository.findByUsername("diya_ix")).thenReturn(Optional.empty());
 
         StudentEntity savedEntity = new StudentEntity();
-        savedEntity.setId(2L);
+        savedEntity.setId(2);
         savedEntity.setRollNo("02");
         savedEntity.setName("Diya Patel");
         savedEntity.setUsername("diya_ix");

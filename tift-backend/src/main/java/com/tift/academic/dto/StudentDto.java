@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public class StudentDto {
 
-    private Long id;
+    private Integer id;
     private String rollNo;
 
     @NotBlank(message = "Name is required")
@@ -25,7 +25,7 @@ public class StudentDto {
 
     public StudentDto() {}
 
-    public StudentDto(Long id, String rollNo, String name, String username, String email, String className) {
+    public StudentDto(Integer id, String rollNo, String name, String username, String email, String className) {
         this.id = id;
         this.rollNo = rollNo;
         this.name = name;
@@ -34,8 +34,8 @@ public class StudentDto {
         this.className = className;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
     public String getRollNo() { return rollNo; }
     public void setRollNo(String rollNo) { this.rollNo = rollNo; }
     public String getName() { return name; }

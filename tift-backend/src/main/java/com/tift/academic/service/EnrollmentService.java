@@ -47,28 +47,29 @@ public class EnrollmentService {
      * Enforces exclusive transaction boundary at the service layer.
      */
     @Transactional
-    public void approveEnrollment(Long applicationId, String rollNo) {
+    public StudentEntity approveEnrollment(Integer applicationId, String rollNo) {
         EnrollmentApplication application = applicationRepository.findById(applicationId)
-                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Enrollment application not found: " + applicationId));
+                .orElseThrow(() -> new IllegalArgumentException("Application not found"));
 
         application.setStatus("accepted");
         applicationRepository.save(application);
 
         StudentEntity student = new StudentEntity();
-        student.setName(application.getUsername());
         student.setUsername(application.getUsername());
+        student.setName(application.getUsername());
         student.setEmail(application.getUsername() + "@tift.edu");
-        student.setClassName(application.getClassName());
-        student.setRollNo(rollNo);
-        studentRepository.save(student);
+        student.setClassName(application.getClassName() != null ? application.getClassName() : "Class IX");
+        student.setRollNo(rollNo != null ? rollNo : String.valueOf(System.currentTimeMillis() % 10000));
+
+        return studentRepository.save(student);
     }
 
     @Transactional
-    public void rejectApplication(Long applicationId) {
-        EnrollmentApplication application = applicationRepository.findById(applicationId)
-                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Enrollment application not found: " + applicationId));
+    public EnrollmentApplication rejectApplication(Integer id) {
+        EnrollmentApplication application = applicationRepository.findById(id)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Enrollment application not found: " + id));
 
         application.setStatus("rejected");
-        applicationRepository.save(application);
+        return applicationRepository.save(application);
     }
 }

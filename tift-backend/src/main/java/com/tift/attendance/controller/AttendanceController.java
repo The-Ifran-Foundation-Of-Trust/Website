@@ -36,8 +36,8 @@ public class AttendanceController {
 
         LocalDate attendanceDate = (date != null) ? date : LocalDate.now();
 
-        Map<Long, String> studentStatusMap = statusMap.entrySet().stream()
-                .collect(Collectors.toMap(e -> Long.parseLong(e.getKey()), Map.Entry::getValue));
+        Map<Integer, String> studentStatusMap = statusMap.entrySet().stream()
+                .collect(Collectors.toMap(e -> Integer.parseInt(e.getKey()), Map.Entry::getValue));
 
         attendanceService.saveBatchAttendance(attendanceDate, studentStatusMap);
         return ResponseEntity.ok(Map.of("success", true, "message", "Attendance records saved successfully."));
