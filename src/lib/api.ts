@@ -42,7 +42,21 @@ export interface LibraryStats {
   weeklyStats: Array<{ name: string; hours: number }>;
 }
 
-const BASE_URL = "http://localhost:8080/api/v1";
+const getBaseUrl = (): string => {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host.includes("github.dev")) {
+      if (host.includes("-3000.")) {
+        return `${window.location.protocol}//${host.replace("-3000.", "-8080.")}/api/v1`;
+      }
+      return `${window.location.protocol}//${host.replace(/\.(app\.)?github\.dev$/, "-8080.app.github.dev")}/api/v1`;
+    }
+  }
+  return "http://localhost:8080/api/v1";
+};
 
 const getHeaders = () => {
   const token = typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
@@ -74,7 +88,7 @@ export const api = {
   async submitTeacherRegistration(data: any) {
     console.log("API: submitTeacherRegistration", data);
     try {
-      return await fetch(`${BASE_URL}/auth/register/teacher`, {
+      return await fetch(`${getBaseUrl()}/auth/register/teacher`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify(data),
@@ -89,7 +103,7 @@ export const api = {
   async submitLibraryStudentRegistration(data: any) {
     console.log("API: submitLibraryStudentRegistration", data);
     try {
-      return await fetch(`${BASE_URL}/auth/register/library`, {
+      return await fetch(`${getBaseUrl()}/auth/register/library`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify(data),
@@ -104,7 +118,7 @@ export const api = {
   async login(credentials: any): Promise<{ success: boolean; token?: string; message?: string }> {
     console.log("API Call: login", credentials);
     try {
-      const response = await fetch(`${BASE_URL}/auth/login`, {
+      const response = await fetch(`${getBaseUrl()}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials),
@@ -117,8 +131,9 @@ export const api = {
     } catch (err: any) {
       console.warn("Backend offline or error, falling back to mock login");
       await new Promise(resolve => setTimeout(resolve, 800));
-      if (["teacher", "student", "library_student"].includes(credentials.role) || credentials.role === "admin") {
-        const mockToken = `mock-${credentials.role}-token`;
+      const roleLower = credentials.role ? credentials.role.toLowerCase() : "";
+      if (["teacher", "student", "library_student", "admin"].includes(roleLower)) {
+        const mockToken = `mock-${roleLower}-token`;
         sessionStorage.setItem("token", mockToken);
         return { success: true, token: mockToken };
       }
@@ -132,7 +147,7 @@ export const api = {
   async submitRegistrationApplication(data: any) {
     console.log("API Call: submitRegistrationApplication", data);
     try {
-      return await fetch(`${BASE_URL}/auth/register/student`, {
+      return await fetch(`${getBaseUrl()}/auth/register/student`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify(data),
@@ -150,7 +165,7 @@ export const api = {
   async getApplications(): Promise<Application[]> {
     console.log("API Call: getApplications");
     try {
-      return await fetch(`${BASE_URL}/teacher/applications`, {
+      return await fetch(`${getBaseUrl()}/teacher/applications`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -169,7 +184,7 @@ export const api = {
   async approveApplication(applicationId: number, data: any) {
     console.log("API Call: approveApplication", applicationId, data);
     try {
-      return await fetch(`${BASE_URL}/teacher/applications/${applicationId}/approve`, {
+      return await fetch(`${getBaseUrl()}/teacher/applications/${applicationId}/approve`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify(data),
@@ -187,7 +202,7 @@ export const api = {
   async rejectApplication(applicationId: number) {
     console.log("API Call: rejectApplication", applicationId);
     try {
-      return await fetch(`${BASE_URL}/teacher/applications/${applicationId}/reject`, {
+      return await fetch(`${getBaseUrl()}/teacher/applications/${applicationId}/reject`, {
         method: "POST",
         headers: getHeaders(),
       }).then(handleResponse);
@@ -204,7 +219,7 @@ export const api = {
   async getStudentDashboardStats() {
     console.log("API Call: getStudentDashboardStats");
     try {
-      return await fetch(`${BASE_URL}/student/dashboard/stats`, {
+      return await fetch(`${getBaseUrl()}/student/dashboard/stats`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -230,7 +245,7 @@ export const api = {
   async getStudentInfo() {
     console.log("API Call: getStudentInfo");
     try {
-      return await fetch(`${BASE_URL}/student/profile`, {
+      return await fetch(`${getBaseUrl()}/student/profile`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -259,7 +274,7 @@ export const api = {
   async changeStudentPassword(data: any) {
     console.log("API Call: changeStudentPassword", data);
     try {
-      return await fetch(`${BASE_URL}/student/change-password`, {
+      return await fetch(`${getBaseUrl()}/student/change-password`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify(data),
@@ -277,7 +292,7 @@ export const api = {
   async getStudentAttendanceCalendar(period: "week" | "month") {
     console.log("API Call: getStudentAttendanceCalendar", period);
     try {
-      return await fetch(`${BASE_URL}/student/attendance/calendar?period=${period}`, {
+      return await fetch(`${getBaseUrl()}/student/attendance/calendar?period=${period}`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -308,7 +323,7 @@ export const api = {
   async getStudents(): Promise<Student[]> {
     console.log("API Call: getStudents");
     try {
-      return await fetch(`${BASE_URL}/students`, {
+      return await fetch(`${getBaseUrl()}/students`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -330,7 +345,7 @@ export const api = {
   async getStudentsByClass(className: string): Promise<Student[]> {
     console.log("API Call: getStudentsByClass", className);
     try {
-      return await fetch(`${BASE_URL}/classes/${className}/students`, {
+      return await fetch(`${getBaseUrl()}/classes/${className}/students`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -346,7 +361,7 @@ export const api = {
   async createStudent(data: any) {
     console.log("API Call: createStudent", data);
     try {
-      return await fetch(`${BASE_URL}/students`, {
+      return await fetch(`${getBaseUrl()}/students`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify(data),
@@ -364,7 +379,7 @@ export const api = {
   async saveAttendance(className: string, attendanceData: Record<number, string>) {
     console.log(`API Call: saveAttendance for ${className}`, attendanceData);
     try {
-      return await fetch(`${BASE_URL}/classes/${className}/attendance`, {
+      return await fetch(`${getBaseUrl()}/classes/${className}/attendance`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify(attendanceData),
@@ -382,7 +397,7 @@ export const api = {
   async checkLibraryAttendance() {
     console.log("API Call: checkLibraryAttendance");
     try {
-      return await fetch(`${BASE_URL}/library/attendance/check`, {
+      return await fetch(`${getBaseUrl()}/library/attendance/check`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -400,7 +415,7 @@ export const api = {
   async markLibraryAttendance() {
     console.log("API Call: markLibraryAttendance");
     try {
-      return await fetch(`${BASE_URL}/library/attendance/mark`, {
+      return await fetch(`${getBaseUrl()}/library/attendance/mark`, {
         method: "POST",
         headers: getHeaders(),
       }).then(handleResponse);
@@ -419,7 +434,7 @@ export const api = {
   async getLibraryStats(): Promise<LibraryStats> {
     console.log("API Call: getLibraryStats");
     try {
-      return await fetch(`${BASE_URL}/library/stats`, {
+      return await fetch(`${getBaseUrl()}/library/stats`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -447,7 +462,7 @@ export const api = {
   async getPendingVerifications(): Promise<VerificationRequest[]> {
     console.log("API Call: getPendingVerifications");
     try {
-      return await fetch(`${BASE_URL}/admin/verifications`, {
+      return await fetch(`${getBaseUrl()}/admin/verifications`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -466,7 +481,7 @@ export const api = {
   async approveVerification(id: number) {
     console.log("API Call: approveVerification", id);
     try {
-      return await fetch(`${BASE_URL}/admin/verifications/${id}/approve`, {
+      return await fetch(`${getBaseUrl()}/admin/verifications/${id}/approve`, {
         method: "POST",
         headers: getHeaders(),
       }).then(handleResponse);
@@ -483,7 +498,7 @@ export const api = {
   async rejectVerification(id: number) {
     console.log("API Call: rejectVerification", id);
     try {
-      return await fetch(`${BASE_URL}/admin/verifications/${id}/reject`, {
+      return await fetch(`${getBaseUrl()}/admin/verifications/${id}/reject`, {
         method: "POST",
         headers: getHeaders(),
       }).then(handleResponse);
@@ -500,7 +515,7 @@ export const api = {
   async getAnnouncements(): Promise<Announcement[]> {
     console.log("API Call: getAnnouncements");
     try {
-      return await fetch(`${BASE_URL}/announcements`, {
+      return await fetch(`${getBaseUrl()}/announcements`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -519,7 +534,7 @@ export const api = {
   async createAnnouncement(title: string, content: string): Promise<Announcement> {
     console.log("API Call: createAnnouncement", { title, content });
     try {
-      return await fetch(`${BASE_URL}/admin/announcements`, {
+      return await fetch(`${getBaseUrl()}/admin/announcements`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({ title, content }),
