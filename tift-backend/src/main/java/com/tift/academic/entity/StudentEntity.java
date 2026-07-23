@@ -18,7 +18,7 @@ import java.util.HashSet;
 public class StudentEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     @Column(name = "\"rollNo\"", unique = true)
     private String rollNo;
@@ -45,8 +45,8 @@ public class StudentEntity {
     private Set<LibraryVisit> libraryVisits = new HashSet<>();
 
     // Getters and setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
     public String getRollNo() { return rollNo; }
     public void setRollNo(String rollNo) { this.rollNo = rollNo; }
     public String getName() { return name; }
