@@ -121,21 +121,18 @@ export const api = {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials),
       });
-      const data = await handleResponse(response);
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        return { success: false, message: errJson.message || "Invalid credentials provided." };
+      }
+      const data = await response.json();
       if (data.token) {
         sessionStorage.setItem("token", data.token);
       }
       return { success: true, token: data.token };
     } catch (err: any) {
-      console.warn("Backend offline or error, falling back to mock login");
-      await new Promise(resolve => setTimeout(resolve, 800));
-      const roleLower = credentials.role ? credentials.role.toLowerCase() : "";
-      if (["teacher", "student", "library_student", "admin"].includes(roleLower)) {
-        const mockToken = `mock-${roleLower}-token`;
-        sessionStorage.setItem("token", mockToken);
-        return { success: true, token: mockToken };
-      }
-      return { success: false, message: err.message || "Invalid credentials provided." };
+      console.warn("Network error during login:", err);
+      return { success: false, message: "Unable to connect to server." };
     }
   },
 
