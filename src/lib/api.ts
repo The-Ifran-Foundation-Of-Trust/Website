@@ -113,13 +113,17 @@ export const api = {
     }
   },
 
-  async login(credentials: any): Promise<{ success: boolean; token?: string; message?: string }> {
-    console.log("API Call: login", credentials);
+  async login(credentials: { username: string; password: string; role: string }): Promise<{ success: boolean; token?: string; message?: string }> {
+    console.log("API Call: login", { username: credentials.username, role: credentials.role });
     try {
       const response = await fetch(`${getBaseUrl()}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(credentials),
+        body: JSON.stringify({
+          username: credentials.username,
+          password: credentials.password,
+          role: credentials.role,
+        }),
       });
       if (!response.ok) {
         const errJson = await response.json().catch(() => ({}));
@@ -132,7 +136,7 @@ export const api = {
       return { success: true, token: data.token };
     } catch (err: any) {
       console.warn("Network error during login:", err);
-      return { success: false, message: "Unable to connect to server." };
+      return { success: false, message: "Unable to connect to server. Is the backend running?" };
     }
   },
 
@@ -304,11 +308,16 @@ export const api = {
    */
   async saveAttendance(className: string, attendanceData: Record<number, string>) {
     console.log(`API Call: saveAttendance for ${className}`, attendanceData);
+    // Backend expects string keys e.g. { "1": "PRESENT", "2": "ABSENT" }
+    const stringKeyedData: Record<string, string> = {};
+    for (const [id, status] of Object.entries(attendanceData)) {
+      stringKeyedData[String(id)] = String(status).toUpperCase();
+    }
     try {
       return await fetch(`${getBaseUrl()}/classes/${className}/attendance`, {
         method: "POST",
         headers: getHeaders(),
-        body: JSON.stringify(attendanceData),
+        body: JSON.stringify(stringKeyedData),
       }).then(handleResponse);
     } catch (err) {
       throw err;

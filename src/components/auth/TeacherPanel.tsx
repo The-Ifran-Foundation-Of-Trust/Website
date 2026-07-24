@@ -28,9 +28,9 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPane
 
     try {
       const response = await api.login({
-        idOrEmail: username,
-        passwordOrPin: password,
-        role: "teacher"
+        username: username,
+        password: password,
+        role: "TEACHER"
       });
 
       if (response.success) {

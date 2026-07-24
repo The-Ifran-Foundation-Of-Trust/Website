@@ -28,9 +28,9 @@ export function StudentPanel({ onBack, onLoginSuccess, onRegister }: StudentPane
 
     try {
       const response = await api.login({
-        idOrEmail: username,
-        passwordOrPin: password,
-        role: "student"
+        username: username,
+        password: password,
+        role: "STUDENT"
       });
 
       if (response.success) {
