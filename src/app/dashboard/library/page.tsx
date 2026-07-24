@@ -24,38 +24,23 @@ const weeklyStatsData = [
   { name: 'Sun', hours: 3.0 },
 ];
 
-import { api } from "@/lib/api";
-
 export default function LibraryDashboardPage() {
   const [marked, setMarked] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function checkAttendance() {
-      try {
-        const res = await api.checkLibraryAttendance();
-        if (res.marked) {
-          setMarked(true);
-        }
-      } catch (err) {
-        console.error("Failed to check attendance:", err);
-      } finally {
-        setLoading(false);
-      }
+    // Check local storage for today's attendance in IST
+    const lastMarkedDate = localStorage.getItem("libraryAttendanceDate");
+    const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
+    
+    if (lastMarkedDate === todayIST) {
+      setMarked(true);
     }
-    checkAttendance();
   }, []);
 
-  const handleMarkAttendance = async () => {
-    try {
-      setLoading(true);
-      await api.markLibraryAttendance();
-      setMarked(true);
-    } catch (err) {
-      console.error("Failed to mark attendance:", err);
-    } finally {
-      setLoading(false);
-    }
+  const handleMarkAttendance = () => {
+    const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
+    localStorage.setItem("libraryAttendanceDate", todayIST);
+    setMarked(true);
   };
 
   return (
@@ -88,18 +73,16 @@ export default function LibraryDashboardPage() {
       <div className="flex flex-col sm:flex-row gap-4">
         <Button 
           variant="primary" 
-          size="lg"
           onClick={handleMarkAttendance}
-          disabled={marked || loading}
-          className={`flex-1 flex items-center justify-center ${marked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'} shadow-sm`}
+          disabled={marked}
+          className={`flex-1 flex items-center justify-center py-6 text-xl h-auto transition-all ${marked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700 shadow-blue-600/30'} shadow-xl`}
         >
-          <CalendarCheck className="w-5 h-5 mr-2" />
+          <CalendarCheck className="w-7 h-7 mr-3" />
           {marked ? 'Attendance Marked!' : 'Mark Attendance'}
         </Button>
         <Button 
           variant="outline" 
-          size="lg"
-          className="flex-1 flex items-center justify-center bg-white shadow-sm"
+          className="flex-1 flex items-center justify-center bg-white shadow-md py-6 text-lg h-auto"
         >
           <TrendingUp className="w-5 h-5 mr-2 text-blue-600" />
           Your Weekly Stats
@@ -111,7 +94,8 @@ export default function LibraryDashboardPage() {
         <div className="space-y-6 flex flex-col">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-20px" }}
             transition={{ delay: 0.1 }}
             className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-6"
           >
@@ -127,7 +111,8 @@ export default function LibraryDashboardPage() {
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-20px" }}
             transition={{ delay: 0.2 }}
             className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-6 flex-1"
           >
@@ -145,7 +130,8 @@ export default function LibraryDashboardPage() {
         {/* Weekly Stats Graph */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-20px" }}
           transition={{ delay: 0.3 }}
           className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm"
         >

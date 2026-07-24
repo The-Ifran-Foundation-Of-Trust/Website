@@ -129,7 +129,8 @@ export function AttendanceTable() {
 
       {/* Table Area */}
       <div className="flex-1 bg-white border border-gray-200 rounded-3xl shadow-sm overflow-hidden flex flex-col relative">
-        <div className="overflow-x-auto flex-1">
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto flex-1">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50/80">
               <tr>
@@ -199,6 +200,66 @@ export function AttendanceTable() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card View */}
+        <div className="md:hidden flex flex-col p-4 space-y-4 bg-gray-50 flex-1 overflow-y-auto">
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-gray-500">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-500 mb-2" />
+              Loading students...
+            </div>
+          ) : students.length === 0 ? (
+            <div className="py-12 text-center text-sm text-gray-500">
+              No students found in {selectedClass}.
+            </div>
+          ) : (
+            students.map((student) => (
+              <div key={student.id} className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md">
+                <div className="flex items-center space-x-3 mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0">
+                    {student.rollNo}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-gray-900 truncate text-base">{student.name}</p>
+                    <input
+                      type="text"
+                      disabled={isSaved}
+                      placeholder={isSaved ? "No remarks" : "Add remarks..."}
+                      className="w-full bg-transparent border-none text-xs text-gray-500 focus:ring-0 p-0 placeholder-gray-400 disabled:opacity-50 mt-0.5"
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex justify-between gap-3 pt-3 border-t border-gray-50">
+                  <button
+                    onClick={() => markAttendance(student.id, "present")}
+                    disabled={isSaved}
+                    className={`flex-1 py-2.5 rounded-xl flex items-center justify-center font-medium transition-all ${
+                      attendance[student.id] === "present"
+                        ? "bg-emerald-500 text-white shadow-md shadow-emerald-200"
+                        : "bg-gray-50 text-gray-500 hover:bg-emerald-50 hover:text-emerald-600"
+                    } ${isSaved ? "opacity-50 cursor-not-allowed" : ""}`}
+                  >
+                    <Check className="w-4 h-4 mr-2" strokeWidth={3} />
+                    Present
+                  </button>
+                  <button
+                    onClick={() => markAttendance(student.id, "absent")}
+                    disabled={isSaved}
+                    className={`flex-1 py-2.5 rounded-xl flex items-center justify-center font-medium transition-all ${
+                      attendance[student.id] === "absent"
+                        ? "bg-rose-500 text-white shadow-md shadow-rose-200"
+                        : "bg-gray-50 text-gray-500 hover:bg-rose-50 hover:text-rose-600"
+                    } ${isSaved ? "opacity-50 cursor-not-allowed" : ""}`}
+                  >
+                    <X className="w-4 h-4 mr-2" strokeWidth={3} />
+                    Absent
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
 
         {/* Success Overlay for current class */}

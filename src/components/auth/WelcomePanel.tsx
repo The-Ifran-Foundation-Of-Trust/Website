@@ -81,16 +81,16 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
   const currentConfig = viewConfig[view];
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-br from-[#0b0b2a] via-[#1a0b3a] to-[#0a1930] text-white p-12">
+    <div className="relative w-full h-full flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-50 text-slate-800 p-12">
       {/* Decorative glows */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <motion.div
-          className="absolute -top-20 -right-20 w-64 h-64 bg-accent-300/20 rounded-full blur-3xl"
+          className="absolute -top-20 -right-20 w-64 h-64 bg-blue-300/20 rounded-full blur-3xl"
           animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute -bottom-20 -left-20 w-72 h-72 bg-primary-400/20 rounded-full blur-3xl"
+          className="absolute -bottom-20 -left-20 w-72 h-72 bg-indigo-300/20 rounded-full blur-3xl"
           animate={{ scale: [1, 1.3, 1], opacity: [0.2, 0.4, 0.2] }}
           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
         />
@@ -103,20 +103,20 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
       >
-        <h2 className="text-4xl font-semibold mb-3 tracking-tight">
+        <h2 className="text-4xl font-bold mb-3 tracking-tight text-slate-800">
           {currentConfig.title}
         </h2>
-        <p className="text-indigo-100/70 mb-10 max-w-xs text-base font-light leading-relaxed">
+        <p className="text-slate-500 mb-10 max-w-xs text-base font-medium leading-relaxed">
           {currentConfig.description}
         </p>
 
         <motion.div
-          className={`relative w-64 h-64 rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/15 ${currentConfig.bgClass}`}
+          className={`relative w-64 h-64 rounded-3xl overflow-hidden shadow-xl ring-1 ring-slate-200 ${currentConfig.bgClass}`}
           whileHover={{ scale: 1.03 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
         >
           {currentConfig.bgClass === "" && (
-            <div className="absolute inset-0 bg-gradient-to-t from-primary-900/30 to-transparent z-10 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/10 to-transparent z-10 pointer-events-none" />
           )}
           <Image
             src={currentConfig.image}
@@ -128,7 +128,7 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
         </motion.div>
 
         <motion.p
-          className="mt-8 text-xs text-indigo-200/40 tracking-wide uppercase"
+          className="mt-8 text-xs text-slate-400 font-bold tracking-widest uppercase"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}

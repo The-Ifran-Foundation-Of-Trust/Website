@@ -1,62 +1,17 @@
 "use client";
 
-import { useState, FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { api } from "@/lib/api";
 
 interface AddStudentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
 }
 
-export function AddStudentModal({ isOpen, onClose, onSuccess }: AddStudentModalProps) {
-  const [username, setUsername] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [className, setClassName] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
+export function AddStudentModal({ isOpen, onClose }: AddStudentModalProps) {
   if (!isOpen) return null;
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await api.createStudent({
-        username,
-        name: name || username,
-        email,
-        password,
-        class: className,
-      });
-      setUsername("");
-      setName("");
-      setEmail("");
-      setPassword("");
-      setConfirmPassword("");
-      setClassName("");
-      if (onSuccess) onSuccess();
-      onClose();
-    } catch (err: any) {
-      setError(err?.message || "Failed to create student");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <AnimatePresence>
@@ -90,30 +45,13 @@ export function AddStudentModal({ isOpen, onClose, onSuccess }: AddStudentModalP
             </button>
           </div>
 
-          <form className="p-8 space-y-5" onSubmit={handleSubmit}>
-            {error && (
-              <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl">
-                {error}
-              </div>
-            )}
-
+          <form className="p-8 space-y-5" onSubmit={(e) => { e.preventDefault(); onClose(); }}>
             <Input
               id="username"
               name="username"
               label="Username"
               placeholder="student_vi"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
               required
-            />
-
-            <Input
-              id="name"
-              name="name"
-              label="Full Name"
-              placeholder="Student Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
             />
             
             <Input
@@ -122,8 +60,6 @@ export function AddStudentModal({ isOpen, onClose, onSuccess }: AddStudentModalP
               label="Email (Optional)"
               type="email"
               placeholder="student@tift.edu"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
             />
 
             <div className="grid grid-cols-2 gap-4">
@@ -133,8 +69,6 @@ export function AddStudentModal({ isOpen, onClose, onSuccess }: AddStudentModalP
                 label="Password"
                 type="password"
                 placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
                 required
               />
               <Input
@@ -143,8 +77,6 @@ export function AddStudentModal({ isOpen, onClose, onSuccess }: AddStudentModalP
                 label="Confirm Password"
                 type="password"
                 placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
                 required
               />
             </div>
@@ -154,8 +86,7 @@ export function AddStudentModal({ isOpen, onClose, onSuccess }: AddStudentModalP
               <select 
                 className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm shadow-sm transition-shadow appearance-none"
                 required
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
+                defaultValue=""
               >
                 <option value="" disabled>Select Class...</option>
                 <option value="Class VI">Class VI</option>
@@ -165,11 +96,11 @@ export function AddStudentModal({ isOpen, onClose, onSuccess }: AddStudentModalP
             </div>
 
             <div className="pt-4 flex justify-end space-x-3">
-              <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
+              <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" disabled={loading}>
-                {loading ? "Creating..." : "Create Student"}
+              <Button type="submit" variant="primary">
+                Create Student
               </Button>
             </div>
           </form>

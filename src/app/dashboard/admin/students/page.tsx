@@ -1,43 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, X, Loader2 } from "lucide-react";
+import { Search, Plus, MoreVertical, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { api, Student } from "@/lib/api";
+
+const INITIAL_STUDENTS = [
+  { id: 1, username: "aarav_vi", name: "Aarav Sharma", class: "Class VI", attendance: "92%" },
+  { id: 2, username: "diya_ix", name: "Diya Patel", class: "Class IX", attendance: "88%" },
+  { id: 3, username: "rohan_xi", name: "Rohan Kumar", class: "Class XI", attendance: "95%" },
+  { id: 4, username: "ananya_vi", name: "Ananya Singh", class: "Class VI", attendance: "78%" },
+  { id: 5, username: "ishaan_ix", name: "Ishaan Gupta", class: "Class IX", attendance: "82%" },
+];
 
 export default function ManageStudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterClass, setFilterClass] = useState("All Classes");
-  const [students, setStudents] = useState<Student[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [students, setStudents] = useState(INITIAL_STUDENTS);
   const [modalOpen, setModalOpen] = useState<string | null>(null);
-
-  // New Student Form State
-  const [formData, setFormData] = useState({
-    name: "",
-    username: "",
-    email: "",
-    class: "Class VI",
-    rollNo: "01",
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const fetchStudents = async () => {
-    try {
-      setIsLoading(true);
-      const data = await api.getStudents();
-      setStudents(data);
-    } catch (err) {
-      console.error("Failed to load students:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchStudents();
-  }, []);
 
   const filtered = students.filter(s => {
     if (filterClass !== "All Classes" && s.class !== filterClass) return false;
@@ -47,21 +27,6 @@ export default function ManageStudentsPage() {
 
   const handleDelete = (id: number) => {
     setStudents(prev => prev.filter(s => s.id !== id));
-  };
-
-  const handleCreateStudent = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setIsSubmitting(true);
-      await api.createStudent(formData);
-      setModalOpen(null);
-      setFormData({ name: "", username: "", email: "", class: "Class VI", rollNo: "01" });
-      await fetchStudents();
-    } catch (err) {
-      console.error("Failed to create student:", err);
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
   return (
@@ -119,74 +84,114 @@ export default function ManageStudentsPage() {
       </motion.div>
 
       {/* Table */}
-      {isLoading ? (
-        <div className="flex justify-center items-center py-20 bg-white rounded-2xl border border-gray-100">
-          <Loader2 className="w-8 h-8 text-emerald-600 animate-spin" />
-        </div>
-      ) : (
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50/50 border-b border-gray-100">
-                  <th className="py-4 px-6 text-sm font-semibold text-gray-600">Roll No</th>
-                  <th className="py-4 px-6 text-sm font-semibold text-gray-600">Student Name</th>
-                  <th className="py-4 px-6 text-sm font-semibold text-gray-600">Username</th>
-                  <th className="py-4 px-6 text-sm font-semibold text-gray-600">Email</th>
-                  <th className="py-4 px-6 text-sm font-semibold text-gray-600">Class</th>
-                  <th className="py-4 px-6 text-sm font-semibold text-gray-600 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <AnimatePresence>
-                  {filtered.map((student) => (
-                    <motion.tr 
-                      key={student.id} 
-                      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -20 }}
-                      className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors"
-                    >
-                      <td className="py-4 px-6 text-gray-500 font-mono text-sm">{student.rollNo || "--"}</td>
-                      <td className="py-4 px-6 font-medium text-gray-900">{student.name}</td>
-                      <td className="py-4 px-6 text-gray-500">@{student.username}</td>
-                      <td className="py-4 px-6 text-gray-500 text-sm">{student.email}</td>
-                      <td className="py-4 px-6 text-gray-500">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                          {student.class}
-                        </span>
-                      </td>
-                      <td className="py-4 px-6">
-                        <div className="flex items-center justify-end space-x-2">
-                          <button onClick={() => setModalOpen("analytics")} className="p-2 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors" title="Analytics">
-                            <BarChart2 className="w-4 h-4" />
-                          </button>
-                          <button onClick={() => setModalOpen("edit")} className="p-2 text-gray-400 hover:text-emerald-600 rounded-lg hover:bg-emerald-50 transition-colors" title="Edit">
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          <button onClick={() => handleDelete(student.id)} className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors" title="Delete">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </AnimatePresence>
-                {filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="py-12 text-center text-gray-500">
-                      No students found matching your criteria.
+      <motion.div 
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
+      >
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-gray-50/50 border-b border-gray-100">
+                <th className="py-4 px-6 text-sm font-semibold text-gray-600">Student Name</th>
+                <th className="py-4 px-6 text-sm font-semibold text-gray-600">Username</th>
+                <th className="py-4 px-6 text-sm font-semibold text-gray-600">Class</th>
+                <th className="py-4 px-6 text-sm font-semibold text-gray-600">Attendance</th>
+                <th className="py-4 px-6 text-sm font-semibold text-gray-600 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <AnimatePresence>
+                {filtered.map((student, i) => (
+                  <motion.tr 
+                    key={student.id} 
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -20 }}
+                    className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors"
+                  >
+                    <td className="py-4 px-6">
+                      <div className="font-medium text-gray-900">{student.name}</div>
                     </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </motion.div>
-      )}
+                    <td className="py-4 px-6 text-gray-500">{student.username}</td>
+                    <td className="py-4 px-6 text-gray-500">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                        {student.class}
+                      </span>
+                    </td>
+                    <td className="py-4 px-6">
+                      <div className="flex items-center">
+                        <span className="text-sm font-medium text-gray-900">{student.attendance}</span>
+                      </div>
+                    </td>
+                    <td className="py-4 px-6">
+                      <div className="flex items-center justify-end space-x-2">
+                        <button onClick={() => setModalOpen("analytics")} className="p-2 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors tooltip-trigger" title="Analytics">
+                          <BarChart2 className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => setModalOpen("edit")} className="p-2 text-gray-400 hover:text-emerald-600 rounded-lg hover:bg-emerald-50 transition-colors tooltip-trigger" title="Edit">
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => handleDelete(student.id)} className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors tooltip-trigger" title="Delete">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))}
+              </AnimatePresence>
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-12 text-center text-gray-500">
+                    No students found matching your criteria.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile Card View */}
+        <div className="md:hidden flex flex-col p-4 space-y-4 bg-gray-50">
+          <AnimatePresence>
+            {filtered.map((student) => (
+              <motion.div 
+                key={student.id} 
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -20 }}
+                className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md"
+              >
+                <div className="flex justify-between items-start mb-3">
+                  <div>
+                    <h3 className="font-bold text-gray-900 text-lg mb-1">{student.name}</h3>
+                    <p className="text-sm text-gray-500 mb-2">@{student.username}</p>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                      {student.class}
+                    </span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">{student.attendance}</span>
+                </div>
+                
+                <div className="flex items-center justify-end gap-2 mt-4 pt-4 border-t border-gray-100">
+                  <button onClick={() => setModalOpen("analytics")} className="flex-1 flex justify-center items-center py-2 text-gray-500 hover:text-blue-600 rounded-xl hover:bg-blue-50 transition-colors font-medium text-sm">
+                    <BarChart2 className="w-4 h-4 mr-1.5" /> Analytics
+                  </button>
+                  <button onClick={() => setModalOpen("edit")} className="flex-1 flex justify-center items-center py-2 text-gray-500 hover:text-emerald-600 rounded-xl hover:bg-emerald-50 transition-colors font-medium text-sm">
+                    <Edit2 className="w-4 h-4 mr-1.5" /> Edit
+                  </button>
+                  <button onClick={() => handleDelete(student.id)} className="flex-1 flex justify-center items-center py-2 text-gray-500 hover:text-red-600 rounded-xl hover:bg-red-50 transition-colors font-medium text-sm">
+                    <Trash2 className="w-4 h-4 mr-1.5" /> Delete
+                  </button>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          {filtered.length === 0 && (
+            <div className="py-12 text-center text-gray-500">
+              No students found matching your criteria.
+            </div>
+          )}
+        </div>
+      </motion.div>
 
       {/* Modal Overlay */}
       <AnimatePresence>
@@ -210,77 +215,46 @@ export default function ManageStudentsPage() {
               </div>
               
               <div className="p-6">
-                {modalOpen === "add" ? (
-                  <form onSubmit={handleCreateStudent} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Full Name</label>
-                      <input 
-                        type="text" 
-                        required 
-                        value={formData.name} 
-                        onChange={e => setFormData({ ...formData, name: e.target.value })} 
-                        className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm" 
-                        placeholder="e.g. Rahul Sharma"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Username</label>
-                      <input 
-                        type="text" 
-                        required 
-                        value={formData.username} 
-                        onChange={e => setFormData({ ...formData, username: e.target.value })} 
-                        className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm" 
-                        placeholder="e.g. rahul_vi"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Email</label>
-                      <input 
-                        type="email" 
-                        required 
-                        value={formData.email} 
-                        onChange={e => setFormData({ ...formData, email: e.target.value })} 
-                        className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm" 
-                        placeholder="rahul@tift.edu"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Class</label>
-                        <select 
-                          value={formData.class} 
-                          onChange={e => setFormData({ ...formData, class: e.target.value })} 
-                          className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm bg-white"
-                        >
-                          <option>Class VI</option>
-                          <option>Class IX</option>
-                          <option>Class XI</option>
-                        </select>
+                {modalOpen === "analytics" ? (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-100 text-center">
+                        <div className="text-sm text-blue-600 font-medium mb-1">Total Attendance</div>
+                        <div className="text-2xl font-bold text-gray-900">92%</div>
                       </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Roll No</label>
-                        <input 
-                          type="text" 
-                          value={formData.rollNo} 
-                          onChange={e => setFormData({ ...formData, rollNo: e.target.value })} 
-                          className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm" 
-                          placeholder="01"
-                        />
+                      <div className="p-4 bg-emerald-50/50 rounded-xl border border-emerald-100 text-center">
+                        <div className="text-sm text-emerald-600 font-medium mb-1">Current Streak</div>
+                        <div className="text-2xl font-bold text-gray-900">14 Days</div>
+                      </div>
+                      <div className="p-4 bg-purple-50/50 rounded-xl border border-purple-100 text-center">
+                        <div className="text-sm text-purple-600 font-medium mb-1">Weekly Hours</div>
+                        <div className="text-2xl font-bold text-gray-900">32h</div>
                       </div>
                     </div>
-
-                    <div className="pt-4 flex justify-end space-x-2">
-                      <Button variant="outline" type="button" onClick={() => setModalOpen(null)}>Cancel</Button>
-                      <Button variant="primary" type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Student"}
-                      </Button>
+                    
+                    <div className="h-64 w-full bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center relative overflow-hidden">
+                      {/* Simple placeholder graph with CSS since we don't have recharts imported here yet */}
+                      <div className="absolute inset-x-0 bottom-0 h-32 flex items-end justify-between px-8 pb-4 opacity-50">
+                        {[40, 70, 45, 90, 65, 85, 100].map((h, i) => (
+                          <div key={i} className="w-12 bg-blue-400 rounded-t-md transition-all hover:bg-blue-500" style={{ height: `${h}%` }} />
+                        ))}
+                      </div>
+                      <span className="text-gray-400 font-medium z-10 bg-white/80 px-4 py-2 rounded-lg backdrop-blur-sm shadow-sm">
+                        Detailed Chart View Available in V2
+                      </span>
                     </div>
-                  </form>
+                  </div>
                 ) : (
                   <div className="text-center text-gray-500 text-sm py-4">
-                    Analytics preview for student record.
+                    This is a placeholder form for {modalOpen}. Form logic will be implemented later by the backend team.
                   </div>
+                )}
+              </div>
+              
+              <div className="p-4 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setModalOpen(null)}>Close</Button>
+                {modalOpen !== "analytics" && (
+                  <Button variant="primary" onClick={() => setModalOpen(null)}>Save Changes</Button>
                 )}
               </div>
             </motion.div>

@@ -68,6 +68,7 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
+        className="mt-14 md:mt-0"
       >
         <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 border border-indigo-100 shadow-sm">
           <ShieldCheck className="h-6 w-6 text-indigo-600" />

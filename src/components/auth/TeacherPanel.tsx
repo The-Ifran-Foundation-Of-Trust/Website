@@ -28,9 +28,9 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPane
 
     try {
       const response = await api.login({
-        username: username,
-        password: password,
-        role: "TEACHER"
+        idOrEmail: username,
+        passwordOrPin: password,
+        role: "teacher"
       });
 
       if (response.success) {
@@ -70,7 +70,7 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPane
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-14 md:mt-6">
           Teacher Portal
         </h1>
         <p className="text-gray-500 mb-8 text-sm">

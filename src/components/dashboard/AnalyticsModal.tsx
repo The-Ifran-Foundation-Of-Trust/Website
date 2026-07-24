@@ -56,10 +56,10 @@ export function AnalyticsModal({ isOpen, onClose, studentName }: AnalyticsModalP
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
-          className="relative w-full max-w-4xl bg-white rounded-3xl shadow-xl overflow-hidden my-8"
+          className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-3xl shadow-xl flex flex-col my-8"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-8 py-6 border-b border-gray-100 bg-gray-50/50">
+          <div className="flex-shrink-0 flex items-center justify-between px-6 md:px-8 py-5 md:py-6 border-b border-gray-100 bg-gray-50/90 backdrop-blur-md sticky top-0 z-10 rounded-t-3xl">
             <div>
               <h2 className="text-2xl font-semibold text-gray-900">{studentName}</h2>
               <p className="text-sm text-gray-500 mt-1">Deep Analytics & Attendance History</p>
@@ -72,7 +72,7 @@ export function AnalyticsModal({ isOpen, onClose, studentName }: AnalyticsModalP
             </button>
           </div>
 
-          <div className="p-8">
+          <div className="p-6 md:p-8 overflow-y-auto flex-1 custom-scrollbar">
             {/* Top Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
               <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100">
