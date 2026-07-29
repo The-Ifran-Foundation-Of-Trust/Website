@@ -52,7 +52,7 @@ export default function StudentDashboardPage() {
   });
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8">
+    <main className="w-full max-w-6xl mx-auto space-y-8">
       {/* Welcome Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -65,7 +65,7 @@ export default function StudentDashboardPage() {
         <p className="text-gray-500 mt-1 font-medium">{currentDate}</p>
       </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Stat Cards */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -110,7 +110,7 @@ export default function StudentDashboardPage() {
           </div>
         </HoverCard>
         </motion.div>
-      </div>
+      </section>
 
       {/* Pie Chart Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -205,6 +205,6 @@ export default function StudentDashboardPage() {
           </HoverCard>
         </motion.div>
       </div>
-    </div>
+    </main>
   );
 }

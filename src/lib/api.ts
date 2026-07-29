@@ -42,6 +42,14 @@ export interface LibraryStats {
   weeklyStats: Array<{ name: string; hours: number }>;
 }
 
+export interface TeacherRegistration { name: string; username: string; email: string; password?: string; }
+export interface LibraryRegistration { name: string; username: string; email: string; password?: string; }
+export interface StudentRegistration { name: string; username: string; email: string; password?: string; class: string; }
+export interface UpdateStudentDto { name?: string; rollNo?: string; class?: string; email?: string; }
+export interface UpdateTeacherDto { name?: string; email?: string; role?: string; }
+export interface ChangePasswordDto { oldPassword?: string; newPassword?: string; }
+export interface ApproveApplicationDto { status: string; }
+
 const getBaseUrl = (): string => {
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL;
@@ -82,10 +90,20 @@ const handleResponse = async (response: Response) => {
 };
 
 export const api = {
+  getLibraryDate(): string {
+    if (typeof window === 'undefined') return new Date().toISOString().split('T')[0];
+    return localStorage.getItem('libraryAttendanceDate') ?? new Date().toISOString().split('T')[0];
+  },
+  setLibraryDate(date: string): void {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('libraryAttendanceDate', date);
+    }
+  },
+
   /**
    * Authenticate a user
    */
-  async submitTeacherRegistration(data: any) {
+  async submitTeacherRegistration(data: TeacherRegistration) {
     console.log("API: submitTeacherRegistration", data);
     try {
       return await fetch(`${getBaseUrl()}/auth/register/teacher`, {
@@ -93,13 +111,14 @@ export const api = {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }).then(handleResponse);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn("Backend error in submitTeacherRegistration:", err);
-      return { success: false, message: err.message || "Failed to submit teacher registration." };
+      const message = err instanceof Error ? err.message : "Failed to submit teacher registration.";
+      return { success: false, message };
     }
   },
 
-  async submitLibraryStudentRegistration(data: any) {
+  async submitLibraryStudentRegistration(data: LibraryRegistration) {
     console.log("API: submitLibraryStudentRegistration", data);
     try {
       return await fetch(`${getBaseUrl()}/auth/register/library`, {
@@ -107,9 +126,10 @@ export const api = {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }).then(handleResponse);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn("Backend error in submitLibraryStudentRegistration:", err);
-      return { success: false, message: err.message || "Failed to submit library registration." };
+      const message = err instanceof Error ? err.message : "Failed to submit library registration.";
+      return { success: false, message };
     }
   },
 
@@ -134,7 +154,7 @@ export const api = {
         sessionStorage.setItem("token", data.token);
       }
       return { success: true, token: data.token };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn("Network error during login:", err);
       return { success: false, message: "Unable to connect to server. Is the backend running?" };
     }
@@ -143,7 +163,7 @@ export const api = {
   /**
    * Submit student registration application
    */
-  async submitRegistrationApplication(data: any) {
+  async submitRegistrationApplication(data: StudentRegistration) {
     console.log("API Call: submitRegistrationApplication", data);
     try {
       return await fetch(`${getBaseUrl()}/auth/register/student`, {
@@ -173,7 +193,7 @@ export const api = {
   /**
    * Approve application and create student
    */
-  async approveApplication(applicationId: number, data: any) {
+  async approveApplication(applicationId: number, data: ApproveApplicationDto) {
     console.log("API Call: approveApplication", applicationId, data);
     try {
       return await fetch(`${getBaseUrl()}/teacher/applications/${applicationId}/approve`, {
@@ -232,7 +252,7 @@ export const api = {
   /**
    * Change Student Password
    */
-  async changeStudentPassword(data: any) {
+  async changeStudentPassword(data: ChangePasswordDto) {
     console.log("API Call: changeStudentPassword", data);
     try {
       return await fetch(`${getBaseUrl()}/student/change-password`, {
@@ -290,7 +310,7 @@ export const api = {
   /**
    * Create a new student
    */
-  async createStudent(data: any) {
+  async createStudent(data: StudentRegistration) {
     console.log("API Call: createStudent", data);
     try {
       return await fetch(`${getBaseUrl()}/students`, {
@@ -306,7 +326,7 @@ export const api = {
   /**
    * Update student details (Admin)
    */
-  async updateStudent(id: number, data: any) {
+  async updateStudent(id: number, data: UpdateStudentDto) {
     console.log("API Call: updateStudent", { id, data });
     return await fetch(`${getBaseUrl()}/students/${id}`, {
       method: "PUT",
@@ -403,7 +423,7 @@ export const api = {
   /**
    * Fetch global library attendance and activity monitoring (Admin)
    */
-  async getAdminLibraryAttendance(): Promise<{ todayVisits: number; weeklyVisits: number; liveActivity: Array<any>; weeklyData: Array<any> }> {
+  async getAdminLibraryAttendance(): Promise<{ todayVisits: number; weeklyVisits: number; liveActivity: Array<unknown>; weeklyData: Array<unknown> }> {
     console.log("API Call: getAdminLibraryAttendance");
     return await fetch(`${getBaseUrl()}/library/admin/attendance`, {
       headers: getHeaders(),
@@ -423,7 +443,7 @@ export const api = {
   /**
    * Update teacher details (Admin)
    */
-  async updateTeacher(id: number, data: any) {
+  async updateTeacher(id: number, data: UpdateTeacherDto) {
     console.log("API Call: updateTeacher", { id, data });
     return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
       method: "PUT",

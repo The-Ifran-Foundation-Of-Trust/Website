@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, TrendingUp, Calendar as CalendarIcon, Award, Activity } from "lucide-react";
 import {
@@ -33,6 +33,51 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
     weeklyTrend: Array<{ week: string; present: number; absent: number }>;
     monthlyDistribution: Array<{ month: string; percentage: number }>;
   } | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement;
+    }
+    const modal = modalRef.current;
+    if (!modal) return;
+    
+    const focusableSelectors = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    const focusableElements = Array.from(modal.querySelectorAll<HTMLElement>(focusableSelectors));
+    const firstFocusable = focusableElements[0];
+    const lastFocusable = focusableElements[focusableElements.length - 1];
+    
+    firstFocusable?.focus();
+    
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab') {
+        if (e.shiftKey) {
+          if (document.activeElement === firstFocusable) {
+            e.preventDefault();
+            lastFocusable?.focus();
+          }
+        } else {
+          if (document.activeElement === lastFocusable) {
+            e.preventDefault();
+            firstFocusable?.focus();
+          }
+        }
+      }
+    };
+    
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (!isOpen) {
+        previousFocusRef.current?.focus();
+      }
+    };
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (isOpen && studentId) {
@@ -55,6 +100,9 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
           />
           
           <motion.div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -69,6 +117,7 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
             </div>
             <button
               onClick={onClose}
+              aria-label="Close"
               className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
             >
               <X className="w-6 h-6" />

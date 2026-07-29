@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AttendanceGraph } from "@/components/dashboard/AttendanceGraph";
 import { api } from "@/lib/api";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function TeacherDashboard() {
   const [stats, setStats] = useState<{ totalPresent: number; totalAbsent: number; overallAttendancePercentage: number } | null>(null);
@@ -27,8 +28,8 @@ export default function TeacherDashboard() {
   const attendancePct = stats ? `${stats.overallAttendancePercentage}%` : "0%";
 
   return (
-    <div className="w-full h-full flex flex-col pb-12">
-      <motion.div
+    <main className="w-full h-full flex flex-col pb-12">
+      <motion.header
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
@@ -37,9 +38,9 @@ export default function TeacherDashboard() {
         <p className="text-emerald-600 font-medium tracking-wide text-sm mb-1 uppercase">General Dashboard</p>
         <h1 className="text-4xl font-semibold tracking-tight text-gray-900 mb-2">Good Morning, Teacher</h1>
         <p className="text-gray-500">{date}</p>
-      </motion.div>
+      </motion.header>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <section className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         {[
           { label: "Total Students", value: String(totalStudents) },
           { label: "Present Today", value: String(presentToday), trend: "+2%" },
@@ -56,7 +57,11 @@ export default function TeacherDashboard() {
           >
             <p className="text-sm font-medium text-gray-500 mb-2">{stat.label}</p>
             <div className="flex items-end justify-between">
-              <h3 className="text-3xl font-semibold tracking-tight text-gray-900">{stat.value}</h3>
+              {stats === null ? (
+                <Skeleton className="h-9 w-20" />
+              ) : (
+                <h3 className="text-3xl font-semibold tracking-tight text-gray-900">{stat.value}</h3>
+              )}
               {stat.trend && (
                 <span className={`text-sm font-medium ${stat.trend.startsWith("+") ? "text-emerald-600" : "text-rose-500"}`}>
                   {stat.trend}
@@ -65,9 +70,9 @@ export default function TeacherDashboard() {
             </div>
           </motion.div>
         ))}
-      </div>
+      </section>
 
       <AttendanceGraph />
-    </div>
+    </main>
   );
 }

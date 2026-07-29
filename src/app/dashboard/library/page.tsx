@@ -13,6 +13,7 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { useState, useEffect } from "react";
+import { api } from "@/lib/api";
 
 const weeklyStatsData = [
   { name: 'Mon', hours: 2.5 },
@@ -29,7 +30,7 @@ export default function LibraryDashboardPage() {
 
   useEffect(() => {
     // Check local storage for today's attendance in IST
-    const lastMarkedDate = localStorage.getItem("libraryAttendanceDate");
+    const lastMarkedDate = api.getLibraryDate();
     const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
     
     if (lastMarkedDate === todayIST) {
@@ -39,7 +40,7 @@ export default function LibraryDashboardPage() {
 
   const handleMarkAttendance = () => {
     const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
-    localStorage.setItem("libraryAttendanceDate", todayIST);
+    api.setLibraryDate(todayIST);
     setMarked(true);
   };
 
@@ -153,7 +154,7 @@ export default function LibraryDashboardPage() {
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6b7280' }} />
                 <Tooltip 
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                  formatter={(value: any) => [`${value} hours`, 'Time']}
+                  formatter={(value: number) => [`${value} hours`, 'Time']}
                 />
                 <Area type="monotone" dataKey="hours" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorHours)" />
               </AreaChart>

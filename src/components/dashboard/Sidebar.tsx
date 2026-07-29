@@ -7,6 +7,7 @@ import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid, Clipboar
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 const NAV_ITEMS = [
   { name: "General", icon: LayoutGrid, href: "/dashboard/teacher" },
@@ -26,7 +27,7 @@ export function Sidebar() {
       {/* Mobile Hamburger */}
       <button 
         onClick={() => setIsMobileOpen(true)}
-        className="md:hidden fixed top-4 left-4 z-40 p-2 bg-white rounded-xl shadow-md border border-gray-100 text-gray-700"
+        className="md:hidden fixed top-4 left-4 z-40 p-2 bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-100 dark:border-gray-700 text-gray-700 dark:text-gray-300"
       >
         <LayoutGrid className="w-6 h-6" />
       </button>
@@ -41,7 +42,7 @@ export function Sidebar() {
 
       {/* Sidebar */}
       <aside className={cn(
-        "h-full bg-white border-r border-gray-100 flex flex-col pt-8 pb-6 shadow-sm z-50 fixed md:static top-0 left-0 transition-transform duration-300 w-[280px]",
+        "h-full bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-700 flex flex-col pt-8 pb-6 shadow-sm z-50 fixed md:static top-0 left-0 transition-transform duration-300 w-[280px]",
         isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
       )}>
         <div className="px-8 mb-10 flex justify-between items-center">
@@ -49,7 +50,7 @@ export function Sidebar() {
             <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center">
               <span className="text-white font-bold text-lg">T</span>
             </div>
-            <span className="text-xl font-bold tracking-tight text-gray-900">TIFT</span>
+            <span className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">TIFT</span>
           </div>
           <button className="md:hidden text-gray-400" onClick={() => setIsMobileOpen(false)}>
             <ArrowLeft className="w-5 h-5" />
@@ -60,7 +61,7 @@ export function Sidebar() {
           {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <Link key={item.name} href={item.href} className="block relative" onClick={() => setIsMobileOpen(false)}>
+              <Link key={item.name} href={item.href} prefetch={true} className="block relative" onClick={() => setIsMobileOpen(false)}>
                 {isActive && (
                   <motion.div
                     layoutId="sidebar-active"
@@ -71,7 +72,7 @@ export function Sidebar() {
                 )}
                 <div className={cn(
                   "relative flex items-center px-4 py-3 rounded-xl transition-colors duration-200",
-                  isActive ? "text-emerald-700 font-medium" : "text-gray-500 hover:text-gray-900 hover:bg-gray-50/80"
+                  isActive ? "text-emerald-700 font-medium" : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50/80 dark:hover:bg-gray-800/80"
                 )}>
                   <item.icon className={cn("w-5 h-5 mr-3", isActive ? "text-emerald-600" : "text-gray-400")} />
                   <span className="flex-1">{item.name}</span>
@@ -89,19 +90,19 @@ export function Sidebar() {
             <ThemeToggle />
           </div>
           {/* Profile Card */}
-          <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center space-x-3">
+          <div className="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 flex items-center space-x-3">
             <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
               <span className="text-emerald-700 font-semibold text-sm">RK</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-gray-900 truncate">Mr. Rajesh Kumar</p>
-              <p className="text-xs text-gray-500 truncate">Classes VI • IX</p>
+              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">Mr. Rajesh Kumar</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">Classes VI • IX</p>
             </div>
           </div>
 
           <div className="space-y-1">
             <button 
-              onClick={() => router.push("/")}
+              onClick={() => { api.clearToken(); router.push("/"); }}
               aria-label="Log out of teacher portal" 
               className="w-full flex items-center px-4 py-2.5 text-sm font-medium text-red-600 rounded-xl hover:bg-red-50 transition-colors"
             >
@@ -109,7 +110,7 @@ export function Sidebar() {
               Logout
             </button>
             
-            <Link href="/" className="w-full flex items-center px-4 py-2.5 text-sm font-medium text-gray-500 rounded-xl hover:bg-gray-50 transition-colors">
+            <Link href="/" className="w-full flex items-center px-4 py-2.5 text-sm font-medium text-gray-500 dark:text-gray-400 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
               <ArrowLeft className="w-4 h-4 mr-3" />
               Back to Home
             </Link>
