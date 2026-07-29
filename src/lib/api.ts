@@ -385,12 +385,13 @@ export const api = {
   /**
    * Approve a verification request (Admin)
    */
-  async approveVerification(id: number) {
-    console.log("API Call: approveVerification", id);
+  async approveVerification(id: number, assignedClass?: string) {
+    console.log("API Call: approveVerification", id, assignedClass);
     try {
       return await fetch(`${getBaseUrl()}/admin/verifications/${id}/approve`, {
         method: "POST",
         headers: getHeaders(),
+        body: assignedClass ? JSON.stringify({ class: assignedClass }) : undefined,
       }).then(handleResponse);
     } catch (err) {
       throw err;
