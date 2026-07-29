@@ -1,21 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, BarChart2, Award, User, Search } from "lucide-react";
-
-const MOCK_PEERS = [
-  { id: 1, name: "Ahmed Khan", username: "ahmed_k", rank: 1, streak: "45 Days", hours: 120 },
-  { id: 2, name: "Sara Ali", username: "sara_a", rank: 2, streak: "42 Days", hours: 115 },
-  { id: 3, name: "Vikram Singh", username: "vikram_s", rank: 3, streak: "38 Days", hours: 102 },
-  { id: 4, name: "Rohan Sharma (You)", username: "rohan_lib", rank: 14, streak: "12 Days", hours: 45 },
-  { id: 5, name: "Diya Patel", username: "diya_p", rank: 15, streak: "11 Days", hours: 42 },
-];
+import { api } from "@/lib/api";
 
 export default function LibraryStudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [peers, setPeers] = useState<Array<{ id: number; name: string; username: string; rank: number; streak: string; hours: number }>>([]);
 
-  const filtered = MOCK_PEERS.filter(p => 
+  useEffect(() => {
+    api.getLibraryLeaderboard()
+      .then(setPeers)
+      .catch((err) => console.error("Failed to load library leaderboard:", err));
+  }, []);
+
+  const filtered = peers.filter(p => 
     searchTerm === "" || 
     p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
     p.username.toLowerCase().includes(searchTerm.toLowerCase())
