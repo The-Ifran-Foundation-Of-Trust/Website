@@ -1,10 +1,31 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Megaphone, Clock, AlertCircle } from "lucide-react";
+import { ChevronRight, Megaphone, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { api } from "@/lib/api";
 
 export default function AnnouncementsPage() {
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handlePublish = async () => {
+    if (!title || !content) return alert("Title and content required");
+    setIsLoading(true);
+    try {
+      await api.createAnnouncement(title, content);
+      alert("Announcement published!");
+      setTitle("");
+      setContent("");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to publish announcement");
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -56,6 +77,9 @@ export default function AnnouncementsPage() {
               type="text" 
               placeholder="e.g. Center closed tomorrow due to heavy rain"
               className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              disabled={isLoading}
             />
           </div>
 
@@ -65,25 +89,16 @@ export default function AnnouncementsPage() {
               rows={4}
               placeholder="Provide more details here..."
               className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all resize-none"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              disabled={isLoading}
             />
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">Expiry Duration</label>
-            <div className="relative">
-              <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <select className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all bg-white appearance-none">
-                <option>24 Hours</option>
-                <option>3 Days</option>
-                <option>8 Days</option>
-                <option>Custom Date</option>
-              </select>
-            </div>
           </div>
         </div>
         <div className="p-6 border-t border-gray-50 bg-gray-50/30 flex justify-end space-x-3">
-          <Button variant="outline">Delete Active</Button>
-          <Button variant="primary">Publish Announcement</Button>
+          <Button variant="primary" onClick={handlePublish} disabled={isLoading}>
+            {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : "Publish Announcement"}
+          </Button>
         </div>
       </motion.div>
     </div>

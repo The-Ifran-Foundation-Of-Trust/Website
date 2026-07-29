@@ -2,19 +2,38 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, ShieldCheck, Check, X, Clock } from "lucide-react";
-import { useState } from "react";
-
-const INITIAL_REQUESTS = [
-  { id: 1, type: "Teacher", name: "Sunil Verma", username: "sunil_v", date: "Oct 24, 2026 10:30 AM", status: "Pending" },
-  { id: 2, type: "Library", name: "Priya Singh", username: "lib_priya", date: "Oct 24, 2026 11:15 AM", status: "Pending" },
-  { id: 3, type: "Library", name: "Arjun Das", username: "lib_arjun", date: "Oct 23, 2026 04:45 PM", status: "Pending" },
-];
+import { useState, useEffect } from "react";
+import { api, VerificationRequest } from "@/lib/api";
 
 export default function VerificationPage() {
-  const [requests, setRequests] = useState(INITIAL_REQUESTS);
+  const [requests, setRequests] = useState<VerificationRequest[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleAction = (id: number) => {
-    setRequests(prev => prev.filter(r => r.id !== id));
+  useEffect(() => {
+    api.getPendingVerifications()
+      .then(setRequests)
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const handleApprove = async (id: number) => {
+    try {
+      await api.approveVerification(id);
+      setRequests(prev => prev.filter(r => r.id !== id));
+    } catch (e) {
+      console.error(e);
+      alert("Failed to approve");
+    }
+  };
+
+  const handleReject = async (id: number) => {
+    try {
+      await api.rejectVerification(id);
+      setRequests(prev => prev.filter(r => r.id !== id));
+    } catch (e) {
+      console.error(e);
+      alert("Failed to reject");
+    }
   };
 
   return (
@@ -37,16 +56,19 @@ export default function VerificationPage() {
       </div>
 
       <div className="space-y-4">
-        <AnimatePresence>
-          {requests.map((req, i) => (
-            <motion.div 
-              key={req.id}
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -20, scale: 0.95 }}
-              transition={{ delay: i * 0.05 }}
-              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow"
-            >
+        {isLoading ? (
+          <div className="py-12 flex justify-center"><p className="text-gray-500">Loading verifications...</p></div>
+        ) : (
+          <AnimatePresence>
+            {requests.map((req, i) => (
+              <motion.div 
+                key={req.id}
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -20, scale: 0.95 }}
+                transition={{ delay: i * 0.05 }}
+                className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow"
+              >
               <div className="flex items-start space-x-4">
                 <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0 border border-blue-100">
                   <ShieldCheck className="w-6 h-6 text-blue-600" />
@@ -55,25 +77,25 @@ export default function VerificationPage() {
                   <div className="flex items-center space-x-2">
                     <h3 className="text-lg font-semibold text-gray-900">{req.name}</h3>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                      req.type === "Teacher" ? "bg-amber-100 text-amber-800 border border-amber-200" : "bg-purple-100 text-purple-800 border border-purple-200"
+                      req.role === "TEACHER" ? "bg-amber-100 text-amber-800 border border-amber-200" : "bg-purple-100 text-purple-800 border border-purple-200"
                     }`}>
-                      {req.type}
+                      {req.role === "TEACHER" ? "Teacher" : "Library Staff"}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-500">@{req.username}</p>
+                  <p className="text-sm text-gray-500">@{req.username} | {req.email}</p>
                   <div className="flex items-center mt-2 text-xs text-gray-400">
                     <Clock className="w-3 h-3 mr-1" />
-                    Submitted: {req.date}
+                    Pending Verification
                   </div>
                 </div>
               </div>
               
               <div className="flex items-center space-x-2 w-full md:w-auto mt-4 md:mt-0">
-                <button onClick={() => handleAction(req.id)} className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-white border border-red-200 text-red-600 rounded-xl hover:bg-red-50 hover:border-red-300 transition-colors font-medium text-sm">
+                <button onClick={() => handleReject(req.id)} className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-white border border-red-200 text-red-600 rounded-xl hover:bg-red-50 hover:border-red-300 transition-colors font-medium text-sm">
                   <X className="w-4 h-4 mr-1.5" />
                   Reject
                 </button>
-                <button onClick={() => handleAction(req.id)} className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium text-sm shadow-sm shadow-emerald-600/20">
+                <button onClick={() => handleApprove(req.id)} className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium text-sm shadow-sm shadow-emerald-600/20">
                   <Check className="w-4 h-4 mr-1.5" />
                   Approve
                 </button>
@@ -81,6 +103,7 @@ export default function VerificationPage() {
             </motion.div>
           ))}
         </AnimatePresence>
+        )}
 
         {requests.length === 0 && (
           <motion.div 
