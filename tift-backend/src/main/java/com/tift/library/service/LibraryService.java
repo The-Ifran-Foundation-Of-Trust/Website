@@ -1,5 +1,6 @@
 package com.tift.library.service;
 
+import com.tift.academic.entity.StudentEntity;
 import com.tift.academic.repository.StudentRepository;
 import com.tift.library.dto.LibraryStatsDto;
 import com.tift.library.entity.LibraryVisit;

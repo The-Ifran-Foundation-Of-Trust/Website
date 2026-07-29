@@ -42,13 +42,13 @@ export interface LibraryStats {
   weeklyStats: Array<{ name: string; hours: number }>;
 }
 
-export interface TeacherRegistration { name: string; username: string; email: string; password?: string; }
-export interface LibraryRegistration { name: string; username: string; email: string; password?: string; }
-export interface StudentRegistration { name: string; username: string; email: string; password?: string; class: string; }
+export interface TeacherRegistration { name?: string; fullName?: string; username: string | null; email: string | null; password?: string; phone?: string | null; }
+export interface LibraryRegistration { name?: string; fullName?: string; username: string | null; email: string | null; password?: string; phone?: string | null; }
+export interface StudentRegistration { name?: string; username: string; email?: string; password?: string; class: string; description?: string; }
 export interface UpdateStudentDto { name?: string; rollNo?: string; class?: string; email?: string; }
 export interface UpdateTeacherDto { name?: string; email?: string; role?: string; }
-export interface ChangePasswordDto { oldPassword?: string; newPassword?: string; }
-export interface ApproveApplicationDto { status: string; }
+export interface ChangePasswordDto { oldPassword?: string; newPassword?: string; email?: string | null; }
+export interface ApproveApplicationDto { status?: string; password?: string; email?: string | FormDataEntryValue | null; rollNo?: string; }
 
 const getBaseUrl = (): string => {
   if (process.env.NEXT_PUBLIC_API_URL) {
@@ -423,7 +423,12 @@ export const api = {
   /**
    * Fetch global library attendance and activity monitoring (Admin)
    */
-  async getAdminLibraryAttendance(): Promise<{ todayVisits: number; weeklyVisits: number; liveActivity: Array<unknown>; weeklyData: Array<unknown> }> {
+  async getAdminLibraryAttendance(): Promise<{
+    todayVisits: number;
+    weeklyVisits: number;
+    liveActivity: Array<{ id: number; user: string; action: string; time: string; date: string }>;
+    weeklyData: Array<{ name: string; visits: number }>;
+  }> {
     console.log("API Call: getAdminLibraryAttendance");
     return await fetch(`${getBaseUrl()}/library/admin/attendance`, {
       headers: getHeaders(),

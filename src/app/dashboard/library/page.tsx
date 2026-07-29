@@ -154,7 +154,7 @@ export default function LibraryDashboardPage() {
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6b7280' }} />
                 <Tooltip 
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                  formatter={(value: number) => [`${value} hours`, 'Time']}
+                  formatter={(value: number | string | undefined) => [`${value ?? 0} hours`, 'Time']}
                 />
                 <Area type="monotone" dataKey="hours" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorHours)" />
               </AreaChart>
