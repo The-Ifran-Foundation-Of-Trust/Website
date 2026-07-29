@@ -42,26 +42,25 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
     }
   }, [isOpen, studentId]);
 
-  if (!isOpen) return null;
-
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/40 backdrop-blur-sm p-4">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0"
-          onClick={onClose}
-        />
-        
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
-          className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-3xl shadow-xl flex flex-col my-8"
-        >
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/40 backdrop-blur-sm p-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0"
+            onClick={onClose}
+          />
+          
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
+            className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-3xl shadow-xl flex flex-col my-8"
+          >
           {/* Header */}
           <div className="flex-shrink-0 flex items-center justify-between px-6 md:px-8 py-5 md:py-6 border-b border-gray-100 bg-gray-50/90 backdrop-blur-md sticky top-0 z-10 rounded-t-3xl">
             <div>
@@ -160,6 +159,7 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
           </div>
         </motion.div>
       </div>
+      )}
     </AnimatePresence>
   );
 }

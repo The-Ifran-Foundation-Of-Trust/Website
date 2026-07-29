@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 const NAV_ITEMS = [
   { name: "General", icon: LayoutDashboard, href: "/dashboard/student" },
@@ -91,6 +92,7 @@ export function StudentSidebar() {
 
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             className={cn(
               "hidden md:block p-2 rounded-xl bg-gray-50 text-gray-400 hover:bg-emerald-50 hover:text-emerald-600 transition-all",
               isCollapsed ? "mx-auto w-10 h-10 flex items-center justify-center" : ""
@@ -99,7 +101,7 @@ export function StudentSidebar() {
             {isCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </button>
           
-          <button className="md:hidden text-gray-400" onClick={() => setIsMobileOpen(false)}>
+          <button className="md:hidden text-gray-400" onClick={() => setIsMobileOpen(false)} aria-label="Close mobile sidebar">
             <ArrowLeft className="w-5 h-5" />
           </button>
         </div>

@@ -117,7 +117,7 @@ export default function ManageTeachersPage() {
                     <td className="py-4 px-6 text-gray-500">{teacher.email}</td>
                     <td className="py-4 px-6">
                       <div className="flex flex-wrap gap-1">
-                        {teacher.classes.map(c => (
+                        {(teacher.classes || []).map(c => (
                           <span key={c} className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-100">
                             {c}
                           </span>
@@ -166,7 +166,7 @@ export default function ManageTeachersPage() {
                     <p className="text-sm text-gray-500 mb-2">@{teacher.username}</p>
                     <p className="text-xs text-gray-400 mb-3">{teacher.email}</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {teacher.classes.map(c => (
+                      {(teacher.classes || []).map(c => (
                         <span key={c} className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-100">
                           {c}
                         </span>
