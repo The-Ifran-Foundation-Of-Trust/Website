@@ -32,14 +32,29 @@ public class AnnouncementController {
     /**
      * POST /api/v1/admin/announcements
      * Role: ADMIN
-     * Body: { "title": "...", "content": "..." }
+     * Body: { "title": "...", "content": "...", "expiryHours": 24 }
      * Returns: 201 CREATED with the new AnnouncementDto
      */
     @PostMapping("/admin/announcements")
-    public ResponseEntity<AnnouncementDto> broadcast(@RequestBody Map<String, String> body) {
-        String title = body.get("title");
-        String content = body.get("content");
-        AnnouncementDto created = announcementService.broadcast(title, content);
+    public ResponseEntity<AnnouncementDto> broadcast(@RequestBody Map<String, Object> body) {
+        String title = (String) body.get("title");
+        String content = (String) body.get("content");
+        Integer expiryHours = null;
+        if (body.containsKey("expiryHours") && body.get("expiryHours") != null) {
+            expiryHours = Integer.parseInt(body.get("expiryHours").toString());
+        }
+
+        AnnouncementDto created = announcementService.broadcast(title, content, expiryHours);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    /**
+     * DELETE /api/v1/admin/announcements/{id}
+     * Role: ADMIN
+     */
+    @DeleteMapping("/admin/announcements/{id}")
+    public ResponseEntity<Map<String, Object>> deleteAnnouncement(@PathVariable Integer id) {
+        announcementService.deleteAnnouncement(id);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Announcement deleted successfully."));
     }
 }
