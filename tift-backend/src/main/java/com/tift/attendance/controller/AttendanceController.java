@@ -60,4 +60,31 @@ public class AttendanceController {
 
         return ResponseEntity.ok(attendanceService.getCalendarDtoForStudent(username, startDate, today));
     }
+
+    /**
+     * GET /api/v1/teacher/dashboard/stats
+     * Role: TEACHER
+     */
+    @GetMapping("/teacher/dashboard/stats")
+    public ResponseEntity<com.tift.attendance.dto.TeacherDashboardStatsDto> getTeacherDashboardStats() {
+        return ResponseEntity.ok(attendanceService.getTeacherDashboardStats());
+    }
+
+    /**
+     * GET /api/v1/teacher/dashboard/graph
+     * Role: TEACHER
+     */
+    @GetMapping("/teacher/dashboard/graph")
+    public ResponseEntity<List<com.tift.attendance.dto.DailyAttendanceTrendDto>> getTeacherAttendanceGraph() {
+        return ResponseEntity.ok(attendanceService.getTeacherAttendanceGraph());
+    }
+
+    /**
+     * GET /api/v1/students/{id}/analytics
+     * Role: TEACHER, ADMIN
+     */
+    @GetMapping("/students/{id}/analytics")
+    public ResponseEntity<com.tift.attendance.dto.StudentAnalyticsDto> getStudentAnalytics(@PathVariable("id") Integer studentId) {
+        return ResponseEntity.ok(attendanceService.getStudentAnalytics(studentId));
+    }
 }
