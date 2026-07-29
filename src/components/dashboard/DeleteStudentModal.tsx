@@ -1,17 +1,43 @@
 "use client";
 
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { api } from "@/lib/api";
 
 interface DeleteStudentModalProps {
   isOpen: boolean;
   onClose: () => void;
   studentName: string;
+  studentId?: number;
+  onSuccess?: () => void;
 }
 
-export function DeleteStudentModal({ isOpen, onClose, studentName }: DeleteStudentModalProps) {
+export function DeleteStudentModal({ isOpen, onClose, studentName, studentId, onSuccess }: DeleteStudentModalProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
   if (!isOpen) return null;
+
+  const handleDelete = async () => {
+    if (studentId) {
+      setIsLoading(true);
+      setError("");
+      try {
+        await api.deleteStudent(studentId);
+        if (onSuccess) onSuccess();
+        onClose();
+      } catch (err) {
+        console.error("Failed to delete student:", err);
+        setError("Failed to delete student. Please try again.");
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      onClose();
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -40,15 +66,19 @@ export function DeleteStudentModal({ isOpen, onClose, studentName }: DeleteStude
             Are you sure you want to remove <span className="font-semibold text-gray-900">{studentName}</span>? This action cannot be undone and will erase all their attendance records.
           </p>
 
+          {error && <p className="text-sm text-red-500 mb-4 font-medium">{error}</p>}
+
           <div className="flex space-x-3 w-full">
-            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+            <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isLoading}>
               Cancel
             </Button>
             <button 
               type="button" 
-              className="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
-              onClick={onClose}
+              disabled={isLoading}
+              className="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors disabled:opacity-50"
+              onClick={handleDelete}
             >
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : null}
               Yes, Delete
             </button>
           </div>

@@ -60,4 +60,20 @@ public class AcademicController {
         List<StudentDto> students = studentService.getStudentsByClass(className);
         return ResponseEntity.ok(students);
     }
+
+    @PutMapping("/students/{id}")
+    public ResponseEntity<StudentDto> updateStudent(@PathVariable Integer id, @Valid @RequestBody StudentDto dto) {
+        return ResponseEntity.ok(studentService.updateStudent(id, dto));
+    }
+
+    @DeleteMapping("/students/{id}")
+    public ResponseEntity<Map<String, Object>> deleteStudent(@PathVariable Integer id) {
+        studentService.deleteStudent(id);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Student deleted successfully."));
+    }
+
+    @GetMapping("/admin/dashboard/stats")
+    public ResponseEntity<com.tift.academic.dto.AdminDashboardStatsDto> getAdminDashboardStats() {
+        return ResponseEntity.ok(studentService.getAdminDashboardStats());
+    }
 }

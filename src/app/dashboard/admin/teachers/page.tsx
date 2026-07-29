@@ -1,28 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-
-const INITIAL_TEACHERS = [
-  { id: 1, username: "teach_math", name: "Anil Sharma", email: "anil.math@tift.edu", classes: ["Class VI", "Class IX"] },
-  { id: 2, username: "teach_physics", name: "Suresh Patel", email: "suresh.physics@tift.edu", classes: ["Class XI"] },
-  { id: 3, username: "teach_chem", name: "Ramesh Kumar", email: "ramesh.chem@tift.edu", classes: ["Class IX", "Class XI"] },
-];
+import { api } from "@/lib/api";
 
 export default function ManageTeachersPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [teachers, setTeachers] = useState(INITIAL_TEACHERS);
+  const [teachers, setTeachers] = useState<Array<{ id: number; username: string; name: string; email: string; classes?: string[] }>>([]);
   const [modalOpen, setModalOpen] = useState<string | null>(null);
+
+  const fetchTeachers = () => {
+    api.getAdminTeachers()
+      .then((res) => {
+        const formatted = res.map((t) => ({
+          id: t.id,
+          username: t.username,
+          name: t.name || t.username,
+          email: t.email || `${t.username}@tift.edu`,
+          classes: ["Faculty"],
+        }));
+        setTeachers(formatted);
+      })
+      .catch((err) => console.error("Failed to load teachers:", err));
+  };
+
+  useEffect(() => {
+    fetchTeachers();
+  }, []);
 
   const filtered = teachers.filter(s => {
     if (searchTerm && !s.name.toLowerCase().includes(searchTerm.toLowerCase()) && !s.username.toLowerCase().includes(searchTerm.toLowerCase())) return false;
     return true;
   });
 
-  const handleDelete = (id: number) => {
-    setTeachers(prev => prev.filter(t => t.id !== id));
+  const handleDelete = async (id: number) => {
+    try {
+      await api.deleteTeacher(id);
+      setTeachers(prev => prev.filter(t => t.id !== id));
+    } catch (err) {
+      console.error("Failed to delete teacher:", err);
+    }
   };
 
   return (
