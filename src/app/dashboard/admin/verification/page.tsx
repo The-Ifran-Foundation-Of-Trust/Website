@@ -77,9 +77,11 @@ export default function VerificationPage() {
                   <div className="flex items-center space-x-2">
                     <h3 className="text-lg font-semibold text-gray-900">{req.name}</h3>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                      req.role === "TEACHER" ? "bg-amber-100 text-amber-800 border border-amber-200" : "bg-purple-100 text-purple-800 border border-purple-200"
+                      req.role === "TEACHER" ? "bg-amber-100 text-amber-800 border border-amber-200" 
+                      : req.role === "STUDENT" ? "bg-blue-100 text-blue-800 border border-blue-200"
+                      : "bg-purple-100 text-purple-800 border border-purple-200"
                     }`}>
-                      {req.role === "TEACHER" ? "Teacher" : "Library Staff"}
+                      {req.role === "TEACHER" ? "Teacher" : req.role === "STUDENT" ? "Student" : "Library Staff"}
                     </span>
                   </div>
                   <p className="text-sm text-gray-500">@{req.username} | {req.email}</p>

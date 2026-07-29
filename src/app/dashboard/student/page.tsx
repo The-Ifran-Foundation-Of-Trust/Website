@@ -39,7 +39,17 @@ export default function StudentDashboardPage() {
     );
   }
 
-  if (!stats) return null;
+  if (!stats) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center space-y-4">
+        <AlertCircle className="w-12 h-12 text-orange-500" />
+        <h2 className="text-2xl font-bold text-gray-900">Academic Profile Pending</h2>
+        <p className="text-gray-500 max-w-md text-center">
+          Your account has been approved, but an administrator has not yet assigned you to a class or created your academic profile in the system.
+        </p>
+      </div>
+    );
+  }
 
   const pieData = [
     { name: 'Attended', value: stats.pieChart.attended, color: COLORS.attended },
