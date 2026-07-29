@@ -58,14 +58,18 @@ public class LibraryService {
         Optional<LibraryVisit> existing = libraryVisitRepository
                 .findByStudentIdAndVisitDate(student.getId(), today);
         if (existing.isPresent()) {
-            throw new IllegalArgumentException("Library attendance already marked for today.");
+            return Map.of("success", true, "message", "Library attendance already marked for today.");
         }
 
         LibraryVisit visit = new LibraryVisit();
         visit.setStudent(student);
         visit.setVisitDate(today);
         visit.setHoursStudied(0.0);
-        libraryVisitRepository.save(visit);
+        try {
+            libraryVisitRepository.save(visit);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            return Map.of("success", true, "message", "Library attendance already marked for today.");
+        }
 
         return Map.of("success", true, "message", "Library attendance marked for today.");
     }
@@ -129,7 +133,7 @@ public class LibraryService {
 
     @Transactional(readOnly = true)
     public List<com.tift.library.dto.LibraryLeaderboardDto> getLeaderboard() {
-        List<StudentEntity> students = studentRepository.findAll();
+        List<StudentEntity> students = studentRepository.findAllForLeaderboard();
         LocalDate today = LocalDate.now();
         LocalDate monthStart = today.withDayOfMonth(1);
 

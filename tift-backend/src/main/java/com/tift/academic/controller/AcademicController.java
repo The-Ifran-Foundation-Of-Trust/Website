@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -31,14 +32,15 @@ public class AcademicController {
     @PostMapping("/teacher/applications/{id}/approve")
     public ResponseEntity<Map<String, Object>> approveApplication(
             @PathVariable Integer id,
-            @RequestBody(required = false) Map<String, String> body) {
-        String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : "ROLL_" + System.currentTimeMillis() % 10000;
+            @RequestBody(required = false) Map<String, String> body,
+            Authentication authentication) {
+        String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : null;
         enrollmentService.approveEnrollment(id, rollNo);
         return ResponseEntity.ok(Map.of("success", true, "message", "Application approved successfully"));
     }
 
     @PostMapping("/teacher/applications/{id}/reject")
-    public ResponseEntity<Map<String, Object>> rejectApplication(@PathVariable Integer id) {
+    public ResponseEntity<Map<String, Object>> rejectApplication(@PathVariable Integer id, Authentication authentication) {
         enrollmentService.rejectApplication(id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Application rejected successfully"));
     }
@@ -56,7 +58,7 @@ public class AcademicController {
     }
 
     @GetMapping("/classes/{className}/students")
-    public ResponseEntity<List<StudentDto>> getStudentsByClass(@PathVariable String className) {
+    public ResponseEntity<List<StudentDto>> getStudentsByClass(@PathVariable String className, Authentication authentication) {
         List<StudentDto> students = studentService.getStudentsByClass(className);
         return ResponseEntity.ok(students);
     }

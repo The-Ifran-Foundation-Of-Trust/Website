@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -67,11 +68,18 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public List<AttendanceRecordEntity> getCalendarForAuthenticatedStudent(Integer studentId, LocalDate startDate, LocalDate endDate) {
+        if (ChronoUnit.DAYS.between(startDate, endDate) > 90) {
+            throw new IllegalArgumentException("Date range cannot exceed 90 days");
+        }
         return attendanceRecordRepository.findByStudentIdAndDateBetween(studentId, startDate, endDate);
     }
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getCalendarDtoForStudent(String username, LocalDate startDate, LocalDate endDate) {
+        if (ChronoUnit.DAYS.between(startDate, endDate) > 90) {
+            throw new IllegalArgumentException("Date range cannot exceed 90 days");
+        }
+        
         StudentEntity student = studentRepository.findByUsername(username)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Student not found: " + username));
 

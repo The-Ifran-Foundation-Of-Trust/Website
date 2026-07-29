@@ -2,11 +2,15 @@ package com.tift.common.security;
 
 import io.jsonwebtoken.*;
 import org.springframework.stereotype.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.Date;
 import java.util.List;
 
 @Component
 public class JwtTokenProvider {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtTokenProvider.class);
 
     @org.springframework.beans.factory.annotation.Value("${jwt.secret}")
     private String jwtSecret;
@@ -49,7 +53,7 @@ public class JwtTokenProvider {
             Jwts.parser().setSigningKey(jwtSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8)).parseClaimsJws(authToken);
             return true;
         } catch (SignatureException | MalformedJwtException | ExpiredJwtException | UnsupportedJwtException | IllegalArgumentException ex) {
-            // Token parsing validation failed
+            log.warn("Invalid JWT token: {}", ex.getMessage());
         }
         return false;
     }
