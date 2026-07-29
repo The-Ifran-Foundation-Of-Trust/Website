@@ -17,14 +17,20 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20.x'
           cache: 'npm'
 
       - name: Install Frontend Dependencies
         run: npm ci
 
+      - name: TypeScript Type Check
+        run: npx tsc --noEmit
+
       - name: Run Next.js Linter
         run: npm run lint
+
+      - name: Audit Dependencies
+        run: npm audit --audit-level=high
 
       - name: Build Next.js Application
         run: npm run build
@@ -46,5 +52,13 @@ jobs:
       - name: Grant Execute Permission for Maven Wrapper
         run: chmod +x ./tift-backend/mvnw
 
-      - name: Run Backend Maven Compilation & Tests
-        run: ./tift-backend/mvnw -f ./tift-backend/pom.xml test-compile
+      - name: Run Backend Tests
+        run: ./tift-backend/mvnw -f ./tift-backend/pom.xml test -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: JUnit Test Results
+          path: tift-backend/target/surefire-reports/*.xml
+          reporter: java-junit
