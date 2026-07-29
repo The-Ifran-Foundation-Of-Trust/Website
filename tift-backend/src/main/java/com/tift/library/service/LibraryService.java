@@ -123,6 +123,91 @@ public class LibraryService {
         return new LibraryStatsDto(streak, rank, weeklyStats);
     }
 
+    @Transactional(readOnly = true)
+    public List<com.tift.library.dto.LibraryLeaderboardDto> getLeaderboard() {
+        List<StudentEntity> students = studentRepository.findAll();
+        LocalDate today = LocalDate.now();
+        LocalDate monthStart = today.withDayOfMonth(1);
+
+        List<LibraryVisit> monthVisits = libraryVisitRepository.findByVisitDateBetween(monthStart, today);
+        Map<Integer, List<LibraryVisit>> visitsByStudent = monthVisits.stream()
+                .collect(Collectors.groupingBy(v -> v.getStudent().getId()));
+
+        List<com.tift.library.dto.LibraryLeaderboardDto> leaderboard = new ArrayList<>();
+
+        for (StudentEntity s : students) {
+            List<LibraryVisit> sVisits = visitsByStudent.getOrDefault(s.getId(), List.of());
+            double totalHours = sVisits.stream()
+                    .mapToDouble(v -> v.getHoursStudied() != null ? v.getHoursStudied() : 1.5)
+                    .sum();
+            if (totalHours == 0.0 && !sVisits.isEmpty()) {
+                totalHours = sVisits.size() * 1.5;
+            }
+
+            int streak = 0;
+            for (LocalDate d = today; ; d = d.minusDays(1)) {
+                final LocalDate checkDate = d;
+                boolean visited = sVisits.stream().anyMatch(v -> v.getVisitDate().equals(checkDate));
+                if (visited) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+
+            leaderboard.add(new com.tift.library.dto.LibraryLeaderboardDto(
+                    0, s.getId(), s.getName(), s.getUsername(), streak + " Days", totalHours
+            ));
+        }
+
+        // Sort by hours desc, streak desc
+        leaderboard.sort((a, b) -> {
+            int cmpHours = Double.compare(b.getHours(), a.getHours());
+            if (cmpHours != 0) return cmpHours;
+            return Integer.compare(
+                    Integer.parseInt(b.getStreak().split(" ")[0]),
+                    Integer.parseInt(a.getStreak().split(" ")[0])
+            );
+        });
+
+        // Assign ranks
+        for (int i = 0; i < leaderboard.size(); i++) {
+            leaderboard.get(i).setRank(i + 1);
+        }
+
+        return leaderboard;
+    }
+
+    @Transactional(readOnly = true)
+    public com.tift.library.dto.AdminLibraryAttendanceDto getAdminGlobalAttendance() {
+        LocalDate today = LocalDate.now();
+        LocalDate weekStart = today.minusDays(6);
+
+        List<LibraryVisit> weekVisits = libraryVisitRepository.findByVisitDateBetween(weekStart, today);
+        long todayVisitsCount = weekVisits.stream().filter(v -> v.getVisitDate().equals(today)).count();
+        long weeklyVisitsCount = weekVisits.size();
+
+        List<com.tift.library.dto.AdminLibraryAttendanceDto.WeeklyDataItem> weeklyData = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            LocalDate day = weekStart.plusDays(i);
+            String dayName = day.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
+            long dayCount = weekVisits.stream().filter(v -> v.getVisitDate().equals(day)).count();
+            weeklyData.add(new com.tift.library.dto.AdminLibraryAttendanceDto.WeeklyDataItem(dayName, dayCount));
+        }
+
+        List<com.tift.library.dto.AdminLibraryAttendanceDto.LiveActivityItem> liveActivity = new ArrayList<>();
+        int idCounter = 1;
+        for (LibraryVisit v : weekVisits) {
+            String studentName = v.getStudent() != null ? v.getStudent().getName() : "Student";
+            liveActivity.add(new com.tift.library.dto.AdminLibraryAttendanceDto.LiveActivityItem(
+                    idCounter++, studentName, "entered", "09:30 AM", v.getVisitDate().toString()
+            ));
+            if (liveActivity.size() >= 10) break;
+        }
+
+        return new com.tift.library.dto.AdminLibraryAttendanceDto(todayVisitsCount, weeklyVisitsCount, liveActivity, weeklyData);
+    }
+
     private StudentEntity resolveStudent(String username) {
         return studentRepository.findByUsername(username)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found: " + username));

@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -46,5 +47,23 @@ public class LibraryController {
     @GetMapping("/stats")
     public ResponseEntity<LibraryStatsDto> getStats(Authentication authentication) {
         return ResponseEntity.ok(libraryService.getStats(authentication.getName()));
+    }
+
+    /**
+     * GET /api/v1/library/leaderboard (also /api/v1/library/students)
+     * Role: LIBRARY_STUDENT, ADMIN
+     */
+    @GetMapping({"/leaderboard", "/students"})
+    public ResponseEntity<List<com.tift.library.dto.LibraryLeaderboardDto>> getLeaderboard() {
+        return ResponseEntity.ok(libraryService.getLeaderboard());
+    }
+
+    /**
+     * GET /api/v1/admin/library/attendance
+     * Role: ADMIN
+     */
+    @GetMapping("/admin/attendance")
+    public ResponseEntity<com.tift.library.dto.AdminLibraryAttendanceDto> getAdminGlobalAttendance() {
+        return ResponseEntity.ok(libraryService.getAdminGlobalAttendance());
     }
 }

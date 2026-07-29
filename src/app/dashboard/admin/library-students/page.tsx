@@ -1,28 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-
-const INITIAL_LIBRARY_STUDENTS = [
-  { id: 1, username: "lib_aarav", name: "Aarav Sharma", email: "aarav@tift.edu", visits: 12 },
-  { id: 2, username: "lib_diya", name: "Diya Patel", email: "diya@tift.edu", visits: 8 },
-  { id: 3, username: "lib_rohan", name: "Rohan Kumar", email: "rohan@tift.edu", visits: 24 },
-];
+import { api } from "@/lib/api";
 
 export default function ManageLibraryStudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [students, setStudents] = useState(INITIAL_LIBRARY_STUDENTS);
+  const [students, setStudents] = useState<Array<{ id: number; username: string; name: string; email: string; visits: number }>>([]);
   const [modalOpen, setModalOpen] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getLibraryLeaderboard()
+      .then((res) => {
+        const formatted = res.map((s) => ({
+          id: s.id,
+          username: s.username,
+          name: s.name,
+          email: `${s.username}@tift.edu`,
+          visits: Math.round(s.hours),
+        }));
+        setStudents(formatted);
+      })
+      .catch((err) => console.error("Failed to load library students:", err));
+  }, []);
 
   const filtered = students.filter(s => {
     if (searchTerm && !s.name.toLowerCase().includes(searchTerm.toLowerCase()) && !s.username.toLowerCase().includes(searchTerm.toLowerCase())) return false;
     return true;
   });
 
-  const handleDelete = (id: number) => {
-    setStudents(prev => prev.filter(s => s.id !== id));
+  const handleDelete = async (id: number) => {
+    try {
+      await api.deleteStudent(id);
+      setStudents(prev => prev.filter(s => s.id !== id));
+    } catch (err) {
+      console.error("Failed to delete library student:", err);
+    }
   };
 
   return (
