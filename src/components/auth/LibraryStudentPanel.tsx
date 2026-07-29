@@ -30,7 +30,7 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
       const response = await api.login({
         username,
         password,
-        role: "LIBRARY_STUDENT",
+        role: "LIBRARY_STAFF",
       });
 
       if (response.success) {
