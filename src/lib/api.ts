@@ -304,6 +304,29 @@ export const api = {
   },
 
   /**
+   * Update student details (Admin)
+   */
+  async updateStudent(id: number, data: any) {
+    console.log("API Call: updateStudent", { id, data });
+    return await fetch(`${getBaseUrl()}/students/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Delete a student (Admin)
+   */
+  async deleteStudent(id: number) {
+    console.log("API Call: deleteStudent", id);
+    return await fetch(`${getBaseUrl()}/students/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
    * Save attendance records for a class
    */
   async saveAttendance(className: string, attendanceData: Record<number, string>) {
@@ -368,6 +391,69 @@ export const api = {
   },
 
   /**
+   * Fetch library student leaderboard
+   */
+  async getLibraryLeaderboard(): Promise<Array<{ rank: number; id: number; name: string; username: string; streak: string; hours: number }>> {
+    console.log("API Call: getLibraryLeaderboard");
+    return await fetch(`${getBaseUrl()}/library/leaderboard`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Fetch global library attendance and activity monitoring (Admin)
+   */
+  async getAdminLibraryAttendance(): Promise<{ todayVisits: number; weeklyVisits: number; liveActivity: Array<any>; weeklyData: Array<any> }> {
+    console.log("API Call: getAdminLibraryAttendance");
+    return await fetch(`${getBaseUrl()}/library/admin/attendance`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Fetch all registered teachers (Admin)
+   */
+  async getAdminTeachers(): Promise<Array<{ id: number; name: string; username: string; email: string; role: string }>> {
+    console.log("API Call: getAdminTeachers");
+    return await fetch(`${getBaseUrl()}/admin/teachers`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Update teacher details (Admin)
+   */
+  async updateTeacher(id: number, data: any) {
+    console.log("API Call: updateTeacher", { id, data });
+    return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Delete a teacher (Admin)
+   */
+  async deleteTeacher(id: number) {
+    console.log("API Call: deleteTeacher", id);
+    return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Fetch global admin dashboard summary stats
+   */
+  async getAdminDashboardStats(): Promise<{ totalTeachers: number; totalStudents: number; libraryStudents: number; attendanceTodayPercentage: number }> {
+    console.log("API Call: getAdminDashboardStats");
+    return await fetch(`${getBaseUrl()}/admin/dashboard/stats`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
    * Get pending teacher/library-staff verification requests (Admin)
    */
   async getPendingVerifications(): Promise<VerificationRequest[]> {
@@ -428,17 +514,71 @@ export const api = {
   /**
    * Create and broadcast an announcement (Admin only)
    */
-  async createAnnouncement(title: string, content: string): Promise<Announcement> {
-    console.log("API Call: createAnnouncement", { title, content });
+  async createAnnouncement(
+    data: { title: string; content: string; expiryHours?: number } | string,
+    content?: string,
+    expiryHours?: number
+  ): Promise<Announcement> {
+    const payload = typeof data === "object" ? data : { title: data, content, expiryHours };
+    console.log("API Call: createAnnouncement", payload);
     try {
       return await fetch(`${getBaseUrl()}/admin/announcements`, {
         method: "POST",
         headers: getHeaders(),
-        body: JSON.stringify({ title, content }),
+        body: JSON.stringify(payload),
       }).then(handleResponse);
     } catch (err) {
       throw err;
     }
+  },
+
+  /**
+   * Delete an announcement (Admin)
+   */
+  async deleteAnnouncement(id: number) {
+    console.log("API Call: deleteAnnouncement", id);
+    return await fetch(`${getBaseUrl()}/admin/announcements/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Fetch teacher dashboard overview stats
+   */
+  async getTeacherDashboardStats(): Promise<{ totalPresent: number; totalAbsent: number; overallAttendancePercentage: number }> {
+    console.log("API Call: getTeacherDashboardStats");
+    return await fetch(`${getBaseUrl()}/teacher/dashboard/stats`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Fetch 7-day attendance trend data for teacher dashboard
+   */
+  async getTeacherAttendanceGraph(): Promise<Array<{ date: string; dayName: string; present: number; absent: number; attendancePercentage: number }>> {
+    console.log("API Call: getTeacherAttendanceGraph");
+    return await fetch(`${getBaseUrl()}/teacher/dashboard/graph`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Fetch deep analytics for a specific student
+   */
+  async getStudentAnalytics(studentId: number | string): Promise<{
+    attendancePercentage: number;
+    currentStreak: number;
+    longestStreak: number;
+    totalAttended: number;
+    totalClasses: number;
+    weeklyTrend: Array<{ week: string; present: number; absent: number }>;
+    monthlyDistribution: Array<{ month: string; percentage: number }>;
+  }> {
+    console.log("API Call: getStudentAnalytics", { studentId });
+    return await fetch(`${getBaseUrl()}/students/${studentId}/analytics`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
   },
 
   /**
