@@ -39,7 +39,8 @@ export function ApplicationsTable() {
   return (
     <div className="w-full flex flex-col h-full space-y-6">
       <div className="glass-card rounded-3xl overflow-hidden shadow-glass-sm bg-white/60">
-        <div className="overflow-x-auto">
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50/50">
@@ -105,6 +106,54 @@ export function ApplicationsTable() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card View */}
+        <div className="md:hidden flex flex-col p-4 space-y-4 bg-gray-50 flex-1">
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-gray-500">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-500 mb-2" />
+              Loading applications...
+            </div>
+          ) : applications.length === 0 ? (
+            <div className="py-12 text-center text-sm text-gray-500 flex flex-col items-center">
+              <AlertCircle className="w-8 h-8 text-gray-400 mb-2" />
+              <p>No pending applications.</p>
+            </div>
+          ) : (
+            applications.map((app) => (
+              <div key={app.id} className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md">
+                <div className="flex justify-between items-start mb-3">
+                  <div>
+                    <h3 className="font-bold text-gray-900 text-lg mb-1">{app.username}</h3>
+                    <span className="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-medium">{app.class}</span>
+                  </div>
+                  <span className="text-xs text-gray-400">{app.date}</span>
+                </div>
+                
+                <div className="mb-4 text-sm text-gray-600 bg-gray-50/80 p-3 rounded-xl border border-gray-100/50">
+                  {app.description || "No description provided."}
+                </div>
+                
+                <div className="flex gap-3">
+                  <button 
+                    onClick={() => handleReject(app.id)}
+                    className="flex-1 py-2.5 rounded-xl flex items-center justify-center font-medium transition-all bg-rose-50 text-rose-600 hover:bg-rose-100"
+                  >
+                    <X className="w-4 h-4 mr-2" strokeWidth={3} />
+                    Reject
+                  </button>
+                  <button 
+                    onClick={() => setSelectedApp(app)}
+                    className="flex-1 py-2.5 rounded-xl flex items-center justify-center font-medium transition-all bg-emerald-500 text-white shadow-md shadow-emerald-200 hover:bg-emerald-600"
+                  >
+                    <Check className="w-4 h-4 mr-2" strokeWidth={3} />
+                    Accept
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 

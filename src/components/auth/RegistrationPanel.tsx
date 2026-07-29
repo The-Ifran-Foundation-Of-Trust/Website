@@ -33,7 +33,6 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
     }
 
     const data = {
-      name: formData.get("fullName"),
       fullName: formData.get("fullName"),
       username: formData.get("username"),
       email: formData.get("email"),
@@ -124,7 +123,7 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
         transition={{ delay: 0.1 }}
         className="mt-4"
       >
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-14 md:mt-6">
           {role === "teacher" ? "Register as Teacher" : "Register as Library Student"}
         </h1>
         <p className="text-gray-500 mb-8 text-sm">

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { mockAuthService } from "@/services/mockAuthService";
+import { api } from "@/lib/api";
 
 interface AdminLoginPanelProps {
   onBack: () => void;
@@ -24,23 +24,28 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
     setShake(false);
 
     const formData = new FormData(e.currentTarget);
+    const username = formData.get("username") as string;
     const password = formData.get("password") as string;
 
     try {
-      const response = await mockAuthService.verifyAdminPassword(password);
+      const response = await api.login({
+        username,
+        password,
+        role: "ADMIN",
+      });
 
       if (response.success) {
         onLoginSuccess();
       } else {
-        setError(response.message || "Incorrect Password. Please try again.");
+        setError(response.message || "Incorrect credentials. Please try again.");
         setShake(true);
-        setTimeout(() => setShake(false), 500); // Remove shake class after animation
+        setTimeout(() => setShake(false), 500);
+        setIsLoading(false);
       }
     } catch (err) {
       setError("An unexpected error occurred.");
       setShake(true);
       setTimeout(() => setShake(false), 500);
-    } finally {
       setIsLoading(false);
     }
   };
@@ -68,6 +73,7 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
+        className="mt-14 md:mt-0"
       >
         <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 border border-indigo-100 shadow-sm">
           <ShieldCheck className="h-6 w-6 text-indigo-600" />
@@ -76,7 +82,7 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
           Administrator
         </h1>
         <p className="text-gray-500 mb-8 text-sm">
-          Please enter the master password to access the enterprise dashboard.
+          Enter your admin credentials to access the enterprise dashboard.
         </p>
       </motion.div>
 
@@ -85,18 +91,32 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
         onSubmit={handleSubmit}
-        className="space-y-6"
+        className="space-y-5"
       >
-        <motion.div 
+        <div className="space-y-1.5">
+          <label htmlFor="admin-username" className="block text-sm font-medium text-gray-700 ml-1">
+            Username
+          </label>
+          <Input
+            id="admin-username"
+            name="username"
+            placeholder="admin_username"
+            autoComplete="username"
+            required
+            disabled={isLoading}
+          />
+        </div>
+
+        <motion.div
           className="space-y-1.5"
           animate={shake ? { x: [-10, 10, -10, 10, -5, 5, 0] } : {}}
           transition={{ duration: 0.4 }}
         >
-          <label 
-            htmlFor="admin-password" 
+          <label
+            htmlFor="admin-password"
             className="block text-sm font-medium text-gray-700 ml-1"
           >
-            Master Password
+            Password
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">

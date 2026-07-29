@@ -94,14 +94,30 @@ export function GalaxyBackground() {
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-      {/* Deep Space Animated Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#0b0b2a] via-[#4a154b] to-[#0a1930] animate-gradient bg-[length:300%_300%]" />
+      {/* Deep Space Animated Gradient Base */}
+      <div className="absolute inset-0 bg-gradient-to-br from-[#0b0b2a] via-[#2a0845] to-[#0a1930] animate-gradient bg-[length:300%_300%]" />
       
+      {/* Slow Waving Nebula Effect */}
+      <div className="absolute inset-0 opacity-60">
+        <div 
+          className="absolute -top-[20%] -left-[10%] w-[70vw] h-[70vw] rounded-full bg-purple-900/40 mix-blend-screen filter blur-[120px] animate-blob-float-slow"
+          style={{ animationDuration: '40s' }}
+        />
+        <div 
+          className="absolute top-[20%] -right-[10%] w-[60vw] h-[60vw] rounded-full bg-indigo-900/30 mix-blend-screen filter blur-[100px] animate-blob-float"
+          style={{ animationDuration: '35s', animationDelay: '5s' }}
+        />
+        <div 
+          className="absolute -bottom-[20%] left-[20%] w-[80vw] h-[80vw] rounded-full bg-blue-900/30 mix-blend-screen filter blur-[130px] animate-blob-float-slow"
+          style={{ animationDuration: '45s', animationDelay: '2s' }}
+        />
+      </div>
+
       {/* 3D Starfield Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-90" />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-90 mix-blend-screen" />
       
       {/* Vignette effect for depth */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_#0b0b2a_120%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_#050014_140%)] pointer-events-none" />
     </div>
   );
 }

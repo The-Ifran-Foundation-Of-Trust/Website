@@ -95,20 +95,22 @@ export default function LibraryStudentsPage() {
               </div>
             </div>
             
-            <div className="flex items-center space-x-6 w-full md:w-auto mt-4 md:mt-0">
-              <div className="text-center">
-                <p className="text-xs text-gray-500 font-medium">Streak</p>
-                <p className="text-sm font-bold text-gray-900 flex items-center mt-1">
-                  <Award className="w-4 h-4 mr-1 text-orange-500" />
-                  {peer.streak}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-xs text-gray-500 font-medium">Total Hours</p>
-                <p className="text-sm font-bold text-gray-900 mt-1">{peer.hours}h</p>
+            <div className="flex flex-col md:flex-row md:items-center w-full md:w-auto mt-4 md:mt-0 gap-4 md:gap-6">
+              <div className="flex items-center justify-around md:justify-end w-full md:w-auto gap-8">
+                <div className="text-center">
+                  <p className="text-xs text-gray-500 font-medium">Streak</p>
+                  <p className="text-sm font-bold text-gray-900 flex items-center justify-center mt-1">
+                    <Award className="w-4 h-4 mr-1 text-orange-500" />
+                    {peer.streak}
+                  </p>
+                </div>
+                <div className="text-center">
+                  <p className="text-xs text-gray-500 font-medium">Total Hours</p>
+                  <p className="text-sm font-bold text-gray-900 mt-1">{peer.hours}h</p>
+                </div>
               </div>
               
-              <button className="flex items-center justify-center px-4 py-2 bg-white border border-gray-200 text-blue-600 rounded-xl hover:bg-blue-50 hover:border-blue-200 transition-colors font-medium text-sm ml-4">
+              <button className="w-full md:w-auto flex items-center justify-center px-4 py-2 bg-white border border-gray-200 text-blue-600 rounded-xl hover:bg-blue-50 hover:border-blue-200 transition-colors font-medium text-sm">
                 <BarChart2 className="w-4 h-4 mr-1.5" />
                 Analytics
               </button>
