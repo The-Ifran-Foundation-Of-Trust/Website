@@ -22,10 +22,26 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
     setError("");
 
     const formData = new FormData(e.currentTarget);
+    const password = formData.get("password") as string;
+    const confirmPassword = formData.get("confirmPassword") as string;
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      setIsLoading(false);
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
+      setIsLoading(false);
+      return;
+    }
+
     const data = {
+      name: formData.get("fullName") as string,
       username: formData.get("username") as string,
-      description: formData.get("description") as string,
-      class: formData.get("class") as string,
+      email: formData.get("email") as string,
+      password: password,
     };
 
     try {
@@ -123,6 +139,15 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         onSubmit={handleSubmit}
       >
         <Input
+          id="reg-fullName"
+          name="fullName"
+          label="Full Name"
+          placeholder="e.g. Rohan Sharma"
+          required
+          disabled={isLoading}
+        />
+
+        <Input
           id="reg-username"
           name="username"
           label="Desired Username"
@@ -132,28 +157,34 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         />
         
         <Input
-          id="reg-desc"
-          name="description"
-          label="Brief Description (Optional)"
-          placeholder="Why do you want to join?"
-          type="text"
+          id="reg-email"
+          name="email"
+          label="Email Address"
+          placeholder="e.g. rohan@example.com"
+          type="email"
+          required
           disabled={isLoading}
         />
 
-        <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-gray-700">Class</label>
-          <select 
-            name="class"
-            className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm transition-shadow appearance-none"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            id="reg-password"
+            name="password"
+            label="Password"
+            type="password"
+            placeholder="At least 8 characters"
             required
-            defaultValue=""
             disabled={isLoading}
-          >
-            <option value="" disabled>Select Class...</option>
-            <option value="Class VI">Class VI</option>
-            <option value="Class IX">Class IX</option>
-            <option value="Class XI">Class XI</option>
-          </select>
+          />
+          <Input
+            id="reg-confirmPassword"
+            name="confirmPassword"
+            label="Confirm Password"
+            type="password"
+            placeholder="Confirm password"
+            required
+            disabled={isLoading}
+          />
         </div>
 
         {error && <p className="text-sm text-red-500">{error}</p>}

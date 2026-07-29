@@ -32,12 +32,17 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
       return;
     }
 
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
+      setIsLoading(false);
+      return;
+    }
+
     const data = {
-      fullName: formData.get("fullName"),
-      username: formData.get("username"),
-      email: formData.get("email"),
-      password,
-      phone: formData.get("phone"),
+      name: formData.get("fullName") as string,
+      username: formData.get("username") as string,
+      email: formData.get("email") as string,
+      password: password,
     };
 
     try {
