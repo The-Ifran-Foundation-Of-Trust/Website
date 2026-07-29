@@ -47,6 +47,11 @@ export default function StudentDashboardPage() {
         <p className="text-gray-500 max-w-md text-center">
           Your account has been approved, but an administrator has not yet assigned you to a class or created your academic profile in the system.
         </p>
+        <div className="mt-6 p-4 bg-orange-50 border border-orange-100 rounded-xl">
+          <p className="text-sm text-orange-800 font-medium text-center">
+            Note: You can contact the developers or administrators about this error to get your profile fully activated.
+          </p>
+        </div>
       </div>
     );
   }
