@@ -25,38 +25,11 @@ export function StudentSettingsModal({ isOpen, onClose }: StudentSettingsModalPr
     setError("");
     setSuccess(false);
 
-    const formData = new FormData(e.currentTarget);
-    const oldPassword = formData.get("oldPassword") as string;
-    const newPassword = formData.get("newPassword") as string;
-    const confirmPassword = formData.get("confirmPassword") as string;
-    const email = formData.get("email") as string;
-    
-    if (newPassword && newPassword !== confirmPassword) {
-      setError("New passwords do not match");
+    // Simulated delay before showing error
+    setTimeout(() => {
+      setError("Changing password is not yet supported by the backend.");
       setIsLoading(false);
-      return;
-    }
-
-    try {
-      const response = await api.changeStudentPassword({
-        oldPassword,
-        newPassword,
-        email,
-      });
-
-      if (response.success) {
-        setSuccess(true);
-        setTimeout(() => {
-          onClose();
-        }, 1500);
-      } else {
-        setError("Failed to save changes.");
-      }
-    } catch (err) {
-      setError("An unexpected error occurred.");
-    } finally {
-      setIsLoading(false);
-    }
+    }, 800);
   };
 
   return (
