@@ -13,16 +13,18 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { useState, useEffect } from "react";
-import { api, LibraryStats } from "@/lib/api";
+import { api, LibraryStats, Announcement } from "@/lib/api";
 
 export default function LibraryDashboardPage() {
   const [marked, setMarked] = useState(false);
 
   const [stats, setStats] = useState<LibraryStats | null>(null);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
   useEffect(() => {
     api.checkLibraryAttendance().then(data => setMarked(data.marked)).catch(console.error);
     api.getLibraryStats().then(data => setStats(data)).catch(console.error);
+    api.getAnnouncements().then(data => setAnnouncements(data)).catch(console.error);
   }, []);
 
   const handleMarkAttendance = async () => {
@@ -41,19 +43,21 @@ export default function LibraryDashboardPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-12">
       {/* Global Announcement Banner */}
-      <motion.div 
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start space-x-3 shadow-sm"
-      >
-        <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5" />
-        <div>
-          <h4 className="text-sm font-medium text-amber-900">Important Announcement</h4>
-          <p className="text-sm text-amber-700 mt-1">
-            The library will remain closed tomorrow due to maintenance.
-          </p>
-        </div>
-      </motion.div>
+      {announcements.length > 0 && (
+        <motion.div 
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start space-x-3 shadow-sm"
+        >
+          <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5" />
+          <div>
+            <h4 className="text-sm font-medium text-amber-900">{announcements[0].title}</h4>
+            <p className="text-sm text-amber-700 mt-1">
+              {announcements[0].content}
+            </p>
+          </div>
+        </motion.div>
+      )}
 
       <motion.div
         initial={{ opacity: 0, y: -10 }}
