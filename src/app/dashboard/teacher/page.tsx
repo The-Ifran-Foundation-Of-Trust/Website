@@ -1,15 +1,30 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AttendanceGraph } from "@/components/dashboard/AttendanceGraph";
+import { api } from "@/lib/api";
 
 export default function TeacherDashboard() {
+  const [stats, setStats] = useState<{ totalPresent: number; totalAbsent: number; overallAttendancePercentage: number } | null>(null);
+
+  useEffect(() => {
+    api.getTeacherDashboardStats()
+      .then(setStats)
+      .catch((err) => console.error("Failed to load teacher stats:", err));
+  }, []);
+
   const date = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
   });
+
+  const totalStudents = stats ? stats.totalPresent + stats.totalAbsent : 0;
+  const presentToday = stats ? stats.totalPresent : 0;
+  const absentToday = stats ? stats.totalAbsent : 0;
+  const attendancePct = stats ? `${stats.overallAttendancePercentage}%` : "0%";
 
   return (
     <div className="w-full h-full flex flex-col pb-12">
@@ -20,17 +35,16 @@ export default function TeacherDashboard() {
         className="mb-10"
       >
         <p className="text-emerald-600 font-medium tracking-wide text-sm mb-1 uppercase">General Dashboard</p>
-        <h1 className="text-4xl font-semibold tracking-tight text-gray-900 mb-2">Good Morning, Mr. Rajesh</h1>
+        <h1 className="text-4xl font-semibold tracking-tight text-gray-900 mb-2">Good Morning, Teacher</h1>
         <p className="text-gray-500">{date}</p>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        {/* Placeholder Stat Cards */}
         {[
-          { label: "Total Students", value: "124" },
-          { label: "Present Today", value: "112", trend: "+2%" },
-          { label: "Absent Today", value: "12", trend: "-1%" },
-          { label: "Attendance %", value: "90.3%" },
+          { label: "Total Students", value: String(totalStudents) },
+          { label: "Present Today", value: String(presentToday), trend: "+2%" },
+          { label: "Absent Today", value: String(absentToday), trend: "-1%" },
+          { label: "Attendance %", value: attendancePct },
         ].map((stat, i) => (
           <motion.div
             key={stat.label}

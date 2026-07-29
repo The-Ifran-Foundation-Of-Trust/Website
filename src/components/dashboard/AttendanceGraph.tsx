@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   LineChart,
@@ -10,18 +11,23 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-
-const data = [
-  { name: "Mon", attendance: 85 },
-  { name: "Tue", attendance: 88 },
-  { name: "Wed", attendance: 92 },
-  { name: "Thu", attendance: 90 },
-  { name: "Fri", attendance: 95 },
-  { name: "Sat", attendance: 87 },
-  { name: "Sun", attendance: 0 }, // School closed usually, but just for data consistency
-];
+import { api } from "@/lib/api";
 
 export function AttendanceGraph() {
+  const [graphData, setGraphData] = useState<Array<{ name: string; attendance: number }>>([]);
+
+  useEffect(() => {
+    api.getTeacherAttendanceGraph()
+      .then((res) => {
+        const formatted = res.map((item) => ({
+          name: item.dayName,
+          attendance: item.attendancePercentage,
+        }));
+        setGraphData(formatted);
+      })
+      .catch((err) => console.error("Failed to load attendance graph:", err));
+  }, []);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -40,7 +46,7 @@ export function AttendanceGraph() {
 
       <div className="flex-1 w-full min-h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+          <LineChart data={graphData.length > 0 ? graphData : []} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
             <XAxis
               dataKey="name"
