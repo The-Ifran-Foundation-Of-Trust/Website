@@ -131,26 +131,28 @@ public class StudentService {
 
         LocalDate today = LocalDate.now();
 
-        // Build last 5 months of attendance history
+        // Build last 5 months of attendance history using a single query range
+        LocalDate fiveMonthsAgoStart = YearMonth.from(today).minusMonths(4).atDay(1);
+        List<AttendanceRecordEntity> rangeRecords =
+                attendanceRecordRepository.findByStudentIdAndDateBetween(student.getId(), fiveMonthsAgoStart, today);
+
         List<StudentProfileDto.MonthlyAttendance> history = new ArrayList<>();
         for (int i = 4; i >= 0; i--) {
             YearMonth ym = YearMonth.from(today).minusMonths(i);
             LocalDate start = ym.atDay(1);
             LocalDate end = ym.atEndOfMonth().isAfter(today) ? today : ym.atEndOfMonth();
-            List<AttendanceRecordEntity> records =
-                    attendanceRecordRepository.findByStudentIdAndDateBetween(student.getId(), start, end);
+            List<AttendanceRecordEntity> records = rangeRecords.stream()
+                    .filter(r -> !r.getDate().isBefore(start) && !r.getDate().isAfter(end))
+                    .collect(Collectors.toList());
             long presentCount = records.stream().filter(r -> "PRESENT".equalsIgnoreCase(r.getStatus())).count();
             double percentage = records.isEmpty() ? 0.0 : Math.round((presentCount * 100.0 / records.size()) * 10) / 10.0;
             String monthName = ym.getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
             history.add(new StudentProfileDto.MonthlyAttendance(monthName, percentage));
         }
 
-        // Overall attendance percentage from available records
-        LocalDate sixMonthsAgo = today.minusMonths(6);
-        List<AttendanceRecordEntity> allRecords =
-                attendanceRecordRepository.findByStudentIdAndDateBetween(student.getId(), sixMonthsAgo, today);
-        long totalPresent = allRecords.stream().filter(r -> "PRESENT".equalsIgnoreCase(r.getStatus())).count();
-        double overallPct = allRecords.isEmpty() ? 0.0 : Math.round((totalPresent * 100.0 / allRecords.size()) * 10) / 10.0;
+        // Overall attendance percentage from available range records
+        long totalPresent = rangeRecords.stream().filter(r -> "PRESENT".equalsIgnoreCase(r.getStatus())).count();
+        double overallPct = rangeRecords.isEmpty() ? 0.0 : Math.round((totalPresent * 100.0 / rangeRecords.size()) * 10) / 10.0;
 
         return new StudentProfileDto(
                 student.getUsername(),
@@ -188,20 +190,21 @@ public class StudentService {
         StudentEntity student = studentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found with ID: " + id));
 
-        if (dto.getName() != null && !dto.getName().isBlank()) {
-            student.setName(dto.getName());
-        }
-        if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
-            student.setEmail(dto.getEmail());
-        }
-        if (dto.getClassName() != null && !dto.getClassName().isBlank()) {
-            student.setClassName(dto.getClassName());
-        }
-        if (dto.getRollNo() != null && !dto.getRollNo().isBlank()) {
+        student.setName(dto.getName());
+        student.setEmail(dto.getEmail());
+        student.setClassName(dto.getClassName());
+        if (dto.getRollNo() != null) {
             student.setRollNo(dto.getRollNo());
         }
 
         StudentEntity saved = studentRepository.save(student);
+
+        // Sync corresponding User if present
+        userRepository.findByUsername(student.getUsername()).ifPresent(user -> {
+            user.setEmail(dto.getEmail());
+            userRepository.save(user);
+        });
+
         return convertToDto(saved);
     }
 
@@ -219,9 +222,9 @@ public class StudentService {
 
     @Transactional(readOnly = true)
     public com.tift.academic.dto.AdminDashboardStatsDto getAdminDashboardStats() {
-        long totalTeachers = userRepository.findByRole("TEACHER").size();
+        long totalTeachers = userRepository.countByRole("TEACHER");
         long totalStudents = studentRepository.count();
-        long libraryStudents = userRepository.findByRole("LIBRARY_STUDENT").size();
+        long libraryStudents = userRepository.countByRole("LIBRARY_STAFF") + userRepository.countByRole("LIBRARY_STUDENT");
 
         List<AttendanceRecordEntity> todayRecords = attendanceRecordRepository.findByDate(LocalDate.now());
         double pct = 0.0;

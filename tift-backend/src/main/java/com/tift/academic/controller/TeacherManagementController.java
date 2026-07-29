@@ -2,6 +2,7 @@ package com.tift.academic.controller;
 
 import com.tift.academic.dto.TeacherDto;
 import com.tift.academic.service.TeacherManagementService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +33,7 @@ public class TeacherManagementController {
      * Role: ADMIN
      */
     @PutMapping("/{id}")
-    public ResponseEntity<TeacherDto> updateTeacher(@PathVariable Integer id, @RequestBody TeacherDto dto) {
+    public ResponseEntity<TeacherDto> updateTeacher(@PathVariable Integer id, @Valid @RequestBody TeacherDto dto) {
         return ResponseEntity.ok(teacherManagementService.updateTeacher(id, dto));
     }
 

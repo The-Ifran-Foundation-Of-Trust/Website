@@ -13,9 +13,11 @@ model User {
   username  String   @unique
   password  String
   role      String
+  email     String?
   createdAt DateTime @default(now())
 
   @@index([username])
+  @@index([role])
 }
 
 model Student {
@@ -94,10 +96,11 @@ model LibraryVisit {
 }
 
 model Announcement {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   title     String
   content   String
-  createdAt DateTime @default(now())
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
 
   // Descending index for sorting news feeds
   @@index([createdAt(sort: Desc)])

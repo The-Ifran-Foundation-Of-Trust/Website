@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -83,16 +84,19 @@ public class LibraryService {
         List<LibraryVisit> allVisits = libraryVisitRepository
                 .findByStudentIdOrderByVisitDateDesc(student.getId());
 
-        // Streak: consecutive visits ending today
+        Set<LocalDate> visitedDates = allVisits.stream()
+                .map(LibraryVisit::getVisitDate)
+                .collect(Collectors.toSet());
+
+        // Streak: consecutive visits ending today (or yesterday if today not yet marked)
         int streak = 0;
-        for (LocalDate d = today; ; d = d.minusDays(1)) {
-            final LocalDate checkDate = d;
-            boolean visited = allVisits.stream().anyMatch(v -> v.getVisitDate().equals(checkDate));
-            if (visited) {
-                streak++;
-            } else {
-                break;
-            }
+        LocalDate d = today;
+        if (!visitedDates.contains(d) && visitedDates.contains(d.minusDays(1))) {
+            d = d.minusDays(1);
+        }
+        while (visitedDates.contains(d)) {
+            streak++;
+            d = d.minusDays(1);
         }
 
         // Rank: count students whose monthly visit count exceeds this student's count
@@ -137,6 +141,10 @@ public class LibraryService {
 
         for (StudentEntity s : students) {
             List<LibraryVisit> sVisits = visitsByStudent.getOrDefault(s.getId(), List.of());
+            Set<LocalDate> sVisitedDates = sVisits.stream()
+                    .map(LibraryVisit::getVisitDate)
+                    .collect(Collectors.toSet());
+
             double totalHours = sVisits.stream()
                     .mapToDouble(v -> v.getHoursStudied() != null ? v.getHoursStudied() : 1.5)
                     .sum();
@@ -145,14 +153,13 @@ public class LibraryService {
             }
 
             int streak = 0;
-            for (LocalDate d = today; ; d = d.minusDays(1)) {
-                final LocalDate checkDate = d;
-                boolean visited = sVisits.stream().anyMatch(v -> v.getVisitDate().equals(checkDate));
-                if (visited) {
-                    streak++;
-                } else {
-                    break;
-                }
+            LocalDate cur = today;
+            if (!sVisitedDates.contains(cur) && sVisitedDates.contains(cur.minusDays(1))) {
+                cur = cur.minusDays(1);
+            }
+            while (sVisitedDates.contains(cur)) {
+                streak++;
+                cur = cur.minusDays(1);
             }
 
             leaderboard.add(new com.tift.library.dto.LibraryLeaderboardDto(

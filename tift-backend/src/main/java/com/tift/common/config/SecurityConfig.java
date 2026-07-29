@@ -69,11 +69,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/admin/announcements/*").hasRole("ADMIN")
 
                 // Library staff routes
-                .requestMatchers("/api/v1/library/attendance/check").hasRole("LIBRARY_STUDENT")
-                .requestMatchers("/api/v1/library/attendance/mark").hasRole("LIBRARY_STUDENT")
-                .requestMatchers("/api/v1/library/stats").hasRole("LIBRARY_STUDENT")
+                .requestMatchers("/api/v1/library/attendance/check").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT")
+                .requestMatchers("/api/v1/library/attendance/mark").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT")
+                .requestMatchers("/api/v1/library/stats").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT")
                 .requestMatchers("/api/v1/library/admin/attendance").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/v1/library/leaderboard", "/api/v1/library/students").hasAnyRole("LIBRARY_STUDENT", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/library/leaderboard", "/api/v1/library/students").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT", "ADMIN")
 
                 // Announcements: readable by all authenticated users
                 .requestMatchers(HttpMethod.GET, "/api/v1/announcements").authenticated()
