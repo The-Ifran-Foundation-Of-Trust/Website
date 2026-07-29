@@ -82,9 +82,12 @@ public class AuthServiceTest {
 
     @Test
     void authenticate_InvalidRole() {
-        mockUser.setRole("STUDENT"); // DB role differs from requested role
+        User localUser = new User();
+        localUser.setUsername("testuser");
+        localUser.setPassword("encodedPassword");
+        localUser.setRole("STUDENT"); // DB role differs from requested role
 
-        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(mockUser));
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(localUser));
         when(passwordEncoder.matches("rawPassword", "encodedPassword")).thenReturn(true);
 
         assertThrows(BadCredentialsException.class, () -> authService.authenticate(loginRequest));

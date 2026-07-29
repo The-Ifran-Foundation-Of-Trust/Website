@@ -64,4 +64,48 @@ class StudentRepositoryTest {
         assertEquals("distinct_user", students.get(0).getUsername());
         assertEquals(2, students.get(0).getAttendanceRecords().size());
     }
+
+    @Test
+    @DisplayName("findByClassName - Does not trigger N+1 by verifying EntityGraph initialization")
+    void findByClassName_NoNPlusOne_Success() {
+        StudentEntity student = new StudentEntity();
+        student.setName("Class Name Test");
+        student.setUsername("class_user");
+        student.setEmail("class@tift.edu");
+        student.setClassName("Class XI");
+        student.setRollNo("XI-01");
+        AttendanceRecordEntity record = new AttendanceRecordEntity(student, LocalDate.now(), "PRESENT", "On time");
+        student.getAttendanceRecords().add(record);
+        studentRepository.save(student);
+
+        List<StudentEntity> found = studentRepository.findByClassName("Class XI");
+
+        assertEquals(1, found.size());
+        assertTrue(org.hibernate.Hibernate.isInitialized(found.get(0).getAttendanceRecords()), "Attendance records should be fetched via EntityGraph, preventing N+1");
+    }
+    @Test
+    @DisplayName("findAllForLeaderboard - Returns students without loading attendanceRecords (N+1 prevention)")
+    void findAllForLeaderboard_NoAttendanceFetch_Success() {
+        StudentEntity student = new StudentEntity();
+        student.setName("Leaderboard Student");
+        student.setUsername("leaderboard_user");
+        student.setEmail("lead@tift.edu");
+        student.setClassName("Class VI");
+        student.setRollNo("VI-01");
+        AttendanceRecordEntity record = new AttendanceRecordEntity(student, LocalDate.now(), "PRESENT", "On time");
+        student.getAttendanceRecords().add(record);
+        studentRepository.save(student);
+
+        List<StudentEntity> leaderboard = studentRepository.findAllForLeaderboard();
+
+        assertFalse(leaderboard.isEmpty());
+        StudentEntity found = leaderboard.stream()
+                .filter(s -> "leaderboard_user".equals(s.getUsername()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals("Leaderboard Student", found.getName());
+        // attendanceRecords should NOT be initialized (lazy) — verifying no N+1 eager fetch
+        assertFalse(org.hibernate.Hibernate.isInitialized(found.getAttendanceRecords()),
+                "findAllForLeaderboard must NOT eagerly load attendanceRecords to prevent N+1");
+    }
 }
