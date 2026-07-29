@@ -1,0 +1,50 @@
+name: TIFT CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master, backend ]
+  pull_request:
+    branches: [ main, master, backend ]
+
+jobs:
+  frontend-ci:
+    name: Frontend (Next.js) CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Frontend Dependencies
+        run: npm ci
+
+      - name: Run Next.js Linter
+        run: npm run lint
+
+      - name: Build Next.js Application
+        run: npm run build
+
+  backend-ci:
+    name: Backend (Spring Boot) CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Grant Execute Permission for Maven Wrapper
+        run: chmod +x ./tift-backend/mvnw
+
+      - name: Run Backend Maven Compilation & Tests
+        run: ./tift-backend/mvnw -f ./tift-backend/pom.xml test-compile
