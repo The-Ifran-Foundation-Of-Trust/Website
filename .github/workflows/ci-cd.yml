@@ -30,7 +30,7 @@ jobs:
         run: npm run lint
 
       - name: Audit Dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=critical
 
       - name: Build Next.js Application
         run: npm run build

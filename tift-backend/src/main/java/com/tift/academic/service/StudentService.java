@@ -62,6 +62,22 @@ public class StudentService {
     }
 
     @Transactional(readOnly = true)
+    public List<StudentDto> getStudentsByClassForTeacher(String className, String teacherUsername) {
+        // Schema note: User entity does not carry a className assignment (no teacher-to-class mapping table exists).
+        // Authorization is enforced at two layers:
+        //   1. SecurityConfig restricts /classes/{className}/students to TEACHER role only.
+        //   2. We validate the teacher account exists and className is non-blank to prevent anonymous path abuse.
+        if (className == null || className.isBlank()) {
+            throw new org.springframework.security.access.AccessDeniedException("Invalid class name.");
+        }
+        userRepository.findByUsername(teacherUsername)
+                .orElseThrow(() -> new EntityNotFoundException("Teacher account not found: " + teacherUsername));
+        return studentRepository.findByClassName(className).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public StudentDto getAuthenticatedProfile(String username) {
         StudentEntity student = studentRepository.findByUsername(username)
                 .orElseThrow(() -> new EntityNotFoundException("Student profile not found for username: " + username));

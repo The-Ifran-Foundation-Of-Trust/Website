@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -32,15 +33,14 @@ public class AcademicController {
     @PostMapping("/teacher/applications/{id}/approve")
     public ResponseEntity<Map<String, Object>> approveApplication(
             @PathVariable Integer id,
-            @RequestBody(required = false) Map<String, String> body,
-            Authentication authentication) {
+            @RequestBody(required = false) Map<String, String> body) {
         String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : null;
         enrollmentService.approveEnrollment(id, rollNo);
         return ResponseEntity.ok(Map.of("success", true, "message", "Application approved successfully"));
     }
 
     @PostMapping("/teacher/applications/{id}/reject")
-    public ResponseEntity<Map<String, Object>> rejectApplication(@PathVariable Integer id, Authentication authentication) {
+    public ResponseEntity<Map<String, Object>> rejectApplication(@PathVariable Integer id) {
         enrollmentService.rejectApplication(id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Application rejected successfully"));
     }
@@ -58,8 +58,11 @@ public class AcademicController {
     }
 
     @GetMapping("/classes/{className}/students")
-    public ResponseEntity<List<StudentDto>> getStudentsByClass(@PathVariable String className, Authentication authentication) {
-        List<StudentDto> students = studentService.getStudentsByClass(className);
+    public ResponseEntity<List<StudentDto>> getStudentsByClass(
+            @PathVariable String className,
+            Authentication authentication) {
+        String teacherUsername = authentication.getName();
+        List<StudentDto> students = studentService.getStudentsByClassForTeacher(className, teacherUsername);
         return ResponseEntity.ok(students);
     }
 

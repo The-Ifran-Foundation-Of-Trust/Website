@@ -22,20 +22,22 @@ export function AddStudentModal({ isOpen, onClose }: AddStudentModalProps) {
     previousFocusRef.current = document.activeElement as HTMLElement;
     const modal = modalRef.current;
     if (!modal) return;
-    
-    const focusableSelectors = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-    const focusableElements = Array.from(modal.querySelectorAll<HTMLElement>(focusableSelectors));
-    const firstFocusable = focusableElements[0];
-    const lastFocusable = focusableElements[focusableElements.length - 1];
-    
-    firstFocusable?.focus();
-    
+
+    const focusableSelectors = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]):not(:disabled)';
+    const initialFocusable = modal.querySelectorAll<HTMLElement>(focusableSelectors);
+    initialFocusable[0]?.focus();
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
         return;
       }
       if (e.key === 'Tab') {
+        // Query dynamically so disabled state changes (e.g. isLoading) are reflected
+        const focusableElements = Array.from(modal.querySelectorAll<HTMLElement>(focusableSelectors));
+        const firstFocusable = focusableElements[0];
+        const lastFocusable = focusableElements[focusableElements.length - 1];
+        if (!firstFocusable) return;
         if (e.shiftKey) {
           if (document.activeElement === firstFocusable) {
             e.preventDefault();
@@ -49,7 +51,7 @@ export function AddStudentModal({ isOpen, onClose }: AddStudentModalProps) {
         }
       }
     };
-    
+
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);

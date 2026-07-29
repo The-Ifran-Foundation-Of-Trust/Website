@@ -26,6 +26,6 @@ public interface StudentRepository extends JpaRepository<StudentEntity, Integer>
     @EntityGraph(attributePaths = {"attendanceRecords"})
     List<StudentEntity> findAll();
 
-    @Query("SELECT s FROM StudentEntity s")
-    List<StudentEntity> findAllForLeaderboard();
+    @Query("SELECT s.id, s.name, s.username, s.className, s.rollNo FROM StudentEntity s")
+    List<Object[]> findAllForLeaderboard();
 }
