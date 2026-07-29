@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { AdminSidebar } from "@/components/dashboard/AdminSidebar";
 import { DashboardBackground } from "@/components/background/DashboardBackground";
+
+export const metadata: Metadata = {
+  title: "Admin Portal | TIFT Management System",
+  description: "Administrator dashboard for student directories, teacher management, system announcements, and library metrics.",
+};
 
 export default function AdminLayout({
   children,

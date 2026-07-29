@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { LibrarySidebar } from "@/components/dashboard/LibrarySidebar";
 import { DashboardBackground } from "@/components/background/DashboardBackground";
+
+export const metadata: Metadata = {
+  title: "Library Staff Portal | TIFT Management System",
+  description: "Library staff portal for active visit monitoring, student check-in/check-out tracking, and study leaderboard.",
+};
 
 export default function LibraryLayout({
   children,

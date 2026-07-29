@@ -119,6 +119,7 @@ export function AdminSidebar() {
           <div className="flex space-x-2">
             <button 
               onClick={() => router.push("/")}
+              aria-label="Return home"
               className="flex-1 flex items-center justify-center px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors"
             >
               <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
@@ -126,6 +127,7 @@ export function AdminSidebar() {
             </button>
             <button 
               onClick={() => router.push("/")}
+              aria-label="Log out of admin portal"
               className="flex-1 flex items-center justify-center px-3 py-2 bg-red-50 border border-red-100 rounded-lg text-xs font-medium text-red-600 hover:bg-red-100 transition-colors"
             >
               <LogOut className="mr-1.5 h-3.5 w-3.5" />

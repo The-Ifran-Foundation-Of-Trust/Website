@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { DashboardBackground } from "@/components/background/DashboardBackground";
+
+export const metadata: Metadata = {
+  title: "Teacher Portal | TIFT Management System",
+  description: "Teacher portal for daily class attendance marking, student directory analytics, and registration status.",
+};
 
 export default function DashboardLayout({
   children,
