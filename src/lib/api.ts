@@ -132,6 +132,7 @@ export const api = {
       const data = await response.json();
       if (data.token) {
         sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem("username", credentials.username);
       }
       return { success: true, token: data.token };
     } catch (err: any) {
