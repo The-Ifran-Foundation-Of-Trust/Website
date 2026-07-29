@@ -53,10 +53,10 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
       if (response.success) {
         setIsSuccess(true);
       } else {
-        setError("Failed to submit registration.");
+        setError(response.message || "Failed to submit registration.");
       }
-    } catch (err) {
-      setError("An unexpected error occurred.");
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }

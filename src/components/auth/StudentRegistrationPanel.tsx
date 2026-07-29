@@ -49,10 +49,10 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
       if (response.success) {
         setIsSuccess(true);
       } else {
-        setError("Failed to submit application.");
+        setError(response.message || "Failed to submit application.");
       }
-    } catch (err) {
-      setError("An unexpected error occurred.");
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
