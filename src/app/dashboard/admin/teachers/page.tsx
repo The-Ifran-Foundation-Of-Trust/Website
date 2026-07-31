@@ -5,16 +5,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
-const INITIAL_TEACHERS = [
-  { id: 1, username: "teach_math", name: "Anil Sharma", email: "anil.math@tift.edu", classes: ["Class VI", "Class IX"] },
-  { id: 2, username: "teach_physics", name: "Suresh Patel", email: "suresh.physics@tift.edu", classes: ["Class XI"] },
-  { id: 3, username: "teach_chem", name: "Ramesh Kumar", email: "ramesh.chem@tift.edu", classes: ["Class IX", "Class XI"] },
-];
+import { api } from "@/lib/api";
 
 export default function ManageTeachersPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [teachers, setTeachers] = useState(INITIAL_TEACHERS);
+  const [teachers, setTeachers] = useState<any[]>([]);
   const [modalOpen, setModalOpen] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getAdminTeachers().then(setTeachers).catch(console.error);
+  }, []);
 
   const filtered = teachers.filter(s => {
     if (searchTerm && !s.name.toLowerCase().includes(searchTerm.toLowerCase()) && !s.username.toLowerCase().includes(searchTerm.toLowerCase())) return false;
@@ -22,7 +22,9 @@ export default function ManageTeachersPage() {
   });
 
   const handleDelete = (id: number) => {
-    setTeachers(prev => prev.filter(t => t.id !== id));
+    api.deleteTeacher(id).then(() => {
+      setTeachers(prev => prev.filter(t => t.id !== id));
+    }).catch(console.error);
   };
 
   return (
@@ -98,8 +100,8 @@ export default function ManageTeachersPage() {
                     <td className="py-4 px-6 text-gray-500">{teacher.email}</td>
                     <td className="py-4 px-6">
                       <div className="flex flex-wrap gap-1">
-                        {teacher.classes.map(c => (
-                          <span key={c} className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-100">
+                        {(teacher.classes || ["N/A"]).map((c: string) => (
+                          <span key={c} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700">
                             {c}
                           </span>
                         ))}
@@ -147,7 +149,7 @@ export default function ManageTeachersPage() {
                     <p className="text-sm text-gray-500 mb-2">@{teacher.username}</p>
                     <p className="text-xs text-gray-400 mb-3">{teacher.email}</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {teacher.classes.map(c => (
+                      {(teacher.classes || ["N/A"]).map((c: string) => (
                         <span key={c} className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-100">
                           {c}
                         </span>

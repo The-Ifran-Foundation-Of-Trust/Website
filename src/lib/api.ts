@@ -395,6 +395,84 @@ export const api = {
   },
 
   /**
+   * Get Admin Dashboard Stats
+   */
+  async getAdminDashboardStats() {
+    return await fetch(`${getBaseUrl()}/admin/dashboard/stats`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get Admin Teachers
+   */
+  async getAdminTeachers() {
+    return await fetch(`${getBaseUrl()}/admin/teachers`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+  
+  /**
+   * Update Teacher
+   */
+  async updateTeacher(id: number, data: any) {
+    return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Delete Teacher
+   */
+  async deleteTeacher(id: number) {
+    return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get Admin Library Attendance Logs
+   */
+  async getAdminLibraryAttendance() {
+    return await fetch(`${getBaseUrl()}/library/admin/attendance`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get Library Leaderboard
+   */
+  async getLibraryLeaderboard() {
+    return await fetch(`${getBaseUrl()}/library/leaderboard`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+  
+  /**
+   * Update Student
+   */
+  async updateStudent(id: number, data: any) {
+    return await fetch(`${getBaseUrl()}/students/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Delete Student
+   */
+  async deleteStudent(id: number) {
+    return await fetch(`${getBaseUrl()}/students/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
    * Get pending teacher/library-staff verification requests (Admin)
    */
   async getPendingVerifications(): Promise<VerificationRequest[]> {
@@ -456,13 +534,27 @@ export const api = {
   /**
    * Create and broadcast an announcement (Admin only)
    */
-  async createAnnouncement(title: string, content: string): Promise<Announcement> {
-    console.log("API Call: createAnnouncement", { title, content });
+  async createAnnouncement(title: string, content: string, expiryHours?: number) {
+    console.log("API Call: createAnnouncement");
     try {
       return await fetch(`${getBaseUrl()}/admin/announcements`, {
         method: "POST",
         headers: getHeaders(),
-        body: JSON.stringify({ title, content }),
+        body: JSON.stringify({ title, content, expiryHours }),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Delete an announcement (Admin only)
+   */
+  async deleteAnnouncement(id: number) {
+    try {
+      return await fetch(`${getBaseUrl()}/admin/announcements/${id}`, {
+        method: "DELETE",
+        headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
       throw err;

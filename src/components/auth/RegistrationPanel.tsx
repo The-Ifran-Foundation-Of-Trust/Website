@@ -143,6 +143,11 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
         className="space-y-4"
         onSubmit={handleSubmit}
       >
+        {error && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-sm font-medium">
+            {error}
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-4">
           <Input
             id="reg-fullname"

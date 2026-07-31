@@ -123,7 +123,7 @@ export default function VerificationPage() {
                       : req.role === "STUDENT" ? "bg-blue-100 text-blue-800 border border-blue-200"
                       : "bg-purple-100 text-purple-800 border border-purple-200"
                     }`}>
-                      {req.role === "TEACHER" ? "Teacher" : req.role === "STUDENT" ? "Student" : "Library Staff"}
+                      {req.role === "TEACHER" ? "Teacher" : req.role === "STUDENT" ? "Academic Student" : req.role === "LIBRARY_STUDENT" ? "Library Student" : "Library Staff"}
                     </span>
                   </div>
                   <p className="text-sm text-gray-500">@{req.username} | {req.email}</p>

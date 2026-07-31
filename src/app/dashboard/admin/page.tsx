@@ -19,17 +19,17 @@ import { useState, useEffect } from "react";
 import { api } from "@/lib/api";
 
 export default function AdminDashboardPage() {
-  const [totalStudents, setTotalStudents] = useState<number | null>(null);
+  const [statsData, setStatsData] = useState<any>(null);
 
   useEffect(() => {
-    api.getStudents().then(students => setTotalStudents(students.length)).catch(console.error);
+    api.getAdminDashboardStats().then(setStatsData).catch(console.error);
   }, []);
 
   const stats = [
-    { title: "Total Teachers", value: "N/A", icon: BookOpen, color: "text-blue-600", bg: "bg-blue-50" },
-    { title: "Total Students", value: totalStudents !== null ? totalStudents.toString() : "...", icon: GraduationCap, color: "text-emerald-600", bg: "bg-emerald-50" },
-    { title: "Library Students", value: "N/A", icon: Users, color: "text-purple-600", bg: "bg-purple-50" },
-    { title: "Attendance Today", value: "N/A", icon: CalendarCheck, color: "text-amber-600", bg: "bg-amber-50" },
+    { title: "Total Teachers", value: statsData ? statsData.totalTeachers : "...", icon: BookOpen, color: "text-blue-600", bg: "bg-blue-50" },
+    { title: "Total Students", value: statsData ? statsData.totalStudents : "...", icon: GraduationCap, color: "text-emerald-600", bg: "bg-emerald-50" },
+    { title: "Library Students", value: statsData ? statsData.libraryStudents : "...", icon: Users, color: "text-purple-600", bg: "bg-purple-50" },
+    { title: "Attendance Today", value: statsData ? `${statsData.attendanceTodayPercentage}%` : "...", icon: CalendarCheck, color: "text-amber-600", bg: "bg-amber-50" },
   ];
 
   return (

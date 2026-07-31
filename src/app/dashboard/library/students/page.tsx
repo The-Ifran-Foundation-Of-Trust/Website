@@ -3,15 +3,29 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, Award, User, Search, Loader2 } from "lucide-react";
-import { api, Student } from "@/lib/api";
+import { api } from "@/lib/api";
+import { BarChart2 } from "lucide-react";
+
+export interface LeaderboardEntry {
+  rank: number;
+  id: number;
+  name: string;
+  username: string;
+  streak: string;
+  hours: number;
+}
 
 export default function LibraryStudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [students, setStudents] = useState<Student[]>([]);
+  const [students, setStudents] = useState<LeaderboardEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [myUsername, setMyUsername] = useState("");
 
   useEffect(() => {
-    api.getStudents()
+    if (typeof window !== "undefined") {
+      setMyUsername(sessionStorage.getItem("username") || "");
+    }
+    api.getLibraryLeaderboard()
       .then(data => setStudents(data))
       .catch(console.error)
       .finally(() => setIsLoading(false));
@@ -59,10 +73,12 @@ export default function LibraryStudentsPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <p className="text-sm font-medium text-gray-600 flex items-center">
-          <Award className="w-4 h-4 mr-1.5 text-blue-600" />
-          - your rank #14
-        </p>
+        {myUsername && (
+          <p className="text-sm font-medium text-gray-600 flex items-center">
+            <Award className="w-4 h-4 mr-1.5 text-blue-600" />
+            - your current rank: #{students.find(s => s.username === myUsername)?.rank || "?"}
+          </p>
+        )}
       </motion.div>
 
       <div className="space-y-4">
@@ -87,8 +103,13 @@ export default function LibraryStudentsPage() {
               }`}
             >
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 border bg-gray-100 border-gray-200 text-gray-500">
-                  <User className="w-6 h-6" />
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 border font-bold text-lg ${
+                  peer.rank === 1 ? 'bg-yellow-100 border-yellow-300 text-yellow-700' : 
+                  peer.rank === 2 ? 'bg-gray-100 border-gray-300 text-gray-700' :
+                  peer.rank === 3 ? 'bg-amber-100 border-amber-300 text-amber-700' :
+                  'bg-white border-gray-200 text-gray-500'
+                }`}>
+                  #{peer.rank}
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
@@ -106,8 +127,12 @@ export default function LibraryStudentsPage() {
               <div className="flex flex-col md:flex-row md:items-center w-full md:w-auto mt-4 md:mt-0 gap-4 md:gap-6">
                 <div className="flex items-center justify-around md:justify-end w-full md:w-auto gap-8">
                   <div className="text-center">
-                    <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">Class</p>
-                    <p className="font-bold text-gray-900">{peer.class || "N/A"}</p>
+                    <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">Streak</p>
+                    <p className="font-bold text-emerald-600">{peer.streak}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">Hours</p>
+                    <p className="font-bold text-gray-900">{peer.hours}</p>
                   </div>
                 </div>
                 
