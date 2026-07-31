@@ -29,6 +29,9 @@ public class LibraryVisit {
     @Column(name = "\"hoursStudied\"", nullable = false)
     private Double hoursStudied;
 
+    @Column(name = "\"createdAt\"", nullable = false, updatable = false)
+    private java.time.LocalDateTime createdAt = java.time.LocalDateTime.now();
+
     // Getters and setters
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }

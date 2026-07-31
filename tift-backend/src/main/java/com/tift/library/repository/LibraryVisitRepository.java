@@ -31,4 +31,6 @@ public interface LibraryVisitRepository extends JpaRepository<LibraryVisit, Inte
     // S9 Fix: full date range query for accurate rank and monthly stats (replaces single-day queries)
     @EntityGraph(attributePaths = {"student"})
     List<LibraryVisit> findByVisitDateBetween(LocalDate startDate, LocalDate endDate);
+
+    void deleteByStudentId(Integer studentId);
 }

@@ -22,6 +22,9 @@ public class Announcement {
     @Column(name = "\"createdAt\"", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "\"expiresAt\"")
+    private LocalDateTime expiresAt;
+
     public Announcement() {}
 
     public Announcement(String title, String content) {
@@ -63,5 +66,13 @@ public class Announcement {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
     }
 }

@@ -21,4 +21,11 @@ public interface StudentRepository extends JpaRepository<StudentEntity, Integer>
     // Class-filtered list with attendance eager-loaded (no N+1 on attendanceRecords access)
     @EntityGraph(attributePaths = {"attendanceRecords"})
     List<StudentEntity> findByClassName(String className);
+
+    @Override
+    @EntityGraph(attributePaths = {"attendanceRecords"})
+    List<StudentEntity> findAll();
+
+    @Query("SELECT s.id, s.name, s.username, s.className, s.rollNo FROM StudentEntity s")
+    List<Object[]> findAllForLeaderboard();
 }

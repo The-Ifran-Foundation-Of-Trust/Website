@@ -59,7 +59,7 @@ public class EnrollmentService {
         student.setName(application.getUsername());
         student.setEmail(application.getUsername() + "@tift.edu");
         student.setClassName(application.getClassName() != null ? application.getClassName() : "Class IX");
-        student.setRollNo(rollNo != null ? rollNo : String.valueOf(System.currentTimeMillis() % 10000));
+        student.setRollNo(rollNo != null && !rollNo.isBlank() ? rollNo : java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase());
 
         return studentRepository.save(student);
     }

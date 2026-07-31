@@ -127,4 +127,101 @@ class StudentServiceTest {
         assertThrows(IllegalArgumentException.class, () -> studentService.createStudent(inputDto));
         verify(studentRepository, never()).save(any());
     }
+
+    @Test
+    @DisplayName("getDashboardStats - returns stats")
+    void getDashboardStats_Success() {
+        when(studentRepository.findByUsername("aarav_vi")).thenReturn(Optional.of(sampleStudent));
+        when(attendanceRecordRepository.findByStudentIdAndDateBetween(anyInt(), any(), any())).thenReturn(List.of());
+
+        com.tift.academic.dto.StudentDashboardStatsDto stats = studentService.getDashboardStats("aarav_vi");
+
+        assertNotNull(stats);
+        assertEquals("Aarav Sharma", stats.getName());
+    }
+
+    @Test
+    @DisplayName("getStudentProfile - returns profile")
+    void getStudentProfile_Success() {
+        when(studentRepository.findByUsername("aarav_vi")).thenReturn(Optional.of(sampleStudent));
+        when(attendanceRecordRepository.findByStudentIdAndDateBetween(anyInt(), any(), any())).thenReturn(List.of());
+
+        com.tift.academic.dto.StudentProfileDto profile = studentService.getStudentProfile("aarav_vi");
+
+        assertNotNull(profile);
+        assertEquals("aarav@tift.edu", profile.getEmail());
+    }
+
+    @Test
+    @DisplayName("changePassword - success")
+    void changePassword_Success() {
+        com.tift.auth.entity.User user = new com.tift.auth.entity.User();
+        user.setUsername("aarav_vi");
+        user.setPassword("encodedOldPassword");
+
+        when(userRepository.findByUsername("aarav_vi")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("oldPass", "encodedOldPassword")).thenReturn(true);
+        when(passwordEncoder.encode("newPass")).thenReturn("encodedNewPassword");
+
+        studentService.changePassword("aarav_vi", "oldPass", "newPass", "new@email.com");
+
+        verify(userRepository).save(user);
+        assertEquals("encodedNewPassword", user.getPassword());
+    }
+
+    @Test
+    @DisplayName("changePassword - failure")
+    void changePassword_Failure_InvalidPassword() {
+        com.tift.auth.entity.User user = new com.tift.auth.entity.User();
+        user.setUsername("aarav_vi");
+        user.setPassword("encodedOldPassword");
+
+        when(userRepository.findByUsername("aarav_vi")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("wrongPass", "encodedOldPassword")).thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class, () -> studentService.changePassword("aarav_vi", "wrongPass", "newPass", "new@email.com"));
+    }
+
+    @Test
+    @DisplayName("updateStudent - success")
+    void updateStudent_Success() {
+        StudentDto inputDto = new StudentDto(1, "03", "Updated Name", "aarav_vi", "updated@tift.edu", "Class VII");
+        when(studentRepository.findById(1)).thenReturn(Optional.of(sampleStudent));
+        when(studentRepository.save(any(StudentEntity.class))).thenReturn(sampleStudent);
+        when(userRepository.findByUsername("aarav_vi")).thenReturn(Optional.empty());
+
+        StudentDto result = studentService.updateStudent(1, inputDto);
+
+        assertNotNull(result);
+        assertEquals("Updated Name", sampleStudent.getName());
+    }
+
+    @Test
+    @DisplayName("deleteStudent - success")
+    void deleteStudent_Success() {
+        when(studentRepository.findById(1)).thenReturn(Optional.of(sampleStudent));
+        when(userRepository.findByUsername("aarav_vi")).thenReturn(Optional.empty());
+
+        studentService.deleteStudent(1);
+
+        verify(attendanceRecordRepository).deleteByStudentId(1);
+        verify(studentRepository).delete(sampleStudent);
+    }
+
+    @Test
+    @DisplayName("getAdminDashboardStats - returns stats")
+    void getAdminDashboardStats_Success() {
+        when(userRepository.countByRole("TEACHER")).thenReturn(10L);
+        when(studentRepository.count()).thenReturn(100L);
+        when(userRepository.countByRole("LIBRARY_STAFF")).thenReturn(1L);
+        when(userRepository.countByRole("LIBRARY_STUDENT")).thenReturn(5L);
+        when(attendanceRecordRepository.findByDate(any())).thenReturn(List.of());
+
+        com.tift.academic.dto.AdminDashboardStatsDto stats = studentService.getAdminDashboardStats();
+
+        assertNotNull(stats);
+        assertEquals(10L, stats.getTotalTeachers());
+        assertEquals(100L, stats.getTotalStudents());
+        assertEquals(6L, stats.getLibraryStudents());
+    }
 }

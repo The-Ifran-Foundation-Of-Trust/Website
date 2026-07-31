@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -32,7 +34,7 @@ public class AcademicController {
     public ResponseEntity<Map<String, Object>> approveApplication(
             @PathVariable Integer id,
             @RequestBody(required = false) Map<String, String> body) {
-        String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : "ROLL_" + System.currentTimeMillis() % 10000;
+        String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : null;
         enrollmentService.approveEnrollment(id, rollNo);
         return ResponseEntity.ok(Map.of("success", true, "message", "Application approved successfully"));
     }
@@ -56,8 +58,27 @@ public class AcademicController {
     }
 
     @GetMapping("/classes/{className}/students")
-    public ResponseEntity<List<StudentDto>> getStudentsByClass(@PathVariable String className) {
-        List<StudentDto> students = studentService.getStudentsByClass(className);
+    public ResponseEntity<List<StudentDto>> getStudentsByClass(
+            @PathVariable String className,
+            Authentication authentication) {
+        String teacherUsername = authentication.getName();
+        List<StudentDto> students = studentService.getStudentsByClassForTeacher(className, teacherUsername);
         return ResponseEntity.ok(students);
+    }
+
+    @PutMapping("/students/{id}")
+    public ResponseEntity<StudentDto> updateStudent(@PathVariable Integer id, @Valid @RequestBody StudentDto dto) {
+        return ResponseEntity.ok(studentService.updateStudent(id, dto));
+    }
+
+    @DeleteMapping("/students/{id}")
+    public ResponseEntity<Map<String, Object>> deleteStudent(@PathVariable Integer id) {
+        studentService.deleteStudent(id);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Student deleted successfully."));
+    }
+
+    @GetMapping("/admin/dashboard/stats")
+    public ResponseEntity<com.tift.academic.dto.AdminDashboardStatsDto> getAdminDashboardStats() {
+        return ResponseEntity.ok(studentService.getAdminDashboardStats());
     }
 }

@@ -6,6 +6,7 @@ import com.tift.library.dto.LibraryStatsDto;
 import com.tift.library.entity.LibraryVisit;
 import com.tift.library.repository.LibraryVisitRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,11 +26,14 @@ public class LibraryService {
 
     private final LibraryVisitRepository libraryVisitRepository;
     private final StudentRepository studentRepository;
+    private final LibraryVisitInserter libraryVisitInserter;
 
     public LibraryService(LibraryVisitRepository libraryVisitRepository,
-                          StudentRepository studentRepository) {
+                          StudentRepository studentRepository,
+                          LibraryVisitInserter libraryVisitInserter) {
         this.libraryVisitRepository = libraryVisitRepository;
         this.studentRepository = studentRepository;
+        this.libraryVisitInserter = libraryVisitInserter;
     }
 
     /**
@@ -57,14 +62,19 @@ public class LibraryService {
         Optional<LibraryVisit> existing = libraryVisitRepository
                 .findByStudentIdAndVisitDate(student.getId(), today);
         if (existing.isPresent()) {
-            throw new IllegalArgumentException("Library attendance already marked for today.");
+            return Map.of("success", true, "message", "Library attendance already marked for today.");
         }
 
         LibraryVisit visit = new LibraryVisit();
         visit.setStudent(student);
         visit.setVisitDate(today);
         visit.setHoursStudied(0.0);
-        libraryVisitRepository.save(visit);
+        try {
+            libraryVisitInserter.insert(visit);
+        } catch (DataIntegrityViolationException e) {
+            // Concurrent duplicate: inner REQUIRES_NEW transaction was rolled back cleanly.
+            return Map.of("success", true, "message", "Library attendance already marked for today.");
+        }
 
         return Map.of("success", true, "message", "Library attendance marked for today.");
     }
@@ -83,16 +93,19 @@ public class LibraryService {
         List<LibraryVisit> allVisits = libraryVisitRepository
                 .findByStudentIdOrderByVisitDateDesc(student.getId());
 
-        // Streak: consecutive visits ending today
+        Set<LocalDate> visitedDates = allVisits.stream()
+                .map(LibraryVisit::getVisitDate)
+                .collect(Collectors.toSet());
+
+        // Streak: consecutive visits ending today (or yesterday if today not yet marked)
         int streak = 0;
-        for (LocalDate d = today; ; d = d.minusDays(1)) {
-            final LocalDate checkDate = d;
-            boolean visited = allVisits.stream().anyMatch(v -> v.getVisitDate().equals(checkDate));
-            if (visited) {
-                streak++;
-            } else {
-                break;
-            }
+        LocalDate d = today;
+        if (!visitedDates.contains(d) && visitedDates.contains(d.minusDays(1))) {
+            d = d.minusDays(1);
+        }
+        while (visitedDates.contains(d)) {
+            streak++;
+            d = d.minusDays(1);
         }
 
         // Rank: count students whose monthly visit count exceeds this student's count
@@ -121,6 +134,95 @@ public class LibraryService {
         }
 
         return new LibraryStatsDto(streak, rank, weeklyStats);
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.tift.library.dto.LibraryLeaderboardDto> getLeaderboard() {
+        List<Object[]> rows = studentRepository.findAllForLeaderboard();
+        LocalDate today = LocalDate.now();
+        LocalDate monthStart = today.withDayOfMonth(1);
+
+        List<LibraryVisit> monthVisits = libraryVisitRepository.findByVisitDateBetween(monthStart, today);
+        Map<Integer, List<LibraryVisit>> visitsByStudent = monthVisits.stream()
+                .collect(Collectors.groupingBy(v -> v.getStudent().getId()));
+
+        List<com.tift.library.dto.LibraryLeaderboardDto> leaderboard = new ArrayList<>();
+
+        for (Object[] row : rows) {
+            Integer studentId = (Integer) row[0];
+            String name      = (String)  row[1];
+            String username  = (String)  row[2];
+
+            List<LibraryVisit> sVisits = visitsByStudent.getOrDefault(studentId, List.of());
+            Set<LocalDate> sVisitedDates = sVisits.stream()
+                    .map(LibraryVisit::getVisitDate)
+                    .collect(Collectors.toSet());
+
+            double totalHours = sVisits.stream()
+                    .mapToDouble(v -> v.getHoursStudied() != null ? v.getHoursStudied() : 1.5)
+                    .sum();
+            if (totalHours == 0.0 && !sVisits.isEmpty()) {
+                totalHours = sVisits.size() * 1.5;
+            }
+
+            int streak = 0;
+            LocalDate cur = today;
+            if (!sVisitedDates.contains(cur) && sVisitedDates.contains(cur.minusDays(1))) {
+                cur = cur.minusDays(1);
+            }
+            while (sVisitedDates.contains(cur)) {
+                streak++;
+                cur = cur.minusDays(1);
+            }
+
+            leaderboard.add(new com.tift.library.dto.LibraryLeaderboardDto(
+                    0, studentId, name, username, streak + " Days", totalHours
+            ));
+        }
+
+        leaderboard.sort((a, b) -> {
+            int cmpHours = Double.compare(b.getHours(), a.getHours());
+            if (cmpHours != 0) return cmpHours;
+            return Integer.compare(
+                    Integer.parseInt(b.getStreak().split(" ")[0]),
+                    Integer.parseInt(a.getStreak().split(" ")[0]));
+        });
+
+        for (int i = 0; i < leaderboard.size(); i++) {
+            leaderboard.get(i).setRank(i + 1);
+        }
+
+        return leaderboard;
+    }
+
+    @Transactional(readOnly = true)
+    public com.tift.library.dto.AdminLibraryAttendanceDto getAdminGlobalAttendance() {
+        LocalDate today = LocalDate.now();
+        LocalDate weekStart = today.minusDays(6);
+
+        List<LibraryVisit> weekVisits = libraryVisitRepository.findByVisitDateBetween(weekStart, today);
+        long todayVisitsCount = weekVisits.stream().filter(v -> v.getVisitDate().equals(today)).count();
+        long weeklyVisitsCount = weekVisits.size();
+
+        List<com.tift.library.dto.AdminLibraryAttendanceDto.WeeklyDataItem> weeklyData = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            LocalDate day = weekStart.plusDays(i);
+            String dayName = day.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
+            long dayCount = weekVisits.stream().filter(v -> v.getVisitDate().equals(day)).count();
+            weeklyData.add(new com.tift.library.dto.AdminLibraryAttendanceDto.WeeklyDataItem(dayName, dayCount));
+        }
+
+        List<com.tift.library.dto.AdminLibraryAttendanceDto.LiveActivityItem> liveActivity = new ArrayList<>();
+        int idCounter = 1;
+        for (LibraryVisit v : weekVisits) {
+            String studentName = v.getStudent() != null ? v.getStudent().getName() : "Student";
+            liveActivity.add(new com.tift.library.dto.AdminLibraryAttendanceDto.LiveActivityItem(
+                    idCounter++, studentName, "entered", "09:30 AM", v.getVisitDate().toString()
+            ));
+            if (liveActivity.size() >= 10) break;
+        }
+
+        return new com.tift.library.dto.AdminLibraryAttendanceDto(todayVisitsCount, weeklyVisitsCount, liveActivity, weeklyData);
     }
 
     private StudentEntity resolveStudent(String username) {

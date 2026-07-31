@@ -31,6 +31,9 @@ public class AttendanceRecordEntity {
 
     private String remarks;
 
+    @Column(name = "\"createdAt\"", nullable = false, updatable = false)
+    private java.time.LocalDateTime createdAt = java.time.LocalDateTime.now();
+
     public AttendanceRecordEntity() {}
 
     public AttendanceRecordEntity(StudentEntity student, LocalDate date, String status, String remarks) {

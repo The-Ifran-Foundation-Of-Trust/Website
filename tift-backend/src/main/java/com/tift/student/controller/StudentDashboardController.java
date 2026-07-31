@@ -51,7 +51,7 @@ public class StudentDashboardController {
     public ResponseEntity<Map<String, Object>> changePassword(
             @Valid @RequestBody ChangePasswordDto dto,
             Authentication authentication) {
-        studentService.changePassword(authentication.getName(), dto.getCurrentPassword(), dto.getNewPassword());
-        return ResponseEntity.ok(Map.of("success", true, "message", "Password changed successfully."));
+        studentService.changePassword(authentication.getName(), dto.getCurrentPassword(), dto.getNewPassword(), dto.getEmail());
+        return ResponseEntity.ok(Map.of("success", true, "message", "Account settings updated successfully."));
     }
 }

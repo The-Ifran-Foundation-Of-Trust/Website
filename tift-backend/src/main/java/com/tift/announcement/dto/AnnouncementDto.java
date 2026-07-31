@@ -8,6 +8,8 @@ public class AnnouncementDto {
     private String title;
     private String content;
     private LocalDateTime createdAt;
+    private LocalDateTime expiresAt;
+    private Integer expiryHours;
 
     public AnnouncementDto() {}
 
@@ -16,6 +18,14 @@ public class AnnouncementDto {
         this.title = title;
         this.content = content;
         this.createdAt = createdAt;
+    }
+
+    public AnnouncementDto(Integer id, String title, String content, LocalDateTime createdAt, LocalDateTime expiresAt) {
+        this.id = id;
+        this.title = title;
+        this.content = content;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
     }
 
     public Integer getId() { return id; }
@@ -29,4 +39,10 @@ public class AnnouncementDto {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public LocalDateTime getExpiresAt() { return expiresAt; }
+    public void setExpiresAt(LocalDateTime expiresAt) { this.expiresAt = expiresAt; }
+
+    public Integer getExpiryHours() { return expiryHours; }
+    public void setExpiryHours(Integer expiryHours) { this.expiryHours = expiryHours; }
 }
