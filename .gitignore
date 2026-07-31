@@ -5,9 +5,11 @@
 /.pnp
 .pnp.js
 .yarn/install-state.gz
-
+.agents/
+GEMINI.md
 # testing
 /coverage
+.vscode/
 
 # next.js
 /.next/
@@ -34,3 +36,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# maven target and local installations
+**/target/
+/tift-backend/apache-maven-3.9.6/
+.env
