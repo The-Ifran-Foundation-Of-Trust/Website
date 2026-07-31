@@ -8,11 +8,16 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function TeacherDashboard() {
   const [stats, setStats] = useState<{ totalPresent: number; totalAbsent: number; overallAttendancePercentage: number } | null>(null);
+  const [profile, setProfile] = useState<{ name: string; assignedClasses: string[] } | null>(null);
 
   useEffect(() => {
     api.getTeacherDashboardStats()
       .then(setStats)
       .catch((err) => console.error("Failed to load teacher stats:", err));
+
+    api.getTeacherProfile()
+      .then((data) => setProfile(data))
+      .catch((err) => console.error("Failed to load teacher profile:", err));
   }, []);
 
   const date = new Date().toLocaleDateString("en-US", {
@@ -36,8 +41,17 @@ export default function TeacherDashboard() {
         className="mb-10"
       >
         <p className="text-emerald-600 font-medium tracking-wide text-sm mb-1 uppercase">General Dashboard</p>
-        <h1 className="text-4xl font-semibold tracking-tight text-gray-900 mb-2">Good Morning, Teacher</h1>
-        <p className="text-gray-500">{date}</p>
+        <h1 className="text-4xl font-semibold tracking-tight text-gray-900 mb-2">
+          Good Morning, {profile?.name || "Teacher"}
+        </h1>
+        <div className="flex items-center gap-3 text-gray-500">
+          <span>{date}</span>
+          {profile?.assignedClasses && profile.assignedClasses.length > 0 && (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Assigned: {profile.assignedClasses.join(", ")}
+            </span>
+          )}
+        </div>
       </motion.header>
 
       <section className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">

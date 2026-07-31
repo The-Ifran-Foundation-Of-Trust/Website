@@ -25,8 +25,10 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -240,13 +242,10 @@ public class IntegrationTestSuite {
     @DisplayName("POST /api/v1/student/change-password - Success")
     @WithMockUser(username = "student_1", roles = {"STUDENT"})
     void changePassword_SuccessForStudent() throws Exception {
-        // Assume student_1 exists from DB seeding
         Map<String, String> body = new HashMap<>();
         body.put("currentPassword", "oldPass123");
         body.put("newPassword", "newPass123");
 
-        // The actual endpoint will probably return 404/400 if user doesn't exist, but we expect 200/400 not 401/403.
-        // Let's just expect ok or bad request depending on data. For now, testing endpoint authorization/status is fine.
         mockMvc.perform(post("/api/v1/student/change-password")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)))
@@ -269,4 +268,126 @@ public class IntegrationTestSuite {
         mockMvc.perform(get("/api/v1/student/dashboard/stats"))
                 .andExpect(status().is(404)); // user not seeded, so 404 is expected
     }
+
+    // =====================================================================
+    // Additional Milestone 3 Untested Endpoints Integration Tests
+    // =====================================================================
+
+    @Test
+    @DisplayName("POST /api/v1/admin/verifications/{id}/approve - Admin approves verification")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void approveVerification_AdminSuccess() throws Exception {
+        com.tift.auth.entity.RegistrationRequest req = new com.tift.auth.entity.RegistrationRequest(
+                "Test Student", "teststudent1", "teststudent1@tift.edu", "password123", "STUDENT", "10-A", "PENDING");
+        req = registrationRequestRepository.save(req);
+
+        Map<String, String> body = Map.of("class", "10-A");
+
+        mockMvc.perform(post("/api/v1/admin/verifications/" + req.getId() + "/approve")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/admin/verifications/{id}/reject - Admin rejects verification")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void rejectVerification_AdminSuccess() throws Exception {
+        com.tift.auth.entity.RegistrationRequest req = new com.tift.auth.entity.RegistrationRequest(
+                "Test Teacher", "testteacher1", "testteacher1@tift.edu", "password123", "TEACHER", null, "PENDING");
+        req = registrationRequestRepository.save(req);
+
+        mockMvc.perform(post("/api/v1/admin/verifications/" + req.getId() + "/reject"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/admin/teachers - Admin fetches teachers list")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void getAllTeachers_AdminSuccess() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/teachers"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    @DisplayName("PUT /api/v1/admin/teachers/{id} - Admin updates teacher")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void updateTeacher_AdminSuccess() throws Exception {
+        com.tift.auth.entity.User teacher = new com.tift.auth.entity.User("teacher_target", "password123", "TEACHER");
+        teacher = userRepository.save(teacher);
+
+        Map<String, String> dto = Map.of(
+                "name", "Updated Teacher",
+                "username", "teacher_target_updated",
+                "email", "updatedteacher@tift.edu"
+        );
+
+        mockMvc.perform(put("/api/v1/admin/teachers/" + teacher.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("DELETE /api/v1/admin/teachers/{id} - Admin deletes teacher")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void deleteTeacher_AdminSuccess() throws Exception {
+        com.tift.auth.entity.User teacher = new com.tift.auth.entity.User("teacher_del", "password123", "TEACHER");
+        teacher = userRepository.save(teacher);
+
+        mockMvc.perform(delete("/api/v1/admin/teachers/" + teacher.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @DisplayName("DELETE /api/v1/admin/announcements/{id} - Admin deletes announcement")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void deleteAnnouncement_AdminSuccess() throws Exception {
+        com.tift.announcement.entity.Announcement ann = new com.tift.announcement.entity.Announcement();
+        ann.setTitle("Test Ann");
+        ann.setContent("Content");
+        ann = announcementRepository.save(ann);
+
+        mockMvc.perform(delete("/api/v1/admin/announcements/" + ann.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/library/students - Admin fetches library student roster")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void getLibraryStudents_Success() throws Exception {
+        mockMvc.perform(get("/api/v1/library/students"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/library/admin/attendance - Admin fetches library attendance stats")
+    @WithMockUser(username = "admin_1", roles = {"ADMIN"})
+    void getLibraryAdminAttendance_Success() throws Exception {
+        mockMvc.perform(get("/api/v1/library/admin/attendance"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/student/attendance/calendar - Student fetches attendance calendar")
+    @WithMockUser(username = "student_1", roles = {"STUDENT"})
+    void getStudentAttendanceCalendar_Success() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setName("Student 1");
+        student.setUsername("student_1");
+        student.setEmail("student1@tift.edu");
+        student.setClassName("10-A");
+        studentRepository.save(student);
+
+        mockMvc.perform(get("/api/v1/student/attendance/calendar"))
+                .andExpect(status().isOk());
+    }
 }
+
