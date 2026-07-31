@@ -9,6 +9,7 @@
 GEMINI.md
 # testing
 /coverage
+.vscode/
 
 # next.js
 /.next/
