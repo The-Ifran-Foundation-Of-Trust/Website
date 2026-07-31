@@ -23,6 +23,7 @@ interface AnalyticsModalProps {
   studentId?: number | string;
 }
 
+<<<<<<< HEAD
 export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: AnalyticsModalProps) {
   const [analytics, setAnalytics] = useState<{
     attendancePercentage: number;
@@ -78,6 +79,9 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
       }
     };
   }, [isOpen, onClose]);
+=======
+
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
 
   useEffect(() => {
     if (isOpen && studentId) {
@@ -124,6 +128,7 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
             </button>
           </div>
 
+<<<<<<< HEAD
           <div className="p-6 md:p-8 overflow-y-auto flex-1 custom-scrollbar">
             {/* Top Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
@@ -205,6 +210,12 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
                 </div>
               </div>
             </div>
+=======
+          <div className="p-6 md:p-8 overflow-y-auto flex-1 flex flex-col items-center justify-center text-gray-500 py-24 text-center">
+            <Activity className="w-12 h-12 text-gray-300 mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Analytics Not Available</h3>
+            <p className="max-w-sm">Deep analytics and attendance history for individual students will appear here once the backend API supports this feature.</p>
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
           </div>
         </motion.div>
       </div>

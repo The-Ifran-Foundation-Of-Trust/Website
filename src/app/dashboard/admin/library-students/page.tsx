@@ -4,10 +4,15 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+<<<<<<< HEAD
+=======
+
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
 import { api } from "@/lib/api";
 
 export default function ManageLibraryStudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
+<<<<<<< HEAD
   const [students, setStudents] = useState<Array<{ id: number; username: string; name: string; email: string; visits: number }>>([]);
   const [modalOpen, setModalOpen] = useState<string | null>(null);
 
@@ -24,6 +29,13 @@ export default function ManageLibraryStudentsPage() {
         setStudents(formatted);
       })
       .catch((err) => console.error("Failed to load library students:", err));
+=======
+  const [students, setStudents] = useState<any[]>([]);
+  const [modalOpen, setModalOpen] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getLibraryLeaderboard().then(setStudents).catch(console.error);
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
   }, []);
 
   const filtered = students.filter(s => {
@@ -31,6 +43,7 @@ export default function ManageLibraryStudentsPage() {
     return true;
   });
 
+<<<<<<< HEAD
   const handleDelete = async (id: number) => {
     try {
       await api.deleteStudent(id);
@@ -38,6 +51,11 @@ export default function ManageLibraryStudentsPage() {
     } catch (err) {
       console.error("Failed to delete library student:", err);
     }
+=======
+  const handleDelete = (id: number) => {
+    // Currently no API to delete library students
+    setStudents(prev => prev.filter(s => s.id !== id));
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
   };
 
   return (
@@ -111,7 +129,11 @@ export default function ManageLibraryStudentsPage() {
                     <td className="py-4 px-6 font-medium text-gray-900">{student.name}</td>
                     <td className="py-4 px-6 text-gray-500">{student.username}</td>
                     <td className="py-4 px-6 text-gray-500">{student.email}</td>
-                    <td className="py-4 px-6 text-gray-900 font-medium">{student.visits}</td>
+                    <td className="py-4 px-6">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                        {student.hours} hrs
+                      </span>
+                    </td>
                     <td className="py-4 px-6">
                       <div className="flex items-center justify-end space-x-2">
                         <button onClick={() => setModalOpen("analytics")} className="p-2 text-gray-400 hover:text-purple-600 rounded-lg hover:bg-purple-50 transition-colors" title="Analytics">
@@ -156,7 +178,9 @@ export default function ManageLibraryStudentsPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-gray-500 mb-1">Visits</p>
-                    <span className="text-lg font-bold text-gray-900 bg-purple-50 px-3 py-1 rounded-xl text-purple-700">{student.visits}</span>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                      {student.hours} hours logged
+                    </span>
                   </div>
                 </div>
                 

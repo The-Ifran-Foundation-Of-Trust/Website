@@ -47,16 +47,19 @@ export function EducationPatternBackground() {
                 <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
                 <path d="m15 5 4 4" />
               </g>
-              
-              {/* Extra Ambient Dots/Crosses to fill space like WhatsApp */}
-              <g opacity="0.5">
-                <circle cx="100" cy="40" r="1.5" fill="#94a3b8" />
-                <circle cx="210" cy="120" r="1.5" fill="#94a3b8" />
-                <circle cx="30" cy="110" r="1" fill="#94a3b8" />
-                <path d="M120 200 v4 M118 202 h4" />
-                <path d="M200 60 v4 M198 62 h4" />
-              </g>
 
+              {/* Extra Ambient Dots/Crosses to fill space like WhatsApp */}
+              <circle cx="110" cy="40" r="1" fill="#94a3b8" />
+              <circle cx="20" cy="200" r="1.5" fill="#94a3b8" />
+              <circle cx="210" cy="210" r="1" fill="#94a3b8" />
+              <circle cx="180" cy="90" r="1" fill="#94a3b8" />
+              
+              <g transform="translate(90, 200) scale(0.5)">
+                <path d="M0 10h20M10 0v20" />
+              </g>
+              <g transform="translate(220, 30) scale(0.5)">
+                <path d="M0 10h20M10 0v20" />
+              </g>
             </g>
           </pattern>
         </defs>

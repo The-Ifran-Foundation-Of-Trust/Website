@@ -26,7 +26,9 @@ export default function ManageStudentsPage() {
   });
 
   const handleDelete = (id: number) => {
-    setStudents(prev => prev.filter(s => s.id !== id));
+    api.deleteStudent(id).then(() => {
+      setStudents(prev => prev.filter(s => s.id !== id));
+    }).catch(console.error);
   };
 
   return (

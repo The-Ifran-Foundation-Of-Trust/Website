@@ -1,5 +1,6 @@
 "use client";
 
+<<<<<<< HEAD
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, BarChart2, Award, User, Search } from "lucide-react";
@@ -16,6 +17,40 @@ export default function LibraryStudentsPage() {
   }, []);
 
   const filtered = peers.filter(p => 
+=======
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronRight, Award, User, Search, Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
+import { BarChart2 } from "lucide-react";
+
+export interface LeaderboardEntry {
+  rank: number;
+  id: number;
+  name: string;
+  username: string;
+  streak: string;
+  hours: number;
+}
+
+export default function LibraryStudentsPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [students, setStudents] = useState<LeaderboardEntry[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [myUsername, setMyUsername] = useState("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setMyUsername(sessionStorage.getItem("username") || "");
+    }
+    api.getLibraryLeaderboard()
+      .then(data => setStudents(data))
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const filtered = students.filter(p => 
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
     searchTerm === "" || 
     p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
     p.username.toLowerCase().includes(searchTerm.toLowerCase())
@@ -57,66 +92,76 @@ export default function LibraryStudentsPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <p className="text-sm font-medium text-gray-600 flex items-center">
-          <Award className="w-4 h-4 mr-1.5 text-blue-600" />
-          - your rank #14
-        </p>
+        {myUsername && (
+          <p className="text-sm font-medium text-gray-600 flex items-center">
+            <Award className="w-4 h-4 mr-1.5 text-blue-600" />
+            - your current rank: #{students.find(s => s.username === myUsername)?.rank || "?"}
+          </p>
+        )}
       </motion.div>
 
       <div className="space-y-4">
         <AnimatePresence>
-          {filtered.map((peer, i) => (
+          {isLoading ? (
+            <div className="py-12 flex justify-center items-center">
+              <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="py-12 text-center text-gray-500">
+              No students found.
+            </div>
+          ) : filtered.map((peer, i) => (
             <motion.div 
               key={peer.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ delay: i * 0.05 }}
-            className={`rounded-2xl border shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow ${
-              peer.username === 'rohan_lib' ? 'bg-blue-50/50 border-blue-200' : 'bg-white border-gray-100'
-            }`}
-          >
-            <div className="flex items-start space-x-4">
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 border ${
-                peer.rank <= 3 ? 'bg-amber-100 border-amber-200 text-amber-600' : 'bg-gray-100 border-gray-200 text-gray-500'
-              }`}>
-                <span className="font-bold text-lg">#{peer.rank}</span>
-              </div>
-              <div>
-                <div className="flex items-center space-x-2">
-                  <h3 className={`text-lg font-semibold ${peer.username === 'rohan_lib' ? 'text-blue-900' : 'text-gray-900'}`}>
-                    {peer.name}
-                  </h3>
+              className={`rounded-2xl border shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow ${
+                peer.username === 'rohan_lib' ? 'bg-blue-50/50 border-blue-200' : 'bg-white border-gray-100'
+              }`}
+            >
+              <div className="flex items-start space-x-4">
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 border font-bold text-lg ${
+                  peer.rank === 1 ? 'bg-yellow-100 border-yellow-300 text-yellow-700' : 
+                  peer.rank === 2 ? 'bg-gray-100 border-gray-300 text-gray-700' :
+                  peer.rank === 3 ? 'bg-amber-100 border-amber-300 text-amber-700' :
+                  'bg-white border-gray-200 text-gray-500'
+                }`}>
+                  #{peer.rank}
                 </div>
-                <p className="text-sm text-gray-500 flex items-center mt-1">
-                  <User className="w-3.5 h-3.5 mr-1" />
-                  @{peer.username}
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex flex-col md:flex-row md:items-center w-full md:w-auto mt-4 md:mt-0 gap-4 md:gap-6">
-              <div className="flex items-center justify-around md:justify-end w-full md:w-auto gap-8">
-                <div className="text-center">
-                  <p className="text-xs text-gray-500 font-medium">Streak</p>
-                  <p className="text-sm font-bold text-gray-900 flex items-center justify-center mt-1">
-                    <Award className="w-4 h-4 mr-1 text-orange-500" />
-                    {peer.streak}
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      {peer.name}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-gray-500 flex items-center mt-1">
+                    <User className="w-3.5 h-3.5 mr-1" />
+                    @{peer.username}
                   </p>
-                </div>
-                <div className="text-center">
-                  <p className="text-xs text-gray-500 font-medium">Total Hours</p>
-                  <p className="text-sm font-bold text-gray-900 mt-1">{peer.hours}h</p>
                 </div>
               </div>
               
-              <button className="w-full md:w-auto flex items-center justify-center px-4 py-2 bg-white border border-gray-200 text-blue-600 rounded-xl hover:bg-blue-50 hover:border-blue-200 transition-colors font-medium text-sm">
-                <BarChart2 className="w-4 h-4 mr-1.5" />
-                Analytics
-              </button>
-            </div>
-          </motion.div>
-        ))}
+              <div className="flex flex-col md:flex-row md:items-center w-full md:w-auto mt-4 md:mt-0 gap-4 md:gap-6">
+                <div className="flex items-center justify-around md:justify-end w-full md:w-auto gap-8">
+                  <div className="text-center">
+                    <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">Streak</p>
+                    <p className="font-bold text-emerald-600">{peer.streak}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">Hours</p>
+                    <p className="font-bold text-gray-900">{peer.hours}</p>
+                  </div>
+                </div>
+                
+                <button className="w-full md:w-auto flex items-center justify-center px-4 py-2 bg-white border border-gray-200 text-blue-600 rounded-xl hover:bg-blue-50 hover:border-blue-200 transition-colors font-medium text-sm">
+                  <BarChart2 className="w-4 h-4 mr-1.5" />
+                  Analytics
+                </button>
+              </div>
+            </motion.div>
+          ))}
         </AnimatePresence>
       </div>
     </div>

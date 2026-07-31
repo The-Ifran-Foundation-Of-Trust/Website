@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { usePathname, useRouter } from "next/navigation";
+import { api } from "@/lib/api";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { api } from "@/lib/api";

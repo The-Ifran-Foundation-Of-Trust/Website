@@ -153,6 +153,7 @@ export const api = {
       const data = await response.json();
       if (data.token) {
         sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem("username", credentials.username);
       }
       return { success: true, token: data.token };
     } catch (err: unknown) {
@@ -182,6 +183,7 @@ export const api = {
   },
 
   /**
+<<<<<<< HEAD
    * Get teacher profile and assigned classes
    */
   async getTeacherProfile() {
@@ -217,6 +219,31 @@ export const api = {
       method: "POST",
       headers: getHeaders(),
     }).then(handleResponse);
+=======
+   * Get Teacher Dashboard Stats
+   */
+  async getTeacherDashboardStats() {
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/dashboard/stats`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get Teacher Dashboard Graph
+   */
+  async getTeacherDashboardGraph() {
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/dashboard/graph`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
   },
 
   /**
@@ -454,16 +481,24 @@ export const api = {
   },
 
   /**
+<<<<<<< HEAD
    * Fetch library student leaderboard
    */
   async getLibraryLeaderboard(): Promise<Array<{ rank: number; id: number; name: string; username: string; streak: string; hours: number }>> {
     console.log("API Call: getLibraryLeaderboard");
     return await fetch(`${getBaseUrl()}/library/leaderboard`, {
+=======
+   * Get Admin Dashboard Stats
+   */
+  async getAdminDashboardStats() {
+    return await fetch(`${getBaseUrl()}/admin/dashboard/stats`, {
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
       headers: getHeaders(),
     }).then(handleResponse);
   },
 
   /**
+<<<<<<< HEAD
    * Fetch global library attendance and activity monitoring (Admin)
    */
   async getAdminLibraryAttendance(): Promise<{
@@ -483,16 +518,29 @@ export const api = {
    */
   async getAdminTeachers(): Promise<Array<{ id: number; name: string; username: string; email: string; role: string }>> {
     console.log("API Call: getAdminTeachers");
+=======
+   * Get Admin Teachers
+   */
+  async getAdminTeachers() {
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
     return await fetch(`${getBaseUrl()}/admin/teachers`, {
       headers: getHeaders(),
     }).then(handleResponse);
   },
+<<<<<<< HEAD
 
   /**
    * Update teacher details (Admin)
    */
   async updateTeacher(id: number, data: UpdateTeacherDto) {
     console.log("API Call: updateTeacher", { id, data });
+=======
+  
+  /**
+   * Update Teacher
+   */
+  async updateTeacher(id: number, data: any) {
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
     return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
       method: "PUT",
       headers: getHeaders(),
@@ -501,10 +549,16 @@ export const api = {
   },
 
   /**
+<<<<<<< HEAD
    * Delete a teacher (Admin)
    */
   async deleteTeacher(id: number) {
     console.log("API Call: deleteTeacher", id);
+=======
+   * Delete Teacher
+   */
+  async deleteTeacher(id: number) {
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
     return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
       method: "DELETE",
       headers: getHeaders(),
@@ -512,11 +566,48 @@ export const api = {
   },
 
   /**
+<<<<<<< HEAD
    * Fetch global admin dashboard summary stats
    */
   async getAdminDashboardStats(): Promise<{ totalTeachers: number; totalStudents: number; libraryStudents: number; attendanceTodayPercentage: number }> {
     console.log("API Call: getAdminDashboardStats");
     return await fetch(`${getBaseUrl()}/admin/dashboard/stats`, {
+=======
+   * Get Admin Library Attendance Logs
+   */
+  async getAdminLibraryAttendance() {
+    return await fetch(`${getBaseUrl()}/library/admin/attendance`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get Library Leaderboard
+   */
+  async getLibraryLeaderboard() {
+    return await fetch(`${getBaseUrl()}/library/leaderboard`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+  
+  /**
+   * Update Student
+   */
+  async updateStudent(id: number, data: any) {
+    return await fetch(`${getBaseUrl()}/students/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Delete Student
+   */
+  async deleteStudent(id: number) {
+    return await fetch(`${getBaseUrl()}/students/${id}`, {
+      method: "DELETE",
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
       headers: getHeaders(),
     }).then(handleResponse);
   },
@@ -538,12 +629,13 @@ export const api = {
   /**
    * Approve a verification request (Admin)
    */
-  async approveVerification(id: number) {
-    console.log("API Call: approveVerification", id);
+  async approveVerification(id: number, assignedClass?: string) {
+    console.log("API Call: approveVerification", id, assignedClass);
     try {
       return await fetch(`${getBaseUrl()}/admin/verifications/${id}/approve`, {
         method: "POST",
         headers: getHeaders(),
+        body: assignedClass ? JSON.stringify({ class: assignedClass }) : undefined,
       }).then(handleResponse);
     } catch (err) {
       throw err;
@@ -582,6 +674,7 @@ export const api = {
   /**
    * Create and broadcast an announcement (Admin only)
    */
+<<<<<<< HEAD
   async createAnnouncement(
     data: { title: string; content: string; expiryHours?: number } | string,
     content?: string,
@@ -589,11 +682,33 @@ export const api = {
   ): Promise<Announcement> {
     const payload = typeof data === "object" ? data : { title: data, content, expiryHours };
     console.log("API Call: createAnnouncement", payload);
+=======
+  async createAnnouncement(title: string, content: string, expiryHours?: number) {
+    console.log("API Call: createAnnouncement");
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
     try {
       return await fetch(`${getBaseUrl()}/admin/announcements`, {
         method: "POST",
         headers: getHeaders(),
+<<<<<<< HEAD
         body: JSON.stringify(payload),
+=======
+        body: JSON.stringify({ title, content, expiryHours }),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Delete an announcement (Admin only)
+   */
+  async deleteAnnouncement(id: number) {
+    try {
+      return await fetch(`${getBaseUrl()}/admin/announcements/${id}`, {
+        method: "DELETE",
+        headers: getHeaders(),
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
       }).then(handleResponse);
     } catch (err) {
       throw err;

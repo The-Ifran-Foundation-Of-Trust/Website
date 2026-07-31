@@ -32,12 +32,25 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
       return;
     }
 
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
+      setIsLoading(false);
+      return;
+    }
+
     const data = {
+<<<<<<< HEAD
       name: (formData.get("fullName") as string) || "",
       username: (formData.get("username") as string) || "",
       email: (formData.get("email") as string) || "",
       password,
       phone: (formData.get("phone") as string) || null,
+=======
+      name: formData.get("fullName") as string,
+      username: formData.get("username") as string,
+      email: formData.get("email") as string,
+      password: password,
+>>>>>>> 638f579d2de093283737eb766929841a0eefb986
     };
 
     try {
@@ -48,10 +61,10 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
       if (response.success) {
         setIsSuccess(true);
       } else {
-        setError("Failed to submit registration.");
+        setError(response.message || "Failed to submit registration.");
       }
-    } catch (err) {
-      setError("An unexpected error occurred.");
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -138,6 +151,11 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
         className="space-y-4"
         onSubmit={handleSubmit}
       >
+        {error && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-sm font-medium">
+            {error}
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-4">
           <Input
             id="reg-fullname"

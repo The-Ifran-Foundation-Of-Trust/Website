@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { User, Settings, Mail, BookOpen, Loader2 } from "lucide-react";
+import { User, Settings, Mail, BookOpen, Loader2, AlertCircle } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { StudentSettingsModal } from "@/components/dashboard/StudentSettingsModal";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -44,7 +44,22 @@ export default function StudentInfoPage() {
     );
   }
 
-  if (!info) return null;
+  if (!info) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center space-y-4 min-h-[500px]">
+        <AlertCircle className="w-12 h-12 text-orange-500" />
+        <h2 className="text-2xl font-bold text-gray-900">Academic Profile Pending</h2>
+        <p className="text-gray-500 max-w-md text-center">
+          Your account has been approved, but an administrator has not yet assigned you to a class or created your academic profile in the system.
+        </p>
+        <div className="mt-6 p-4 bg-orange-50 border border-orange-100 rounded-xl">
+          <p className="text-sm text-orange-800 font-medium text-center">
+            Note: You can contact the developers or administrators about this error to get your profile fully activated.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-6xl mx-auto space-y-8 fade-in">
