@@ -242,8 +242,8 @@ public class IntegrationTestSuite {
     void changePassword_SuccessForStudent() throws Exception {
         // Assume student_1 exists from DB seeding
         Map<String, String> body = new HashMap<>();
-        body.put("currentPassword", "oldPass");
-        body.put("newPassword", "newPass");
+        body.put("currentPassword", "oldPass123");
+        body.put("newPassword", "newPass123");
 
         // The actual endpoint will probably return 404/400 if user doesn't exist, but we expect 200/400 not 401/403.
         // Let's just expect ok or bad request depending on data. For now, testing endpoint authorization/status is fine.
@@ -255,7 +255,7 @@ public class IntegrationTestSuite {
 
     @Test
     @DisplayName("GET /api/v1/library/leaderboard - returns 200 with array")
-    @WithMockUser(username = "student_1", roles = {"STUDENT"})
+    @WithMockUser(username = "student_1", roles = {"LIBRARY_STUDENT"})
     void getLibraryLeaderboard_Success() throws Exception {
         mockMvc.perform(get("/api/v1/library/leaderboard"))
                 .andExpect(status().isOk())
