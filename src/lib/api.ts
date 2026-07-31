@@ -158,6 +158,32 @@ export const api = {
   },
 
   /**
+   * Get Teacher Dashboard Stats
+   */
+  async getTeacherDashboardStats() {
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/dashboard/stats`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get Teacher Dashboard Graph
+   */
+  async getTeacherDashboardGraph() {
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/dashboard/graph`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
    * Get pending student applications (Teacher Portal)
    */
   async getApplications(): Promise<Application[]> {
