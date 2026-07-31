@@ -28,6 +28,9 @@ public class RegistrationRequest {
     @Column(nullable = false)
     private String role;
 
+    @Column(name = "\"requestedClass\"")
+    private String requestedClass;
+
     @Column(nullable = false)
     private String status;
 
@@ -42,6 +45,16 @@ public class RegistrationRequest {
         this.email = email;
         this.password = password;
         this.role = role;
+        this.status = status;
+    }
+
+    public RegistrationRequest(String name, String username, String email, String password, String role, String requestedClass, String status) {
+        this.name = name;
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+        this.requestedClass = requestedClass;
         this.status = status;
     }
 
@@ -62,6 +75,9 @@ public class RegistrationRequest {
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    public String getRequestedClass() { return requestedClass; }
+    public void setRequestedClass(String requestedClass) { this.requestedClass = requestedClass; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

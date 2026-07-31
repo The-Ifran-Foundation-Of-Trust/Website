@@ -21,6 +21,8 @@ public class RegistrationRequestDto {
     @Size(min = 8, message = "Password must be at least 8 characters")
     private String password;
 
+    private String requestedClass;
+
     public RegistrationRequestDto() {}
 
     public String getName() { return name; }
@@ -31,4 +33,6 @@ public class RegistrationRequestDto {
     public void setEmail(String email) { this.email = email; }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+    public String getRequestedClass() { return requestedClass; }
+    public void setRequestedClass(String requestedClass) { this.requestedClass = requestedClass; }
 }

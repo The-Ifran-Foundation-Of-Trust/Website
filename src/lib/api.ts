@@ -26,6 +26,7 @@ export interface VerificationRequest {
   username: string;
   email: string;
   role: string;
+  requestedClass?: string;
   status: string;
 }
 
@@ -44,7 +45,7 @@ export interface LibraryStats {
 
 export interface TeacherRegistration { name: string; username: string; email: string; password?: string; phone?: string | null; }
 export interface LibraryRegistration { name: string; username: string; email: string; password?: string; phone?: string | null; }
-export interface StudentRegistration { name: string; username: string; email: string; password?: string; class: string; description?: string; }
+export interface StudentRegistration { name: string; username: string; email: string; password?: string; class?: string; requestedClass?: string; description?: string; }
 export interface UpdateStudentDto { name?: string; rollNo?: string; class?: string; email?: string; }
 export interface UpdateTeacherDto { name?: string; email?: string; role?: string; }
 export interface ChangePasswordDto { oldPassword?: string; newPassword?: string; email?: string | null; }
@@ -165,15 +166,57 @@ export const api = {
    */
   async submitRegistrationApplication(data: StudentRegistration) {
     console.log("API Call: submitRegistrationApplication", data);
+    const payload = {
+      ...data,
+      requestedClass: data.requestedClass || data.class,
+    };
     try {
       return await fetch(`${getBaseUrl()}/auth/register/student`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       }).then(handleResponse);
     } catch (err) {
       throw err;
     }
+  },
+
+  /**
+   * Get teacher profile and assigned classes
+   */
+  async getTeacherProfile() {
+    return await fetch(`${getBaseUrl()}/teacher/profile`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get pending verifications assigned to logged-in teacher
+   */
+  async getTeacherVerifications(): Promise<VerificationRequest[]> {
+    return await fetch(`${getBaseUrl()}/teacher/verifications`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Accept student verification (Teacher)
+   */
+  async acceptTeacherVerification(id: number) {
+    return await fetch(`${getBaseUrl()}/teacher/verifications/${id}/accept`, {
+      method: "POST",
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Reject student verification (Teacher)
+   */
+  async rejectTeacherVerification(id: number) {
+    return await fetch(`${getBaseUrl()}/teacher/verifications/${id}/reject`, {
+      method: "POST",
+      headers: getHeaders(),
+    }).then(handleResponse);
   },
 
   /**

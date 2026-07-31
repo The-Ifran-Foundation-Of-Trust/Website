@@ -42,7 +42,7 @@ public class AuthController {
 
     @PostMapping("/register/student")
     public ResponseEntity<Map<String, Object>> registerStudent(@Valid @RequestBody RegistrationRequestDto dto) {
-        verificationService.register(dto.getName(), dto.getUsername(), dto.getEmail(), dto.getPassword(), "STUDENT");
+        verificationService.register(dto.getName(), dto.getUsername(), dto.getEmail(), dto.getPassword(), "STUDENT", dto.getRequestedClass());
         return ResponseEntity.ok(Map.of("success", true, "message", "Student registration request submitted successfully."));
     }
 }

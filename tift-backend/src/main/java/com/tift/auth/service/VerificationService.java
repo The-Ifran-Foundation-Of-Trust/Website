@@ -21,6 +21,11 @@ public class VerificationService {
 
     @Transactional
     public RegistrationRequest register(String name, String username, String email, String password, String role) {
+        return register(name, username, email, password, role, null);
+    }
+
+    @Transactional
+    public RegistrationRequest register(String name, String username, String email, String password, String role, String requestedClass) {
         if (userRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("Username already exists");
         }
@@ -28,9 +33,9 @@ public class VerificationService {
             throw new IllegalArgumentException("Registration request already pending for this username");
         }
         
-        // Create a new registration request with status 'pending'
+        // Create a new registration request with status 'PENDING'
         String encodedPassword = passwordEncoder.encode(password);
-        RegistrationRequest request = new RegistrationRequest(name, username, email, encodedPassword, role.toUpperCase(), "PENDING");
+        RegistrationRequest request = new RegistrationRequest(name, username, email, encodedPassword, role.toUpperCase(), requestedClass, "PENDING");
         return registrationRequestRepository.save(request);
     }
 }

@@ -43,6 +43,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/auth/register/student").permitAll()
 
                 // Teacher routes: base URL + wildcard both required to avoid trailing-slash bypass
+                .requestMatchers("/api/v1/teacher/profile").hasRole("TEACHER")
+                .requestMatchers("/api/v1/teacher/verifications", "/api/v1/teacher/verifications/**").hasRole("TEACHER")
                 .requestMatchers("/api/v1/teacher/applications", "/api/v1/teacher/applications/**").hasRole("TEACHER")
                 .requestMatchers("/api/v1/classes/*/students").hasRole("TEACHER")
                 .requestMatchers("/api/v1/classes/*/attendance").hasRole("TEACHER")

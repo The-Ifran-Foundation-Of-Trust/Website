@@ -31,14 +31,20 @@ public class AdminVerificationController {
     /**
      * POST /api/v1/admin/verifications/{id}/approve
      * Role: ADMIN
-     * Creates a User account from the RegistrationRequest. Password is already hashed.
+     * Creates a User account from the RegistrationRequest (and StudentEntity if role is STUDENT).
      */
     @PostMapping("/{id}/approve")
-    public ResponseEntity<Map<String, Object>> approveVerification(@PathVariable Integer id) {
-        VerificationResponseDto dto = adminVerificationService.approveRequest(id);
+    public ResponseEntity<Map<String, Object>> approveVerification(
+            @PathVariable Integer id,
+            @RequestBody(required = false) Map<String, String> body) {
+        String assignedClass = null;
+        if (body != null) {
+            assignedClass = body.getOrDefault("assignedClass", body.get("class"));
+        }
+        VerificationResponseDto dto = adminVerificationService.approveRequest(id, assignedClass);
         return ResponseEntity.ok(Map.of(
                 "success", true,
-                "message", "Verification request approved. User account created.",
+                "message", "Verification request approved. Account created.",
                 "username", dto.getUsername()
         ));
     }

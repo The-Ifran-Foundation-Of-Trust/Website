@@ -7,17 +7,24 @@ public class VerificationResponseDto {
     private String username;
     private String email;
     private String role;
+    private String requestedClass;
     private String status;
 
     public VerificationResponseDto() {}
 
     public VerificationResponseDto(Integer id, String name, String username,
                                     String email, String role, String status) {
+        this(id, name, username, email, role, null, status);
+    }
+
+    public VerificationResponseDto(Integer id, String name, String username,
+                                    String email, String role, String requestedClass, String status) {
         this.id = id;
         this.name = name;
         this.username = username;
         this.email = email;
         this.role = role;
+        this.requestedClass = requestedClass;
         this.status = status;
     }
 
@@ -35,6 +42,9 @@ public class VerificationResponseDto {
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    public String getRequestedClass() { return requestedClass; }
+    public void setRequestedClass(String requestedClass) { this.requestedClass = requestedClass; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

@@ -45,4 +45,13 @@ public class TeacherManagementService {
                 .orElseThrow(() -> new EntityNotFoundException("Teacher user not found with ID: " + id));
         userRepository.delete(user);
     }
+
+    @Transactional(readOnly = true)
+    public com.tift.academic.dto.TeacherProfileDto getTeacherProfile(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("Teacher user not found: " + username));
+        String email = user.getEmail() != null ? user.getEmail() : user.getUsername() + "@tift.edu";
+        List<String> assignedClasses = List.of("10-A", "10-B");
+        return new com.tift.academic.dto.TeacherProfileDto(user.getId(), user.getUsername(), user.getUsername(), email, user.getRole(), assignedClasses);
+    }
 }
