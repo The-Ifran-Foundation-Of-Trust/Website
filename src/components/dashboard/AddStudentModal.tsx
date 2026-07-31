@@ -76,10 +76,11 @@ export function AddStudentModal({ isOpen, onClose }: AddStudentModalProps) {
 
     try {
       await api.createStudent({
-        username: formData.get("username") as string,
-        email: formData.get("email") as string,
+        name: (formData.get("name") as string) || "",
+        username: (formData.get("username") as string) || "",
+        email: (formData.get("email") as string) || "",
         password,
-        class: formData.get("class") as string,
+        class: (formData.get("class") as string) || "",
       });
       onClose();
     } catch {
@@ -128,20 +129,31 @@ export function AddStudentModal({ isOpen, onClose }: AddStudentModalProps) {
 
             <form className="p-8 space-y-5" onSubmit={handleSubmit}>
               <Input
-                id="username"
-                name="username"
-                label="Username"
-                placeholder="student_vi"
+                id="name"
+                name="name"
+                label="Full Name"
+                placeholder="Rohan Sharma"
                 required
               />
-              
-              <Input
-                id="email"
-                name="email"
-                label="Email (Optional)"
-                type="email"
-                placeholder="student@tift.edu"
-              />
+
+              <div className="grid grid-cols-2 gap-4">
+                <Input
+                  id="username"
+                  name="username"
+                  label="Username"
+                  placeholder="student_vi"
+                  required
+                />
+                
+                <Input
+                  id="email"
+                  name="email"
+                  label="Email Address"
+                  type="email"
+                  placeholder="student@tift.edu"
+                  required
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <Input

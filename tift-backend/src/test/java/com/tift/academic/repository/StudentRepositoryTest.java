@@ -96,16 +96,13 @@ class StudentRepositoryTest {
         student.getAttendanceRecords().add(record);
         studentRepository.save(student);
 
-        List<StudentEntity> leaderboard = studentRepository.findAllForLeaderboard();
+        List<Object[]> leaderboard = studentRepository.findAllForLeaderboard();
 
         assertFalse(leaderboard.isEmpty());
-        StudentEntity found = leaderboard.stream()
-                .filter(s -> "leaderboard_user".equals(s.getUsername()))
+        Object[] found = leaderboard.stream()
+                .filter(row -> "leaderboard_user".equals(row[2]))
                 .findFirst()
                 .orElseThrow();
-        assertEquals("Leaderboard Student", found.getName());
-        // attendanceRecords should NOT be initialized (lazy) — verifying no N+1 eager fetch
-        assertFalse(org.hibernate.Hibernate.isInitialized(found.getAttendanceRecords()),
-                "findAllForLeaderboard must NOT eagerly load attendanceRecords to prevent N+1");
+        assertEquals("Leaderboard Student", found[1]);
     }
 }

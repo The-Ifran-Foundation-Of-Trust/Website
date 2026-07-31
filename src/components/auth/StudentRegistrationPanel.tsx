@@ -23,9 +23,12 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
 
     const formData = new FormData(e.currentTarget);
     const data = {
-      username: formData.get("username") as string,
-      description: formData.get("description") as string,
-      class: formData.get("class") as string,
+      name: (formData.get("name") as string) || "",
+      username: (formData.get("username") as string) || "",
+      email: (formData.get("email") as string) || "",
+      password: (formData.get("password") as string) || "",
+      description: (formData.get("description") as string) || "",
+      class: (formData.get("class") as string) || "",
     };
 
     try {
@@ -123,10 +126,40 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         onSubmit={handleSubmit}
       >
         <Input
-          id="reg-username"
-          name="username"
-          label="Desired Username"
-          placeholder="e.g. rohan_sharma"
+          id="reg-name"
+          name="name"
+          label="Full Name"
+          placeholder="Rohan Sharma"
+          required
+          disabled={isLoading}
+        />
+
+        <div className="grid grid-cols-2 gap-4">
+          <Input
+            id="reg-username"
+            name="username"
+            label="Desired Username"
+            placeholder="rohan_sharma"
+            required
+            disabled={isLoading}
+          />
+          <Input
+            id="reg-email"
+            name="email"
+            label="Email Address"
+            type="email"
+            placeholder="rohan@tift.edu"
+            required
+            disabled={isLoading}
+          />
+        </div>
+
+        <Input
+          id="reg-password"
+          name="password"
+          label="Password"
+          type="password"
+          placeholder="••••••••"
           required
           disabled={isLoading}
         />

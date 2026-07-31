@@ -32,6 +32,9 @@ class LibraryServiceTest {
     @Mock
     private StudentRepository studentRepository;
 
+    @Mock
+    private LibraryVisitInserter libraryVisitInserter;
+
     @InjectMocks
     private LibraryService libraryService;
 
@@ -122,7 +125,9 @@ class LibraryServiceTest {
         visit.setVisitDate(LocalDate.now());
         visit.setHoursStudied(2.0);
 
-        when(studentRepository.findAllForLeaderboard()).thenReturn(List.of(mockStudent));
+        Object[] studentRow = new Object[]{1, "Test Student", "student1", "Class IX", "101"};
+        List<Object[]> rows = List.of(studentRow);
+        when(studentRepository.findAllForLeaderboard()).thenReturn(rows);
         when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of(visit));
 
         List<LibraryLeaderboardDto> leaderboard = libraryService.getLeaderboard();

@@ -33,11 +33,11 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
     }
 
     const data = {
-      fullName: formData.get("fullName"),
-      username: formData.get("username"),
-      email: formData.get("email"),
+      name: (formData.get("fullName") as string) || "",
+      username: (formData.get("username") as string) || "",
+      email: (formData.get("email") as string) || "",
       password,
-      phone: formData.get("phone"),
+      phone: (formData.get("phone") as string) || null,
     };
 
     try {

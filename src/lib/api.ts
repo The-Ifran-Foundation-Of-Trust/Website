@@ -42,9 +42,9 @@ export interface LibraryStats {
   weeklyStats: Array<{ name: string; hours: number }>;
 }
 
-export interface TeacherRegistration { name?: string; fullName?: string; username: string | null; email: string | null; password?: string; phone?: string | null; }
-export interface LibraryRegistration { name?: string; fullName?: string; username: string | null; email: string | null; password?: string; phone?: string | null; }
-export interface StudentRegistration { name?: string; username: string; email?: string; password?: string; class: string; description?: string; }
+export interface TeacherRegistration { name: string; username: string; email: string; password?: string; phone?: string | null; }
+export interface LibraryRegistration { name: string; username: string; email: string; password?: string; phone?: string | null; }
+export interface StudentRegistration { name: string; username: string; email: string; password?: string; class: string; description?: string; }
 export interface UpdateStudentDto { name?: string; rollNo?: string; class?: string; email?: string; }
 export interface UpdateTeacherDto { name?: string; email?: string; role?: string; }
 export interface ChangePasswordDto { oldPassword?: string; newPassword?: string; email?: string | null; }
