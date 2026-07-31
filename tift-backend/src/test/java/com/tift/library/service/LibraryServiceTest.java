@@ -79,7 +79,7 @@ class LibraryServiceTest {
         Map<String, Object> result = libraryService.markAttendance("testuser");
 
         assertTrue((Boolean) result.get("success"));
-        verify(libraryVisitRepository, times(1)).save(any(LibraryVisit.class));
+        verify(libraryVisitInserter, times(1)).insert(any(LibraryVisit.class));
     }
 
     @Test

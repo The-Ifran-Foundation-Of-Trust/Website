@@ -35,6 +35,9 @@ class StudentServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private com.tift.library.repository.LibraryVisitRepository libraryVisitRepository;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
