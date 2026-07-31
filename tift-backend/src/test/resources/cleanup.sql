@@ -5,6 +5,6 @@ TRUNCATE TABLE "AttendanceRecord";
 TRUNCATE TABLE "Announcement";
 TRUNCATE TABLE "Student";
 TRUNCATE TABLE "EnrollmentApplication";
-TRUNCATE TABLE "RegistrationRequest";
+TRUNCATE TABLE "VerificationRequest";
 TRUNCATE TABLE "User";
 SET REFERENTIAL_INTEGRITY TRUE;
