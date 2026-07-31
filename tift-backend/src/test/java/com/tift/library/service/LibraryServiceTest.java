@@ -126,7 +126,7 @@ class LibraryServiceTest {
         visit.setHoursStudied(2.0);
 
         Object[] studentRow = new Object[]{1, "Test Student", "student1", "Class IX", "101"};
-        List<Object[]> rows = List.of(studentRow);
+        List<Object[]> rows = List.<Object[]>of(studentRow);
         when(studentRepository.findAllForLeaderboard()).thenReturn(rows);
         when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of(visit));
 
