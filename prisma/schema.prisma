@@ -17,8 +17,8 @@ model User {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 
-  @@index([username])
-  @@index([role])
+  @@index([username], name: "User_username_idx")
+  @@index([role], name: "idx_user_role")
 }
 
 model Student {
@@ -35,7 +35,7 @@ model Student {
   libraryVisits LibraryVisit[]
 
   // Index for filtering student directories by class
-  @@index([class])
+  @@index([class], name: "idx_student_class")
 }
 
 model AttendanceRecord {
@@ -48,10 +48,10 @@ model AttendanceRecord {
   createdAt DateTime @default(now())
 
   // Prevent multiple records for the same student on the same day
-  @@unique([studentId, date])
+  @@unique([studentId, date], name: "uc_student_date")
   
   // Compound index for calendar range lookups and streak calculations
-  @@index([studentId, date])
+  @@index([studentId, date], name: "idx_attendance_student_date")
 }
 
 model EnrollmentApplication {
@@ -64,8 +64,8 @@ model EnrollmentApplication {
   createdAt   DateTime @default(now())
 
   // Index for teacher registration queues
-  @@index([status])
-  @@index([class])
+  @@index([status], name: "idx_enrollment_status")
+  @@index([class], name: "idx_enrollment_class")
 }
 
 model VerificationRequest {
@@ -74,13 +74,13 @@ model VerificationRequest {
   username       String   @unique
   email          String   @unique
   password       String
-  role           String   // "TEACHER", "LIBRARY_STUDENT", :LIBRARY_Staff", "STUDENT"
+  role           String   // "TEACHER", "LIBRARY_STUDENT", "STUDENT"
   requestedClass String?
   status         String   // "pending", "approved", "rejected"
   createdAt      DateTime @default(now())
 
   // Compound index for administrative queues
-  @@index([status, role])
+  @@index([status, role], name: "VerificationRequest_status_role_idx")
 }
 
 model LibraryVisit {
@@ -92,7 +92,7 @@ model LibraryVisit {
   createdAt    DateTime @default(now())
 
   // Compound index for student library stats and visits history
-  @@index([studentId, visitDate])
+  @@index([studentId, visitDate], name: "idx_library_visit_student_date")
   // Enforce one visit per student per day (idempotency guarantee)
   @@unique([studentId, visitDate], name: "uc_student_visit_date")
 }
@@ -105,27 +105,27 @@ model Announcement {
   createdAt DateTime  @default(now())
 
   // Descending index for sorting news feeds
-  @@index([createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)], name: "idx_announcement_created_at")
 }
 
 model ClassCancellation {
-  id          Int      @id @default(autoincrement())
-  className   String   @map("class_name")
-  date        DateTime @db.Date
-  cancelledBy String   @map("cancelled_by")
-  reason      String?
-  createdAt   DateTime @default(now()) @map("created_at")
+  id                        Int      @id @default(autoincrement())
+  className                 String
+  cancellationDate          DateTime @db.Date
+  reason                    String
+  declaredByTeacherUsername String
+  createdAt                 DateTime @default(now())
 
-  @@unique([className, date], name: "uc_class_date")
+  @@unique([className, cancellationDate], name: "uk_class_cancellation_date")
   @@map("class_cancellations")
 }
 
 model OtpVerification {
   id        Int      @id @default(autoincrement())
   email     String
-  otp       String
-  expiresAt DateTime @map("expires_at")
-  createdAt DateTime @default(now()) @map("created_at")
+  otpCode   String
+  expiresAt DateTime
+  verified  Boolean  @default(false)
 
   @@map("otp_verifications")
 }
@@ -134,9 +134,8 @@ model PasswordResetToken {
   id        Int      @id @default(autoincrement())
   email     String
   token     String   @unique
+  expiresAt DateTime
   used      Boolean  @default(false)
-  expiresAt DateTime @map("expires_at")
-  createdAt DateTime @default(now()) @map("created_at")
 
   @@map("password_resets")
 }
