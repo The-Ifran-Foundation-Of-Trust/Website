@@ -142,6 +142,45 @@ export const api = {
   },
 
   /**
+   * OTP and Recovery APIs
+   */
+  async requestOtp(email: string) {
+    console.log("API Call: requestOtp", { email });
+    return await fetch(`${getBaseUrl()}/auth/request-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).then(handleResponse);
+  },
+
+  async verifyOtp(email: string, otp: string) {
+    console.log("API Call: verifyOtp", { email, otp });
+    return await fetch(`${getBaseUrl()}/auth/verify-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, otp }),
+    }).then(handleResponse);
+  },
+
+  async forgotPassword(email: string) {
+    console.log("API Call: forgotPassword", { email });
+    return await fetch(`${getBaseUrl()}/auth/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).then(handleResponse);
+  },
+
+  async resetPassword(token: string, newPassword: string) {
+    console.log("API Call: resetPassword");
+    return await fetch(`${getBaseUrl()}/auth/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, newPassword }),
+    }).then(handleResponse);
+  },
+
+  /**
    * Submit student registration application
    */
   async submitRegistrationApplication(data: any) {
@@ -177,6 +216,22 @@ export const api = {
     try {
       return await fetch(`${getBaseUrl()}/teacher/dashboard/graph`, {
         headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Declare a class off (Teacher)
+   */
+  async declareClassOff(date: string, classes: string[]) {
+    console.log("API Call: declareClassOff", { date, classes });
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/class-off`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({ date, classes }),
       }).then(handleResponse);
     } catch (err) {
       throw err;
