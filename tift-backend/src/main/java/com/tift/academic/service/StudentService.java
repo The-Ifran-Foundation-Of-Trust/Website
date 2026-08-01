@@ -89,6 +89,11 @@ public class StudentService {
         if (studentRepository.findByUsername(dto.getUsername()).isPresent()) {
             throw new IllegalArgumentException("Username already exists: " + dto.getUsername());
         }
+        if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+            if (userRepository.findByEmail(dto.getEmail()).isPresent()) {
+                throw new IllegalArgumentException("Email address already registered");
+            }
+        }
 
         StudentEntity student = new StudentEntity();
         student.setRollNo(dto.getRollNo());
@@ -192,10 +197,16 @@ public class StudentService {
         user.setPassword(passwordEncoder.encode(newPassword));
 
         if (newEmail != null && !newEmail.isBlank()) {
+            userRepository.findByEmail(newEmail).ifPresent(existing -> {
+                if (!existing.getUsername().equalsIgnoreCase(username)) {
+                    throw new IllegalArgumentException("Email address already registered to another user");
+                }
+            });
             studentRepository.findByUsername(username).ifPresent(s -> {
                 s.setEmail(newEmail);
                 studentRepository.save(s);
             });
+            user.setEmail(newEmail);
         }
 
         userRepository.save(user);
@@ -205,6 +216,14 @@ public class StudentService {
     public StudentDto updateStudent(Integer id, StudentDto dto) {
         StudentEntity student = studentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found with ID: " + id));
+
+        if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+            userRepository.findByEmail(dto.getEmail()).ifPresent(existing -> {
+                if (!existing.getUsername().equalsIgnoreCase(student.getUsername())) {
+                    throw new IllegalArgumentException("Email address already registered to another user");
+                }
+            });
+        }
 
         student.setName(dto.getName());
         student.setEmail(dto.getEmail());

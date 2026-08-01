@@ -22,7 +22,8 @@ public class TeacherManagementService {
     @Transactional(readOnly = true)
     public List<TeacherDto> getAllTeachers() {
         return userRepository.findByRole("TEACHER").stream()
-                .map(u -> new TeacherDto(u.getId(), u.getUsername(), u.getUsername(), u.getUsername() + "@tift.edu", u.getRole()))
+                .filter(User::isActive)
+                .map(u -> new TeacherDto(u.getId(), u.getUsername(), u.getUsername(), u.getEmail() != null ? u.getEmail() : u.getUsername() + "@tift.edu", u.getRole()))
                 .collect(Collectors.toList());
     }
 
@@ -36,14 +37,15 @@ public class TeacherManagementService {
         }
 
         userRepository.save(user);
-        return new TeacherDto(user.getId(), user.getUsername(), user.getUsername(), user.getUsername() + "@tift.edu", user.getRole());
+        return new TeacherDto(user.getId(), user.getUsername(), user.getUsername(), user.getEmail() != null ? user.getEmail() : user.getUsername() + "@tift.edu", user.getRole());
     }
 
     @Transactional
     public void deleteTeacher(Integer id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Teacher user not found with ID: " + id));
-        userRepository.delete(user);
+        user.setActive(false);
+        userRepository.save(user);
     }
 
     @Transactional(readOnly = true)

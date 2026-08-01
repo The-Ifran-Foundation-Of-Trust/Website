@@ -16,11 +16,22 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
+    private final com.tift.auth.repository.OtpVerificationRepository otpVerificationRepository;
+    private final com.tift.auth.repository.PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailService emailService;
 
-    public AuthService(JwtTokenProvider jwtTokenProvider, PasswordEncoder passwordEncoder, UserRepository userRepository) {
+    public AuthService(JwtTokenProvider jwtTokenProvider,
+                       PasswordEncoder passwordEncoder,
+                       UserRepository userRepository,
+                       com.tift.auth.repository.OtpVerificationRepository otpVerificationRepository,
+                       com.tift.auth.repository.PasswordResetTokenRepository passwordResetTokenRepository,
+                       EmailService emailService) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
+        this.otpVerificationRepository = otpVerificationRepository;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
+        this.emailService = emailService;
     }
 
     public JwtResponse authenticate(LoginRequest credentials) {
@@ -31,6 +42,10 @@ public class AuthService {
             throw new BadCredentialsException("Invalid username or password");
         }
 
+        if (!user.isActive()) {
+            throw new BadCredentialsException("Account is disabled or deactivated");
+        }
+
         if (!user.getRole().equalsIgnoreCase(credentials.getRole())) {
             throw new BadCredentialsException("Invalid role");
         }
@@ -38,5 +53,87 @@ public class AuthService {
         // Generate signed JWT token
         String token = jwtTokenProvider.generateToken(user.getUsername(), List.of(user.getRole()));
         return new JwtResponse(token);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void requestOtp(String email) {
+        String otpCode = String.format("%06d", new java.security.SecureRandom().nextInt(1000000));
+        java.time.LocalDateTime expiresAt = java.time.LocalDateTime.now().plusMinutes(10);
+
+        com.tift.auth.entity.OtpVerification otp = otpVerificationRepository.findByEmail(email)
+                .orElse(new com.tift.auth.entity.OtpVerification());
+
+        otp.setEmail(email);
+        otp.setOtpCode(otpCode);
+        otp.setExpiresAt(expiresAt);
+        otp.setVerified(false);
+        otpVerificationRepository.save(otp);
+
+        emailService.sendOtpEmail(email, otpCode);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void verifyOtp(String email, String otpCode) {
+        com.tift.auth.entity.OtpVerification otp = otpVerificationRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid or expired OTP code"));
+
+        if (!otp.getOtpCode().equals(otpCode) || otp.getExpiresAt().isBefore(java.time.LocalDateTime.now())) {
+            throw new IllegalArgumentException("Invalid or expired OTP code");
+        }
+
+        otp.setVerified(true);
+        otpVerificationRepository.save(otp);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void forgotPassword(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("No account registered with provided email address"));
+
+        String resetToken = java.util.UUID.randomUUID().toString();
+        java.time.LocalDateTime expiresAt = java.time.LocalDateTime.now().plusMinutes(15);
+
+        com.tift.auth.entity.PasswordResetToken prt = passwordResetTokenRepository.findByEmail(email)
+                .orElse(new com.tift.auth.entity.PasswordResetToken());
+
+        prt.setEmail(email);
+        prt.setToken(resetToken);
+        prt.setExpiresAt(expiresAt);
+        prt.setUsed(false);
+        passwordResetTokenRepository.save(prt);
+
+        emailService.sendPasswordResetEmail(email, resetToken);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void resetPassword(String resetToken, String newPassword) {
+        com.tift.auth.entity.PasswordResetToken prt = passwordResetTokenRepository.findByToken(resetToken)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid or expired password reset token"));
+
+        if (prt.isUsed() || prt.getExpiresAt().isBefore(java.time.LocalDateTime.now())) {
+            throw new IllegalArgumentException("Invalid or expired password reset token");
+        }
+
+        User user = userRepository.findByEmail(prt.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User account not found"));
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        prt.setUsed(true);
+        passwordResetTokenRepository.save(prt);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void changePassword(String username, String currentPassword, String newPassword) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User account not found for username: " + username));
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Invalid current password");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
     }
 }

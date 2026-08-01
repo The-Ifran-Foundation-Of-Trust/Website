@@ -20,13 +20,16 @@ public class AdminVerificationService {
     private final RegistrationRequestRepository registrationRequestRepository;
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
+    private final EmailService emailService;
 
     public AdminVerificationService(RegistrationRequestRepository registrationRequestRepository,
                                     UserRepository userRepository,
-                                    StudentRepository studentRepository) {
+                                    StudentRepository studentRepository,
+                                    EmailService emailService) {
         this.registrationRequestRepository = registrationRequestRepository;
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
+        this.emailService = emailService;
     }
 
     @Transactional(readOnly = true)
@@ -76,6 +79,10 @@ public class AdminVerificationService {
             }
         }
 
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            emailService.sendApprovalEmail(request.getEmail(), request.getName());
+        }
+
         return toDto(request);
     }
 
@@ -86,6 +93,10 @@ public class AdminVerificationService {
 
         request.setStatus("REJECTED");
         registrationRequestRepository.save(request);
+
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            emailService.sendRejectionEmail(request.getEmail(), request.getName());
+        }
 
         return toDto(request);
     }

@@ -36,13 +36,46 @@ public class AuthController {
 
     @PostMapping("/register/library")
     public ResponseEntity<Map<String, Object>> registerLibrary(@Valid @RequestBody RegistrationRequestDto dto) {
-        verificationService.register(dto.getName(), dto.getUsername(), dto.getEmail(), dto.getPassword(), "LIBRARY_STAFF");
-        return ResponseEntity.ok(Map.of("success", true, "message", "Library staff registration request submitted successfully."));
+        verificationService.register(dto.getName(), dto.getUsername(), dto.getEmail(), dto.getPassword(), "LIBRARY_STUDENT");
+        return ResponseEntity.ok(Map.of("success", true, "message", "Library registration request submitted successfully."));
     }
 
     @PostMapping("/register/student")
     public ResponseEntity<Map<String, Object>> registerStudent(@Valid @RequestBody RegistrationRequestDto dto) {
         verificationService.register(dto.getName(), dto.getUsername(), dto.getEmail(), dto.getPassword(), "STUDENT", dto.getRequestedClass());
         return ResponseEntity.ok(Map.of("success", true, "message", "Student registration request submitted successfully."));
+    }
+
+    @PostMapping("/request-otp")
+    public ResponseEntity<Map<String, Object>> requestOtp(@Valid @RequestBody com.tift.auth.dto.OtpRequestDto dto) {
+        authService.requestOtp(dto.getEmail());
+        return ResponseEntity.ok(Map.of("success", true, "message", "OTP verification code sent to your email address."));
+    }
+
+    @PostMapping("/verify-otp")
+    public ResponseEntity<Map<String, Object>> verifyOtp(@Valid @RequestBody com.tift.auth.dto.OtpVerifyDto dto) {
+        authService.verifyOtp(dto.getEmail(), dto.getOtp());
+        return ResponseEntity.ok(Map.of("success", true, "message", "Email verified successfully."));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Map<String, Object>> forgotPassword(@Valid @RequestBody com.tift.auth.dto.ForgotPasswordDto dto) {
+        authService.forgotPassword(dto.getEmail());
+        return ResponseEntity.ok(Map.of("success", true, "message", "Password reset token sent to your email address."));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, Object>> resetPassword(@Valid @RequestBody com.tift.auth.dto.ResetPasswordDto dto) {
+        authService.resetPassword(dto.getToken(), dto.getNewPassword());
+        return ResponseEntity.ok(Map.of("success", true, "message", "Password reset successfully."));
+    }
+
+    @PutMapping("/password/change")
+    public ResponseEntity<Map<String, Object>> changePassword(@Valid @RequestBody com.tift.auth.dto.UnifiedChangePasswordDto dto, java.security.Principal principal) {
+        if (principal == null || principal.getName() == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Unauthenticated user."));
+        }
+        authService.changePassword(principal.getName(), dto.getCurrentPassword(), dto.getNewPassword());
+        return ResponseEntity.ok(Map.of("success", true, "message", "Password changed successfully."));
     }
 }

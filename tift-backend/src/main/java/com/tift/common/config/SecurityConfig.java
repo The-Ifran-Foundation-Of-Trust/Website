@@ -41,11 +41,17 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/auth/register/teacher").permitAll()
                 .requestMatchers("/api/v1/auth/register/library").permitAll()
                 .requestMatchers("/api/v1/auth/register/student").permitAll()
+                .requestMatchers("/api/v1/auth/request-otp").permitAll()
+                .requestMatchers("/api/v1/auth/verify-otp").permitAll()
+                .requestMatchers("/api/v1/auth/forgot-password").permitAll()
+                .requestMatchers("/api/v1/auth/reset-password").permitAll()
+                .requestMatchers("/api/v1/auth/password/change").authenticated()
 
                 // Teacher routes: base URL + wildcard both required to avoid trailing-slash bypass
                 .requestMatchers("/api/v1/teacher/profile").hasRole("TEACHER")
                 .requestMatchers("/api/v1/teacher/verifications", "/api/v1/teacher/verifications/**").hasRole("TEACHER")
                 .requestMatchers("/api/v1/teacher/applications", "/api/v1/teacher/applications/**").hasRole("TEACHER")
+                .requestMatchers("/api/v1/teacher/class-off", "/api/v1/teacher/class-off/**").hasRole("TEACHER")
                 .requestMatchers("/api/v1/classes/*/students").hasRole("TEACHER")
                 .requestMatchers("/api/v1/classes/*/attendance").hasRole("TEACHER")
                 .requestMatchers("/api/v1/teacher/dashboard/**").hasRole("TEACHER")

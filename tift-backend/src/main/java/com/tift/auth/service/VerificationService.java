@@ -11,11 +11,16 @@ public class VerificationService {
 
     private final RegistrationRequestRepository registrationRequestRepository;
     private final com.tift.auth.repository.UserRepository userRepository;
+    private final com.tift.auth.repository.OtpVerificationRepository otpVerificationRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public VerificationService(RegistrationRequestRepository registrationRequestRepository, com.tift.auth.repository.UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public VerificationService(RegistrationRequestRepository registrationRequestRepository,
+                               com.tift.auth.repository.UserRepository userRepository,
+                               com.tift.auth.repository.OtpVerificationRepository otpVerificationRepository,
+                               PasswordEncoder passwordEncoder) {
         this.registrationRequestRepository = registrationRequestRepository;
         this.userRepository = userRepository;
+        this.otpVerificationRepository = otpVerificationRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -31,6 +36,14 @@ public class VerificationService {
         }
         if (registrationRequestRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("Registration request already pending for this username");
+        }
+        if (email != null && !email.isBlank()) {
+            if (userRepository.findByEmail(email).isPresent() || registrationRequestRepository.findByEmail(email).isPresent()) {
+                throw new IllegalArgumentException("Email address already registered");
+            }
+            if (otpVerificationRepository.findByEmailAndVerifiedTrue(email).isEmpty()) {
+                throw new IllegalArgumentException("Email address must be verified via OTP before submitting registration request");
+            }
         }
         
         // Create a new registration request with status 'PENDING'

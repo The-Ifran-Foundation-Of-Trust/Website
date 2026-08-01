@@ -49,7 +49,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
         log.warn("Bad request: {}", ex.getMessage());
-        ErrorResponse response = new ErrorResponse("BAD_REQUEST", "Invalid request parameters");
+        ErrorResponse response = new ErrorResponse("BAD_REQUEST", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrity(org.springframework.dao.DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation: {}", ex.getMessage());
+        ErrorResponse response = new ErrorResponse("BAD_REQUEST", "Resource duplicate constraint violation");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
