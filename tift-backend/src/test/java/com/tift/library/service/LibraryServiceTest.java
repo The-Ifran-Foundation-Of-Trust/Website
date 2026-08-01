@@ -106,9 +106,13 @@ class LibraryServiceTest {
         visit2.setStudent(mockStudent);
         visit2.setVisitDate(today.minusDays(1));
 
+        List<LibraryVisit> monthVisits = List.of(visit1, visit2).stream()
+                .filter(v -> !v.getVisitDate().isBefore(today.withDayOfMonth(1)))
+                .toList();
+
         when(studentRepository.findByUsername("testuser")).thenReturn(Optional.of(mockStudent));
         when(libraryVisitRepository.findByStudentIdOrderByVisitDateDesc(1)).thenReturn(List.of(visit1, visit2));
-        when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of(visit1, visit2));
+        when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(monthVisits);
 
         LibraryStatsDto stats = libraryService.getStats("testuser");
 
