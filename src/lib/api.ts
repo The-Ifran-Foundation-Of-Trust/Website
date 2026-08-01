@@ -239,6 +239,55 @@ export const api = {
   },
 
   /**
+   * Teacher Profile & Verifications (From TeacherVerificationController)
+   */
+  async getTeacherProfile() {
+    console.log("API Call: getTeacherProfile");
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/profile`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  async getTeacherVerifications() {
+    console.log("API Call: getTeacherVerifications");
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/verifications`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  async acceptTeacherVerification(id: number) {
+    console.log("API Call: acceptTeacherVerification", id);
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/verifications/${id}/accept`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  async rejectTeacherVerification(id: number) {
+    console.log("API Call: rejectTeacherVerification", id);
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/verifications/${id}/reject`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
    * Get pending student applications (Teacher Portal)
    */
   async getApplications(): Promise<Application[]> {
