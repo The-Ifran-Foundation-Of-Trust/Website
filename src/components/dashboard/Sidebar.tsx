@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { motion } from "framer-motion";
-import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid, ClipboardList } from "lucide-react";
+import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid, ClipboardList, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { name: "Students", icon: Users, href: "/dashboard/teacher/students" },
   { name: "Mark Attendance", icon: CalendarCheck, href: "/dashboard/teacher/attendance" },
   { name: "Manage Students", icon: Settings, href: "/dashboard/teacher/manage" },
+  { name: "My Profile", icon: User, href: "/dashboard/teacher/profile" },
 ];
 
 export function Sidebar() {
