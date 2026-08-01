@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";

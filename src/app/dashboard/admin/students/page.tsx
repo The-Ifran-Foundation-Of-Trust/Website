@@ -4,6 +4,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, MoreVertical, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { AdminSidebar } from "@/components/dashboard/AdminSidebar";
+import { api } from "@/lib/api";
 
 const INITIAL_STUDENTS = [
   { id: 1, username: "aarav_vi", name: "Aarav Sharma", class: "Class VI", attendance: "92%" },
