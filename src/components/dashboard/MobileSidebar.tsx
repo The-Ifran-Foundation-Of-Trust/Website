@@ -20,7 +20,6 @@ export function MobileSidebar({ children }: { children: React.ReactNode }) {
       <div className="lg:hidden fixed top-4 left-4 z-50">
         <button 
           onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "Close menu" : "Open menu"}
           className="p-2 bg-white/80 backdrop-blur-md rounded-xl shadow-lg border border-slate-200 text-slate-800 hover:bg-slate-50 transition-colors"
         >
           {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

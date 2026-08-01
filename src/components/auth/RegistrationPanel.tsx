@@ -39,18 +39,10 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
     }
 
     const data = {
-<<<<<<< HEAD
-      name: (formData.get("fullName") as string) || "",
-      username: (formData.get("username") as string) || "",
-      email: (formData.get("email") as string) || "",
-      password,
-      phone: (formData.get("phone") as string) || null,
-=======
       name: formData.get("fullName") as string,
       username: formData.get("username") as string,
       email: formData.get("email") as string,
       password: password,
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
     };
 
     try {

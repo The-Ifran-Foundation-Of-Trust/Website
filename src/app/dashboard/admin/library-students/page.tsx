@@ -1,41 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-<<<<<<< HEAD
-=======
 
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
 import { api } from "@/lib/api";
 
 export default function ManageLibraryStudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
-<<<<<<< HEAD
-  const [students, setStudents] = useState<Array<{ id: number; username: string; name: string; email: string; visits: number }>>([]);
-  const [modalOpen, setModalOpen] = useState<string | null>(null);
-
-  useEffect(() => {
-    api.getLibraryLeaderboard()
-      .then((res) => {
-        const formatted = res.map((s) => ({
-          id: s.id,
-          username: s.username,
-          name: s.name,
-          email: `${s.username}@tift.edu`,
-          visits: Math.round(s.hours),
-        }));
-        setStudents(formatted);
-      })
-      .catch((err) => console.error("Failed to load library students:", err));
-=======
   const [students, setStudents] = useState<any[]>([]);
   const [modalOpen, setModalOpen] = useState<string | null>(null);
 
   useEffect(() => {
     api.getLibraryLeaderboard().then(setStudents).catch(console.error);
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
   }, []);
 
   const filtered = students.filter(s => {
@@ -43,19 +21,9 @@ export default function ManageLibraryStudentsPage() {
     return true;
   });
 
-<<<<<<< HEAD
-  const handleDelete = async (id: number) => {
-    try {
-      await api.deleteStudent(id);
-      setStudents(prev => prev.filter(s => s.id !== id));
-    } catch (err) {
-      console.error("Failed to delete library student:", err);
-    }
-=======
   const handleDelete = (id: number) => {
     // Currently no API to delete library students
     setStudents(prev => prev.filter(s => s.id !== id));
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
   };
 
   return (

@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
+"use client";
+
 import { StudentSidebar } from "@/components/dashboard/StudentSidebar";
 import { DashboardBackground } from "@/components/background/DashboardBackground";
-
-export const metadata: Metadata = { title: 'Student Dashboard | TIFT Portal', description: 'View your attendance records, stats, and update your profile.', };
 
 export default function StudentLayout({
   children,

@@ -22,17 +22,6 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
     setError("");
 
     const formData = new FormData(e.currentTarget);
-<<<<<<< HEAD
-    const selectedClass = (formData.get("class") as string) || "";
-    const data = {
-      name: (formData.get("name") as string) || "",
-      username: (formData.get("username") as string) || "",
-      email: (formData.get("email") as string) || "",
-      password: (formData.get("password") as string) || "",
-      description: (formData.get("description") as string) || "",
-      class: selectedClass,
-      requestedClass: selectedClass,
-=======
     const password = formData.get("password") as string;
     const confirmPassword = formData.get("confirmPassword") as string;
 
@@ -53,7 +42,6 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
       username: formData.get("username") as string,
       email: formData.get("email") as string,
       password: password,
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
     };
 
     try {
@@ -165,40 +153,10 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         />
 
         <Input
-          id="reg-name"
-          name="name"
-          label="Full Name"
-          placeholder="Rohan Sharma"
-          required
-          disabled={isLoading}
-        />
-
-        <div className="grid grid-cols-2 gap-4">
-          <Input
-            id="reg-username"
-            name="username"
-            label="Desired Username"
-            placeholder="rohan_sharma"
-            required
-            disabled={isLoading}
-          />
-          <Input
-            id="reg-email"
-            name="email"
-            label="Email Address"
-            type="email"
-            placeholder="rohan@tift.edu"
-            required
-            disabled={isLoading}
-          />
-        </div>
-
-        <Input
-          id="reg-password"
-          name="password"
-          label="Password"
-          type="password"
-          placeholder="••••••••"
+          id="reg-username"
+          name="username"
+          label="Desired Username"
+          placeholder="e.g. rohan_sharma"
           required
           disabled={isLoading}
         />
@@ -222,18 +180,6 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
             placeholder="At least 8 characters"
             required
             disabled={isLoading}
-<<<<<<< HEAD
-          >
-            <option value="" disabled>Select Class...</option>
-            <option value="10-A">10-A</option>
-            <option value="10-B">10-B</option>
-            <option value="11-A">11-A</option>
-            <option value="12-A">12-A</option>
-            <option value="Class VI">Class VI</option>
-            <option value="Class IX">Class IX</option>
-            <option value="Class XI">Class XI</option>
-          </select>
-=======
           />
           <Input
             id="reg-confirmPassword"
@@ -244,7 +190,6 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
             required
             disabled={isLoading}
           />
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
         </div>
 
         {error && <p className="text-sm text-red-500">{error}</p>}

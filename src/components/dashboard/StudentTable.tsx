@@ -11,7 +11,7 @@ export function StudentTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClass, setSelectedClass] = useState("All Classes");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [selectedStudent, setSelectedStudent] = useState<{ id: number; name: string } | null>(null);
+  const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchStudents = async () => {
@@ -144,7 +144,7 @@ export function StudentTable() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button 
-                        onClick={() => setSelectedStudent({ id: student.id, name: student.name })}
+                        onClick={() => setSelectedStudent(student.name)}
                         className="inline-flex items-center text-emerald-600 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors"
                       >
                         <BarChart2 className="w-4 h-4 mr-2" />
@@ -167,21 +167,29 @@ export function StudentTable() {
             </div>
           ) : filteredStudents.length === 0 ? (
             <div className="py-12 text-center text-sm text-gray-500">
-              No students found.
+              No students found matching your search.
             </div>
           ) : (
             filteredStudents.map((student) => (
-              <div key={student.id} className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md space-y-4">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <p className="font-bold text-gray-900 text-lg">{student.name}</p>
-                    <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium">{student.class}</span>
+              <div key={student.id} className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md">
+                <div className="flex items-center mb-4">
+                  <div className="h-10 w-10 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                    <span className="text-emerald-700 font-bold text-sm">
+                      {student.name.split(" ").map(n => n[0]).join("")}
+                    </span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-1">@{student.username} • {student.email}</p>
+                  <div className="ml-4 flex-1">
+                    <p className="font-bold text-gray-900 text-base">{student.name}</p>
+                    <div className="flex items-center text-sm text-gray-500 space-x-2 mt-0.5">
+                      <span>@{student.username}</span>
+                      <span>•</span>
+                      <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium">{student.class}</span>
+                    </div>
+                  </div>
                 </div>
                 
                 <button 
-                  onClick={() => setSelectedStudent({ id: student.id, name: student.name })}
+                  onClick={() => setSelectedStudent(student.name)}
                   className="w-full inline-flex items-center justify-center text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-4 py-3 rounded-xl transition-colors font-medium border border-emerald-100/50"
                 >
                   <BarChart2 className="w-4 h-4 mr-2" />
@@ -196,8 +204,7 @@ export function StudentTable() {
       <AnalyticsModal 
         isOpen={!!selectedStudent} 
         onClose={() => setSelectedStudent(null)} 
-        studentName={selectedStudent?.name || ""} 
-        studentId={selectedStudent?.id}
+        studentName={selectedStudent || ""} 
       />
     </div>
   );

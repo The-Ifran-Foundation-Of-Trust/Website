@@ -8,13 +8,12 @@ import { EditStudentModal } from "./EditStudentModal";
 import { DeleteStudentModal } from "./DeleteStudentModal";
 import { api, Student } from "@/lib/api";
 import { RankNameplate } from "@/components/ui/RankNameplate";
-import { cn } from "@/lib/utils";
 
 export function ManageStudentsTable() {
   const [students, setStudents] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedStudentForAnalytics, setSelectedStudentForAnalytics] = useState<{ id: number; name: string } | null>(null);
+  const [selectedStudentForAnalytics, setSelectedStudentForAnalytics] = useState<string | null>(null);
   const [selectedStudentForEdit, setSelectedStudentForEdit] = useState<string | null>(null);
   const [selectedStudentForDelete, setSelectedStudentForDelete] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -97,17 +96,11 @@ export function ManageStudentsTable() {
                   <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       {index < 3 ? (
-                        <div className="flex items-center space-x-2">
-                          <span className={cn(
-                            "px-2 py-0.5 rounded-full text-xs font-bold",
-                            index === 0 && "bg-amber-100 text-amber-800 border border-amber-200",
-                            index === 1 && "bg-slate-100 text-slate-700 border border-slate-200",
-                            index === 2 && "bg-amber-700/10 text-amber-900 border border-amber-800/20"
-                          )}>
-                            #{index + 1}
-                          </span>
-                          <span className="text-sm font-semibold text-gray-900">{student.name}</span>
-                        </div>
+                        <RankNameplate 
+                          rank={(index + 1) as 1 | 2 | 3} 
+                          name={student.name} 
+                          attendance={100 - index * 2} 
+                        />
                       ) : (
                         <div className="text-sm font-medium text-gray-900">{student.name}</div>
                       )}
@@ -121,7 +114,7 @@ export function ManageStudentsTable() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                       <button 
-                        onClick={() => setSelectedStudentForAnalytics({ id: student.id, name: student.name })}
+                        onClick={() => setSelectedStudentForAnalytics(student.name)}
                         className="inline-flex items-center justify-center p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
                         title="View Analytics"
                       >
@@ -186,7 +179,7 @@ export function ManageStudentsTable() {
                   <span className="text-xs text-gray-400 truncate max-w-[120px]">{student.email}</span>
                   <div className="flex space-x-1">
                     <button 
-                      onClick={() => setSelectedStudentForAnalytics({ id: student.id, name: student.name })}
+                      onClick={() => setSelectedStudentForAnalytics(student.name)}
                       className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors bg-gray-50"
                     >
                       <BarChart2 className="w-4 h-4" />
@@ -214,8 +207,7 @@ export function ManageStudentsTable() {
       <AnalyticsModal 
         isOpen={!!selectedStudentForAnalytics} 
         onClose={() => setSelectedStudentForAnalytics(null)} 
-        studentName={selectedStudentForAnalytics?.name || ""} 
-        studentId={selectedStudentForAnalytics?.id}
+        studentName={selectedStudentForAnalytics || ""} 
       />
       
       <AddStudentModal 

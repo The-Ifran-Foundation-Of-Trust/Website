@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { User, Settings, Mail, BookOpen, Loader2, AlertCircle } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { StudentSettingsModal } from "@/components/dashboard/StudentSettingsModal";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 
 export default function StudentInfoPage() {
@@ -28,18 +27,8 @@ export default function StudentInfoPage() {
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-6xl mx-auto space-y-8 p-8">
-        <div className="flex justify-between items-center mb-8">
-          <Skeleton className="h-12 w-64" />
-          <Skeleton className="h-10 w-32" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Skeleton className="h-32 w-full rounded-3xl" />
-          <Skeleton className="h-32 w-full rounded-3xl" />
-          <Skeleton className="h-32 w-full rounded-3xl" />
-          <Skeleton className="h-32 w-full rounded-3xl" />
-        </div>
-        <Skeleton className="h-96 w-full rounded-3xl" />
+      <div className="w-full h-full flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
       </div>
     );
   }

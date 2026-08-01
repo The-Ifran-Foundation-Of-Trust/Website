@@ -13,21 +13,7 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { useState, useEffect } from "react";
-<<<<<<< HEAD
-import { api } from "@/lib/api";
-
-const weeklyStatsData = [
-  { name: 'Mon', hours: 2.5 },
-  { name: 'Tue', hours: 3.8 },
-  { name: 'Wed', hours: 1.2 },
-  { name: 'Thu', hours: 4.5 },
-  { name: 'Fri', hours: 0 },
-  { name: 'Sat', hours: 5.2 },
-  { name: 'Sun', hours: 3.0 },
-];
-=======
 import { api, LibraryStats, Announcement } from "@/lib/api";
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
 
 export default function LibraryDashboardPage() {
   const [marked, setMarked] = useState(false);
@@ -36,21 +22,6 @@ export default function LibraryDashboardPage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
   useEffect(() => {
-<<<<<<< HEAD
-    // Check local storage for today's attendance in IST
-    const lastMarkedDate = api.getLibraryDate();
-    const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
-    
-    if (lastMarkedDate === todayIST) {
-      setMarked(true);
-    }
-  }, []);
-
-  const handleMarkAttendance = () => {
-    const todayIST = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata" });
-    api.setLibraryDate(todayIST);
-    setMarked(true);
-=======
     api.checkLibraryAttendance().then(data => setMarked(data.marked)).catch(console.error);
     api.getLibraryStats().then(data => setStats(data)).catch(console.error);
     api.getAnnouncements().then(data => setAnnouncements(data)).catch(console.error);
@@ -67,7 +38,6 @@ export default function LibraryDashboardPage() {
       console.error(err);
       alert("Failed to mark attendance.");
     }
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
   };
 
   return (
@@ -180,14 +150,6 @@ export default function LibraryDashboardPage() {
                     <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-<<<<<<< HEAD
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6b7280' }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6b7280' }} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                  formatter={(value) => [`${value ?? 0} hours`, 'Time']}
-=======
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis 
                   dataKey="name" 
@@ -211,7 +173,6 @@ export default function LibraryDashboardPage() {
                   strokeWidth={3}
                   fillOpacity={1} 
                   fill="url(#colorHours)" 
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
                 />
               </AreaChart>
             </ResponsiveContainer>

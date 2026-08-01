@@ -1,45 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-<<<<<<< HEAD
-=======
 
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
 import { api } from "@/lib/api";
 
 export default function ManageTeachersPage() {
   const [searchTerm, setSearchTerm] = useState("");
-<<<<<<< HEAD
-  const [teachers, setTeachers] = useState<Array<{ id: number; username: string; name: string; email: string; classes?: string[] }>>([]);
-  const [modalOpen, setModalOpen] = useState<string | null>(null);
-
-  const fetchTeachers = () => {
-    api.getAdminTeachers()
-      .then((res) => {
-        const formatted = res.map((t) => ({
-          id: t.id,
-          username: t.username,
-          name: t.name || t.username,
-          email: t.email || `${t.username}@tift.edu`,
-          classes: ["Faculty"],
-        }));
-        setTeachers(formatted);
-      })
-      .catch((err) => console.error("Failed to load teachers:", err));
-  };
-
-  useEffect(() => {
-    fetchTeachers();
-=======
   const [teachers, setTeachers] = useState<any[]>([]);
   const [modalOpen, setModalOpen] = useState<string | null>(null);
 
   useEffect(() => {
     api.getAdminTeachers().then(setTeachers).catch(console.error);
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
   }, []);
 
   const filtered = teachers.filter(s => {
@@ -47,20 +21,10 @@ export default function ManageTeachersPage() {
     return true;
   });
 
-<<<<<<< HEAD
-  const handleDelete = async (id: number) => {
-    try {
-      await api.deleteTeacher(id);
-      setTeachers(prev => prev.filter(t => t.id !== id));
-    } catch (err) {
-      console.error("Failed to delete teacher:", err);
-    }
-=======
   const handleDelete = (id: number) => {
     api.deleteTeacher(id).then(() => {
       setTeachers(prev => prev.filter(t => t.id !== id));
     }).catch(console.error);
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
   };
 
   return (
@@ -136,13 +100,8 @@ export default function ManageTeachersPage() {
                     <td className="py-4 px-6 text-gray-500">{teacher.email}</td>
                     <td className="py-4 px-6">
                       <div className="flex flex-wrap gap-1">
-<<<<<<< HEAD
-                        {(teacher.classes || []).map(c => (
-                          <span key={c} className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-100">
-=======
                         {(teacher.classes || ["N/A"]).map((c: string) => (
                           <span key={c} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700">
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
                             {c}
                           </span>
                         ))}
@@ -190,11 +149,7 @@ export default function ManageTeachersPage() {
                     <p className="text-sm text-gray-500 mb-2">@{teacher.username}</p>
                     <p className="text-xs text-gray-400 mb-3">{teacher.email}</p>
                     <div className="flex flex-wrap gap-1.5">
-<<<<<<< HEAD
-                      {(teacher.classes || []).map(c => (
-=======
                       {(teacher.classes || ["N/A"]).map((c: string) => (
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
                         <span key={c} className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-100">
                           {c}
                         </span>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight, Clock, Users, ArrowRight, ArrowLeft, TrendingUp } from "lucide-react";
 import { 
@@ -12,44 +11,26 @@ import {
   Tooltip, 
   ResponsiveContainer
 } from 'recharts';
-import { api } from "@/lib/api";
+
+const liveActivity = [
+  { id: 1, user: "Ahmed", action: "entered", time: "09:31 AM", date: "Today" },
+  { id: 2, user: "Anaya", action: "exited", time: "11:02 AM", date: "Today" },
+  { id: 3, user: "Rahul", action: "entered", time: "12:44 PM", date: "Today" },
+  { id: 4, user: "Sara", action: "entered", time: "01:15 PM", date: "Today" },
+  { id: 5, user: "Vikram", action: "exited", time: "02:30 PM", date: "Today" },
+];
+
+const weeklyData = [
+  { name: 'Mon', visits: 120 },
+  { name: 'Tue', visits: 135 },
+  { name: 'Wed', visits: 150 },
+  { name: 'Thu', visits: 125 },
+  { name: 'Fri', visits: 180 },
+  { name: 'Sat', visits: 210 },
+  { name: 'Sun', visits: 190 },
+];
 
 export default function LibraryAttendancePage() {
-  const [stats, setStats] = useState({
-    todayVisits: 45,
-    weeklyVisits: 1110,
-    liveActivity: [
-      { id: 1, user: "Ahmed", action: "entered", time: "09:31 AM", date: "Today" },
-      { id: 2, user: "Anaya", action: "exited", time: "11:02 AM", date: "Today" },
-      { id: 3, user: "Rahul", action: "entered", time: "12:44 PM", date: "Today" },
-      { id: 4, user: "Sara", action: "entered", time: "01:15 PM", date: "Today" },
-    ],
-    weeklyData: [
-      { name: 'Mon', visits: 120 },
-      { name: 'Tue', visits: 135 },
-      { name: 'Wed', visits: 150 },
-      { name: 'Thu', visits: 125 },
-      { name: 'Fri', visits: 180 },
-      { name: 'Sat', visits: 210 },
-      { name: 'Sun', visits: 190 },
-    ],
-  });
-
-  useEffect(() => {
-    api.getAdminLibraryAttendance()
-      .then((res) => {
-        if (res) {
-          setStats({
-            todayVisits: res.todayVisits || 45,
-            weeklyVisits: res.weeklyVisits || 1110,
-            liveActivity: res.liveActivity && res.liveActivity.length > 0 ? res.liveActivity : stats.liveActivity,
-            weeklyData: res.weeklyData && res.weeklyData.length > 0 ? res.weeklyData : stats.weeklyData,
-          });
-        }
-      })
-      .catch((err) => console.error("Failed to load admin library attendance:", err));
-  }, []);
-
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-12">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -80,11 +61,11 @@ export default function LibraryAttendancePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-center">
               <span className="text-sm font-medium text-gray-500">Today's Visits</span>
-              <span className="text-2xl font-bold text-gray-900 mt-1">{stats.todayVisits}</span>
+              <span className="text-2xl font-bold text-gray-900 mt-1">45</span>
             </div>
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-center">
               <span className="text-sm font-medium text-gray-500">Weekly Visits</span>
-              <span className="text-2xl font-bold text-gray-900 mt-1">{stats.weeklyVisits}</span>
+              <span className="text-2xl font-bold text-gray-900 mt-1">1,110</span>
             </div>
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-center">
               <span className="text-sm font-medium text-gray-500">Peak Hour</span>
@@ -104,7 +85,7 @@ export default function LibraryAttendancePage() {
             </h3>
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={stats.weeklyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <AreaChart data={weeklyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorVisits2" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3}/>
@@ -140,7 +121,7 @@ export default function LibraryAttendancePage() {
           </div>
           <div className="p-4 flex-1 overflow-y-auto">
             <div className="space-y-4">
-              {stats.liveActivity.map((act) => (
+              {liveActivity.map((act) => (
                 <div key={act.id} className="flex items-start space-x-3 p-3 rounded-xl hover:bg-gray-50 transition-colors">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ${
                     act.action === "entered" ? "bg-emerald-100 text-emerald-600" : "bg-amber-100 text-amber-600"

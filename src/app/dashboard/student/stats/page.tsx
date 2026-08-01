@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { Image as ImageIcon, Loader2 } from "lucide-react";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 
 export default function StudentStatsPage() {
@@ -84,18 +83,6 @@ export default function StudentStatsPage() {
           </div>
           <div className="mt-4 md:mt-0 flex gap-8 text-right">
             <div>
-<<<<<<< HEAD
-              <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold">Student Name</p>
-              <p className="text-gray-900 font-medium">Rohan Sharma</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold">Class</p>
-              <p className="text-gray-900 font-medium">Class IX</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold">Attendance</p>
-              <p className="text-emerald-600 font-bold">85%</p>
-=======
               <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Student Name</p>
               <p className="text-gray-900 font-medium">{studentInfo?.name || "..."}</p>
             </div>
@@ -106,7 +93,6 @@ export default function StudentStatsPage() {
             <div>
               <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Attendance</p>
               <p className="text-emerald-600 font-bold">{studentInfo?.attendancePercentage || 0}%</p>
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
             </div>
           </div>
         </div>
@@ -114,14 +100,13 @@ export default function StudentStatsPage() {
         {/* Calendar Grid */}
         <div className="relative z-10 flex-1 p-4 md:p-8">
           {isLoading ? (
-            <div className="w-full h-full flex flex-col space-y-4 p-8">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-64 w-full" />
+            <div className="w-full h-full flex items-center justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
             </div>
           ) : (
             <div className="grid grid-cols-7 gap-2 md:gap-4">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-                <div key={day} className="text-center text-[10px] md:text-xs font-bold text-gray-600 uppercase tracking-widest mb-1 md:mb-2 truncate">
+                <div key={day} className="text-center text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-widest mb-1 md:mb-2 truncate">
                   {day.charAt(0)}<span className="hidden sm:inline">{day.slice(1)}</span>
                 </div>
               ))}
@@ -144,13 +129,13 @@ export default function StudentStatsPage() {
                   <span className={`text-sm md:text-lg font-bold ${
                     data.status === 'present' ? 'text-emerald-600' :
                     data.status === 'absent' ? 'text-orange-600' :
-                    data.status === 'future' ? 'text-gray-500' : 'text-gray-600'
+                    data.status === 'future' ? 'text-gray-300' : 'text-gray-400'
                   }`}>
                     {data.day}
                   </span>
                   
                   {data.status === 'holiday' && (
-                    <span className="hidden sm:block text-[10px] font-bold text-gray-600 uppercase tracking-wider mt-1">Holiday</span>
+                    <span className="hidden sm:block text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1">Holiday</span>
                   )}
                   {data.status === 'present' && (
                     <span className="hidden sm:block text-[10px] font-bold text-emerald-600 uppercase tracking-wider mt-1">Present</span>

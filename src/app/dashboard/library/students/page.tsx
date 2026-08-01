@@ -1,23 +1,5 @@
 "use client";
 
-<<<<<<< HEAD
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, BarChart2, Award, User, Search } from "lucide-react";
-import { api } from "@/lib/api";
-
-export default function LibraryStudentsPage() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [peers, setPeers] = useState<Array<{ id: number; name: string; username: string; rank: number; streak: string; hours: number }>>([]);
-
-  useEffect(() => {
-    api.getLibraryLeaderboard()
-      .then(setPeers)
-      .catch((err) => console.error("Failed to load library leaderboard:", err));
-  }, []);
-
-  const filtered = peers.filter(p => 
-=======
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, Award, User, Search, Loader2 } from "lucide-react";
@@ -50,7 +32,6 @@ export default function LibraryStudentsPage() {
   }, []);
 
   const filtered = students.filter(p => 
->>>>>>> 638f579d2de093283737eb766929841a0eefb986
     searchTerm === "" || 
     p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
     p.username.toLowerCase().includes(searchTerm.toLowerCase())
