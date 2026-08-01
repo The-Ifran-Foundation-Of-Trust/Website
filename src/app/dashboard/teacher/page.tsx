@@ -6,7 +6,7 @@ import { api, Student } from "@/lib/api";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { AlertOctagon, X, CheckCircle, AlertCircle, Calendar } from "lucide-react";
+import { AlertOctagon, X, CheckCircle, AlertCircle, Clock } from "lucide-react";
 
 export default function TeacherDashboard() {
   const [totalStudents, setTotalStudents] = useState<number | null>(null);
@@ -41,9 +41,45 @@ export default function TeacherDashboard() {
     classes: [] as string[],
     reason: "",
   });
+  
+  const [cooldownRemaining, setCooldownRemaining] = useState<number | null>(null);
+  const [cancelledDates, setCancelledDates] = useState<string[]>([]);
 
   // Using hardcoded classes for now, or could fetch from profile
   const AVAILABLE_CLASSES = ["Class VI", "Class IX", "Class XI"];
+
+  useEffect(() => {
+    // Check cooldown on mount
+    const lastCancelTime = localStorage.getItem("lastClassOffTime");
+    const storedCancelledDates = localStorage.getItem("cancelledDates");
+    
+    if (storedCancelledDates) {
+      setCancelledDates(JSON.parse(storedCancelledDates));
+    }
+
+    if (lastCancelTime) {
+      const timePassed = Date.now() - parseInt(lastCancelTime);
+      const fiveMinutes = 5 * 60 * 1000;
+      if (timePassed < fiveMinutes) {
+        setCooldownRemaining(Math.ceil((fiveMinutes - timePassed) / 1000));
+      }
+    }
+
+    const timer = setInterval(() => {
+      setCooldownRemaining(prev => {
+        if (prev === null || prev <= 0) return null;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatCooldown = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
 
   const showToast = (message: string, type: "success" | "error") => {
     setToast({ message, type });
@@ -65,11 +101,31 @@ export default function TeacherDashboard() {
       return;
     }
     
+    if (cancelledDates.includes(classOffData.date)) {
+      showToast("You have already cancelled class for this date.", "error");
+      return;
+    }
+
+    if (cooldownRemaining !== null && cooldownRemaining > 0) {
+      showToast("Please wait for the cooldown timer.", "error");
+      return;
+    }
+    
     setClassOffLoading(true);
     try {
       await api.declareClassOff(classOffData.date, classOffData.classes);
       setShowClassOffModal(false);
       showToast("Students have been notified via Email.", "success");
+      
+      // Update local storage guards
+      const now = Date.now();
+      localStorage.setItem("lastClassOffTime", now.toString());
+      setCooldownRemaining(5 * 60); // 5 minutes
+
+      const newCancelledDates = [...cancelledDates, classOffData.date];
+      setCancelledDates(newCancelledDates);
+      localStorage.setItem("cancelledDates", JSON.stringify(newCancelledDates));
+
       // Reset form
       setClassOffData({
         date: new Date().toISOString().split('T')[0],
@@ -145,6 +201,7 @@ export default function TeacherDashboard() {
                     value={classOffData.date}
                     onChange={(e) => setClassOffData({...classOffData, date: e.target.value})}
                     min={new Date().toISOString().split('T')[0]}
+                    error={cancelledDates.includes(classOffData.date) ? "Class already cancelled on this date" : undefined}
                   />
                 </div>
 
@@ -218,9 +275,14 @@ export default function TeacherDashboard() {
         >
           <Button 
             onClick={() => setShowClassOffModal(true)} 
-            className="bg-white border-2 border-red-100 text-red-600 hover:bg-red-50 hover:border-red-200 shadow-sm rounded-xl py-6 px-6 font-semibold transition-all"
+            disabled={cooldownRemaining !== null && cooldownRemaining > 0}
+            className="bg-white border-2 border-red-100 text-red-600 hover:bg-red-50 hover:border-red-200 shadow-sm rounded-xl py-6 px-6 font-semibold transition-all disabled:opacity-50 disabled:bg-slate-50 disabled:border-slate-200 disabled:text-slate-400"
           >
-            <AlertOctagon className="w-5 h-5 mr-2" /> Cancel Class Today
+            {cooldownRemaining !== null && cooldownRemaining > 0 ? (
+              <><Clock className="w-5 h-5 mr-2" /> Wait {formatCooldown(cooldownRemaining)}</>
+            ) : (
+              <><AlertOctagon className="w-5 h-5 mr-2" /> Cancel Class Today</>
+            )}
           </Button>
         </motion.div>
       </div>
