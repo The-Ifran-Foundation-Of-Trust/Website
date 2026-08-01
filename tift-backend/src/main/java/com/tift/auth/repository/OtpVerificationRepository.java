@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface OtpVerificationRepository extends JpaRepository<OtpVerification, Long> {
+public interface OtpVerificationRepository extends JpaRepository<OtpVerification, Integer> {
     Optional<OtpVerification> findByEmail(String email);
     Optional<OtpVerification> findByEmailAndVerifiedTrue(String email);
 }

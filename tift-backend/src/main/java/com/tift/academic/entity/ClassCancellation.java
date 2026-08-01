@@ -15,7 +15,7 @@ public class ClassCancellation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     @Column(nullable = false)
     private String className;
@@ -42,8 +42,8 @@ public class ClassCancellation {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
     public String getClassName() { return className; }
     public void setClassName(String className) { this.className = className; }

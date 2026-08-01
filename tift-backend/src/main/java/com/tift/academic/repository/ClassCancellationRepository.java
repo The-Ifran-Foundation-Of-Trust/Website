@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ClassCancellationRepository extends JpaRepository<ClassCancellation, Long> {
+public interface ClassCancellationRepository extends JpaRepository<ClassCancellation, Integer> {
 
     Optional<ClassCancellation> findByClassNameAndCancellationDate(String className, LocalDate cancellationDate);
 
