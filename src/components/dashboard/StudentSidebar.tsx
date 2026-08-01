@@ -12,7 +12,9 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  ArrowLeft
+  ArrowLeft,
+  BookOpen,
+  Megaphone
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -21,6 +23,7 @@ const NAV_ITEMS = [
   { name: "General", icon: LayoutDashboard, href: "/dashboard/student" },
   { name: "Your Information", icon: User, href: "/dashboard/student/info" },
   { name: "Image Stats", icon: ImageIcon, href: "/dashboard/student/stats" },
+  { name: "My Profile", icon: User, href: "/dashboard/student/profile" },
 ];
 
 export function StudentSidebar() {

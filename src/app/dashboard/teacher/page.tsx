@@ -7,6 +7,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { AlertOctagon, X, CheckCircle, AlertCircle, Clock } from "lucide-react";
+import { StudentApprovalsPanel } from "@/components/dashboard/StudentApprovalsPanel";
 
 export default function TeacherDashboard() {
   const [totalStudents, setTotalStudents] = useState<number | null>(null);
@@ -365,6 +366,17 @@ export default function TeacherDashboard() {
             </div>
           )}
         </div>
+      </motion.div>
+
+      {/* Student Approvals Panel */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-20px" }}
+        transition={{ delay: 0.3 }}
+        className="mt-8"
+      >
+        <StudentApprovalsPanel />
       </motion.div>
     </div>
   );

@@ -11,12 +11,14 @@ import {
   Users,
   LogOut, 
   ArrowLeft,
-  BookOpen
+  BookOpen,
+  User
 } from "lucide-react";
 
 const navItems = [
   { name: "General", href: "/dashboard/library", icon: LayoutDashboard },
   { name: "Students", href: "/dashboard/library/students", icon: Users },
+  { name: "My Profile", href: "/dashboard/library/profile", icon: User },
 ];
 
 export function LibrarySidebar() {

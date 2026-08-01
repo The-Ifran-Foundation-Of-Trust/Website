@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
+import { ChangePasswordPanel } from "@/components/dashboard/ChangePasswordPanel";
 
 export default function TeacherProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -253,6 +254,9 @@ export default function TeacherProfilePage() {
           </div>
         </div>
       </motion.div>
+
+      {/* Password Settings */}
+      <ChangePasswordPanel />
     </div>
   );
 }
