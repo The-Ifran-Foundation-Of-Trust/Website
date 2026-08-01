@@ -7,6 +7,20 @@ on:
     branches: [ main, master, backend, aftab ]
 
 jobs:
+  security-scan:
+    name: Security & Secret Leak Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks Secret Scanner
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   frontend-ci:
     name: Frontend (Next.js) CI
     runs-on: ubuntu-latest
@@ -37,7 +51,7 @@ jobs:
 
       - name: Generate Dynamic Frontend Markdown Report
         if: always()
-        run: node scripts/generate-frontend-report.js
+        run: node .github/scripts/generate-frontend-report.js
 
       - name: Output Real-Time Frontend Report to CI Summary
         if: always()
@@ -62,8 +76,8 @@ jobs:
         with:
           node-version: '20.x'
 
-      - name: Verify Prisma Schema Mirrored to JPA Entities & Generate Report
-        run: node scripts/verify-prisma-jpa-sync.js
+      - name: Verify Prisma Schema Mirrored to JPA Entities & Data Types
+        run: node .github/scripts/verify-prisma-jpa-sync.js
 
       - name: Output Real-Time Schema Sync Report to CI Summary
         if: always()
@@ -72,8 +86,15 @@ jobs:
       - name: Grant Execute Permission for Maven Wrapper
         run: chmod +x ./tift-backend/mvnw
 
-      - name: Run Backend Tests
-        run: ./tift-backend/mvnw -f ./tift-backend/pom.xml test -Dspring.profiles.active=test
+      - name: Run Backend Tests & JaCoCo Coverage Report
+        run: ./tift-backend/mvnw -f ./tift-backend/pom.xml test jacoco:report -Dspring.profiles.active=test
+
+      - name: Upload JaCoCo Coverage Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: tift-backend/target/site/jacoco/
 
       - name: Publish Test Report (JUnit Annotations)
         uses: dorny/test-reporter@v1

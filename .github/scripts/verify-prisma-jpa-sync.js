@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 const prismaSchemaPath = path.join(rootDir, 'prisma', 'schema.prisma');
 const javaSourcePath = path.join(rootDir, 'tift-backend', 'src', 'main', 'java', 'com', 'tift');
 const reportOutputDir = path.join(rootDir, 'tift-backend', 'target');

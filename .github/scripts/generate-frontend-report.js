@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 const reportOutputDir = path.join(rootDir, 'target');
 
 let markdownReport = `## 🎨 Frontend CI Verification Report\n\n`;
