@@ -33,6 +33,15 @@ public class AuthServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private com.tift.auth.repository.OtpVerificationRepository otpVerificationRepository;
+
+    @Mock
+    private com.tift.auth.repository.PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @Mock
+    private com.tift.auth.service.EmailService emailService;
+
     @InjectMocks
     private AuthService authService;
 
@@ -88,6 +97,70 @@ public class AuthServiceTest {
         localUser.setRole("STUDENT"); // DB role differs from requested role
 
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(localUser));
+        when(passwordEncoder.matches("rawPassword", "encodedPassword")).thenReturn(true);
+
+        assertThrows(BadCredentialsException.class, () -> authService.authenticate(loginRequest));
+    }
+
+    @Test
+    void requestOtp_Success() {
+        when(otpVerificationRepository.findByEmail("test@tift.edu")).thenReturn(Optional.empty());
+
+        authService.requestOtp("test@tift.edu");
+
+        verify(otpVerificationRepository).save(any(com.tift.auth.entity.OtpVerification.class));
+        verify(emailService).sendOtpEmail(eq("test@tift.edu"), anyString());
+    }
+
+    @Test
+    void verifyOtp_Success() {
+        com.tift.auth.entity.OtpVerification otp = new com.tift.auth.entity.OtpVerification("test@tift.edu", "123456", java.time.LocalDateTime.now().plusMinutes(5));
+        when(otpVerificationRepository.findByEmail("test@tift.edu")).thenReturn(Optional.of(otp));
+
+        authService.verifyOtp("test@tift.edu", "123456");
+
+        assertTrue(otp.isVerified());
+        verify(otpVerificationRepository).save(otp);
+    }
+
+    @Test
+    void verifyOtp_InvalidCode_ThrowsIllegalArgument() {
+        com.tift.auth.entity.OtpVerification otp = new com.tift.auth.entity.OtpVerification("test@tift.edu", "123456", java.time.LocalDateTime.now().plusMinutes(5));
+        when(otpVerificationRepository.findByEmail("test@tift.edu")).thenReturn(Optional.of(otp));
+
+        assertThrows(IllegalArgumentException.class, () -> authService.verifyOtp("test@tift.edu", "654321"));
+    }
+
+    @Test
+    void forgotPassword_Success() {
+        when(userRepository.findByEmail("test@tift.edu")).thenReturn(Optional.of(mockUser));
+        when(passwordResetTokenRepository.findByEmail("test@tift.edu")).thenReturn(Optional.empty());
+
+        authService.forgotPassword("test@tift.edu");
+
+        verify(passwordResetTokenRepository).save(any(com.tift.auth.entity.PasswordResetToken.class));
+        verify(emailService).sendPasswordResetEmail(eq("test@tift.edu"), anyString());
+    }
+
+    @Test
+    void resetPassword_Success() {
+        com.tift.auth.entity.PasswordResetToken prt = new com.tift.auth.entity.PasswordResetToken("test@tift.edu", "token123", java.time.LocalDateTime.now().plusMinutes(10));
+        when(passwordResetTokenRepository.findByToken("token123")).thenReturn(Optional.of(prt));
+        when(userRepository.findByEmail("test@tift.edu")).thenReturn(Optional.of(mockUser));
+        when(passwordEncoder.encode("newPassword123")).thenReturn("encodedNewPassword");
+
+        authService.resetPassword("token123", "newPassword123");
+
+        assertTrue(prt.isUsed());
+        assertEquals("encodedNewPassword", mockUser.getPassword());
+        verify(userRepository).save(mockUser);
+        verify(passwordResetTokenRepository).save(prt);
+    }
+
+    @Test
+    void authenticate_DeactivatedUser_ThrowsBadCredentialsException() {
+        mockUser.setActive(false);
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(mockUser));
         when(passwordEncoder.matches("rawPassword", "encodedPassword")).thenReturn(true);
 
         assertThrows(BadCredentialsException.class, () -> authService.authenticate(loginRequest));

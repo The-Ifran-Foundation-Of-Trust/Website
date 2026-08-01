@@ -130,4 +130,31 @@ class AttendanceServiceTest {
         assertEquals(2, analytics.getLongestStreak());
         assertEquals(2, analytics.getTotalAttended());
     }
+
+    @Test
+    @DisplayName("getStudentAnalytics - student not found throws EntityNotFoundException")
+    void getStudentAnalytics_NotFound_ThrowsEntityNotFoundException() {
+        when(studentRepository.findById(999)).thenReturn(Optional.empty());
+
+        assertThrows(EntityNotFoundException.class, () -> attendanceService.getStudentAnalytics(999));
+    }
+
+    @Test
+    @DisplayName("getCalendarDtoForStudent - returns monthly calendar breakdown")
+    void getCalendarDtoForStudent_Success() {
+        mockStudent.setUsername("student1");
+        LocalDate today = LocalDate.now();
+        LocalDate start = today.withDayOfMonth(1);
+
+        AttendanceRecordEntity record = new AttendanceRecordEntity(mockStudent, today, "PRESENT", null);
+
+        when(studentRepository.findByUsername("student1")).thenReturn(Optional.of(mockStudent));
+        when(attendanceRecordRepository.findByStudentIdAndDateBetween(mockStudent.getId(), start, today))
+                .thenReturn(List.of(record));
+
+        List<Map<String, Object>> calendar = attendanceService.getCalendarDtoForStudent("student1", start, today);
+
+        assertNotNull(calendar);
+        assertFalse(calendar.isEmpty());
+    }
 }

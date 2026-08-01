@@ -33,6 +33,9 @@ public class AdminVerificationServiceTest {
     @Mock
     private StudentRepository studentRepository;
 
+    @Mock
+    private com.tift.auth.service.EmailService emailService;
+
     @InjectMocks
     private AdminVerificationService adminVerificationService;
 
