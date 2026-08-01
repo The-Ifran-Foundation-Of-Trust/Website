@@ -11,9 +11,10 @@ interface StudentPanelProps {
   onBack: () => void;
   onLoginSuccess: () => void;
   onRegister: () => void;
+  onForgotPassword?: () => void;
 }
 
-export function StudentPanel({ onBack, onLoginSuccess, onRegister }: StudentPanelProps) {
+export function StudentPanel({ onBack, onLoginSuccess, onRegister, onForgotPassword }: StudentPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -98,10 +99,11 @@ export function StudentPanel({ onBack, onLoginSuccess, onRegister }: StudentPane
         <Input
           id="student-email"
           name="email"
-          label="Email address (Optional)"
+          label="Email Address"
           placeholder="student@tift.edu"
           type="email"
           autoComplete="email"
+          required
           disabled={isLoading}
         />
 
@@ -115,6 +117,7 @@ export function StudentPanel({ onBack, onLoginSuccess, onRegister }: StudentPane
             </label>
             <button
               type="button"
+              onClick={onForgotPassword}
               className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
             >
               Forgot password?

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ArrowLeft, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { OTPModal } from "./OTPModal";
 
 interface RegistrationPanelProps {
   onBack: () => void;
@@ -16,11 +17,37 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  
+  // OTP State
+  const [showOtp, setShowOtp] = useState(false);
+  const [registrationEmail, setRegistrationEmail] = useState("");
+  
+  // Custom Captcha State
+  const [num1, setNum1] = useState(0);
+  const [num2, setNum2] = useState(0);
+  const [captchaInput, setCaptchaInput] = useState("");
+
+  const generateCaptcha = () => {
+    setNum1(Math.floor(Math.random() * 10) + 1); // 1-10
+    setNum2(Math.floor(Math.random() * 10) + 1); // 1-10
+  };
+
+  useEffect(() => {
+    generateCaptcha();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
+
+    if (captchaInput !== (num1 + num2).toString()) {
+      setError("Incorrect security puzzle answer. Are you a robot?");
+      generateCaptcha();
+      setCaptchaInput("");
+      setIsLoading(false);
+      return;
+    }
 
     const formData = new FormData(e.currentTarget);
     const password = formData.get("password") as string;
@@ -46,19 +73,57 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
     };
 
     try {
-      const response = role === "teacher" 
-        ? await api.submitTeacherRegistration(data)
-        : await api.submitLibraryStudentRegistration(data);
-        
-      if (response.success) {
-        setIsSuccess(true);
-      } else {
-        setError(response.message || "Failed to submit registration.");
-      }
+      // Typically, you'd send a request here that only sends the OTP
+      // For now, we simulate sending the OTP to the provided email
+      // We'll submit the actual registration after OTP is verified.
+      
+      setRegistrationEmail(data.email);
+      setShowOtp(true);
+      
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (otp: string): Promise<boolean> => {
+    try {
+      // 1. Verify OTP with Backend
+      const verifyRes = await api.verifyOtp(registrationEmail, otp);
+      
+      if (!verifyRes.ok) {
+        return false; // Tells the modal to show an error
+      }
+
+      // 2. Actually submit the registration now that email is verified
+      const formElement = document.querySelector('form') as HTMLFormElement;
+      if (!formElement) return false;
+      const formData = new FormData(formElement);
+      
+      const data = {
+        name: formData.get("fullName") as string,
+        username: formData.get("username") as string,
+        email: formData.get("email") as string,
+        password: formData.get("password") as string,
+      };
+
+      const response = role === "teacher" 
+        ? await api.submitTeacherRegistration(data)
+        : await api.submitLibraryStudentRegistration(data);
+
+      if (response.success) {
+        setShowOtp(false);
+        setIsSuccess(true);
+        return true;
+      } else {
+        setError(response.message || "Failed to submit registration after verification.");
+        setShowOtp(false);
+        return false;
+      }
+    } catch (err) {
+      console.error(err);
+      return false;
     }
   };
 
@@ -104,6 +169,14 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
 
   return (
     <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14 overflow-y-auto custom-scrollbar py-12">
+      <OTPModal
+        isOpen={showOtp}
+        email={registrationEmail}
+        onClose={() => setShowOtp(false)}
+        onVerify={handleVerifyOtp}
+        onResend={() => alert("OTP Resent!")}
+      />
+
       {/* Back button */}
       <motion.div
         initial={{ opacity: 0, x: -10 }}
@@ -202,7 +275,25 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
           />
         </div>
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {/* Custom Captcha */}
+        <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-4">
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Human Verification</p>
+            <p className="text-xs text-slate-500">What is {num1} + {num2}?</p>
+          </div>
+          <div className="w-24">
+            <Input 
+              value={captchaInput}
+              onChange={(e) => setCaptchaInput(e.target.value)}
+              placeholder="?"
+              required
+              disabled={isLoading}
+              className="text-center font-bold"
+            />
+          </div>
+        </div>
+
+        {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
 
         <div className="pt-2 pb-8">
           <Button
