@@ -14,6 +14,7 @@ model User {
   password  String
   role      String
   email     String?
+  active    Boolean  @default(true)
   createdAt DateTime @default(now())
 
   @@index([username])
@@ -68,14 +69,15 @@ model EnrollmentApplication {
 }
 
 model VerificationRequest {
-  id        Int      @id @default(autoincrement())
-  name      String
-  username  String   @unique
-  email     String   @unique
-  password  String
-  role      String   // "TEACHER", "LIBRARY_STUDENT"
-  status    String   // "pending", "approved", "rejected"
-  createdAt DateTime @default(now())
+  id             Int      @id @default(autoincrement())
+  name           String
+  username       String   @unique
+  email          String   @unique
+  password       String
+  role           String   // "TEACHER", "LIBRARY_STUDENT", :LIBRARY_Staff", "STUDENT"
+  requestedClass String?
+  status         String   // "pending", "approved", "rejected"
+  createdAt      DateTime @default(now())
 
   // Compound index for administrative queues
   @@index([status, role])
@@ -104,4 +106,37 @@ model Announcement {
 
   // Descending index for sorting news feeds
   @@index([createdAt(sort: Desc)])
+}
+
+model ClassCancellation {
+  id          Int      @id @default(autoincrement())
+  className   String   @map("class_name")
+  date        DateTime @db.Date
+  cancelledBy String   @map("cancelled_by")
+  reason      String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([className, date], name: "uc_class_date")
+  @@map("class_cancellations")
+}
+
+model OtpVerification {
+  id        Int      @id @default(autoincrement())
+  email     String
+  otp       String
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("otp_verifications")
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  email     String
+  token     String   @unique
+  used      Boolean  @default(false)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("password_resets")
 }
