@@ -2,9 +2,9 @@ name: TIFT CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, master, backend ]
+    branches: [ main, master, backend, aftab ]
   pull_request:
-    branches: [ main, master, backend ]
+    branches: [ main, master, backend, aftab ]
 
 jobs:
   frontend-ci:
