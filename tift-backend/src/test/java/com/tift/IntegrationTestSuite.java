@@ -64,6 +64,15 @@ public class IntegrationTestSuite {
     private UserRepository userRepository;
 
     @Autowired
+    private com.tift.auth.repository.OtpVerificationRepository otpVerificationRepository;
+
+    @Autowired
+    private com.tift.auth.repository.PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+    @Autowired
     private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     /**
@@ -71,9 +80,9 @@ public class IntegrationTestSuite {
      * Called both before AND after each test to ensure a clean slate regardless of prior failures.
      */
     void cleanDatabase() {
-        try {
+        try (java.sql.Connection conn = jdbcTemplate.getDataSource().getConnection()) {
             org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
-                    jdbcTemplate.getDataSource().getConnection(),
+                    conn,
                     new org.springframework.core.io.ClassPathResource("cleanup.sql")
             );
         } catch (Exception e) {
@@ -242,6 +251,9 @@ public class IntegrationTestSuite {
     @DisplayName("POST /api/v1/student/change-password - Success")
     @WithMockUser(username = "student_1", roles = {"STUDENT"})
     void changePassword_SuccessForStudent() throws Exception {
+        com.tift.auth.entity.User user = new com.tift.auth.entity.User("student_1", passwordEncoder.encode("oldPass123"), "STUDENT", "student_1@tift.edu");
+        userRepository.save(user);
+
         Map<String, String> body = new HashMap<>();
         body.put("currentPassword", "oldPass123");
         body.put("newPassword", "newPass123");
@@ -249,7 +261,7 @@ public class IntegrationTestSuite {
         mockMvc.perform(post("/api/v1/student/change-password")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)))
-                .andExpect(status().is(404)); // user not seeded, so 404 is expected
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -265,8 +277,16 @@ public class IntegrationTestSuite {
     @DisplayName("GET /api/v1/student/dashboard/stats - returns 200")
     @WithMockUser(username = "student_1", roles = {"STUDENT"})
     void getStudentDashboardStats_Success() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("01");
+        student.setName("Student One");
+        student.setUsername("student_1");
+        student.setEmail("student_1@tift.edu");
+        student.setClassName("10-A");
+        studentRepository.save(student);
+
         mockMvc.perform(get("/api/v1/student/dashboard/stats"))
-                .andExpect(status().is(404)); // user not seeded, so 404 is expected
+                .andExpect(status().isOk());
     }
 
     // =====================================================================
@@ -378,7 +398,7 @@ public class IntegrationTestSuite {
     @Test
     @DisplayName("GET /api/v1/student/attendance/calendar - Student fetches attendance calendar")
     @WithMockUser(username = "student_1", roles = {"STUDENT"})
-    void getStudentAttendanceCalendar_Success() throws Exception {
+    void getStudentAttendanceCalendar_BasicSuccess() throws Exception {
         com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
         student.setName("Student 1");
         student.setUsername("student_1");
@@ -388,6 +408,405 @@ public class IntegrationTestSuite {
 
         mockMvc.perform(get("/api/v1/student/attendance/calendar"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/auth/register/library - Assigns LIBRARY_STUDENT role strictly")
+    void registerLibrary_AssignsLibraryStudentRole() throws Exception {
+        com.tift.auth.entity.OtpVerification otp = new com.tift.auth.entity.OtpVerification("libstudent1@tift.edu", "123456", LocalDate.now().plusDays(1).atStartOfDay());
+        otp.setVerified(true);
+        otpVerificationRepository.save(otp);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("name", "Library Student Test");
+        body.put("username", "libstudent1");
+        body.put("email", "libstudent1@tift.edu");
+        body.put("password", "password123");
+        body.put("role", "LIBRARY_STAFF"); // Attempt role spoofing
+
+        mockMvc.perform(post("/api/v1/auth/register/library")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        var req = registrationRequestRepository.findByUsername("libstudent1");
+        org.junit.jupiter.api.Assertions.assertTrue(req.isPresent());
+        org.junit.jupiter.api.Assertions.assertEquals("LIBRARY_STUDENT", req.get().getRole());
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/auth/register/student - Duplicate Email Returns Clean HTTP 400 JSON")
+    void register_DuplicateEmail_ReturnsCleanHttp400Json() throws Exception {
+        com.tift.auth.entity.User existingUser = new com.tift.auth.entity.User("existinguser", "password123", "STUDENT", "existing@tift.edu");
+        userRepository.save(existingUser);
+
+        com.tift.auth.entity.OtpVerification otp = new com.tift.auth.entity.OtpVerification("existing@tift.edu", "123456", LocalDate.now().plusDays(1).atStartOfDay());
+        otp.setVerified(true);
+        otpVerificationRepository.save(otp);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("name", "New Student");
+        body.put("username", "newstudent");
+        body.put("email", "existing@tift.edu");
+        body.put("password", "password123");
+        body.put("requestedClass", "10-A");
+
+        mockMvc.perform(post("/api/v1/auth/register/student")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Email address already registered"));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/auth/request-otp & /verify-otp - Complete OTP Flow")
+    void requestOtp_And_verifyOtp_CompleteFlow() throws Exception {
+        Map<String, String> reqBody = Map.of("email", "otpuser@tift.edu");
+        mockMvc.perform(post("/api/v1/auth/request-otp")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(reqBody)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        var otpOpt = otpVerificationRepository.findByEmail("otpuser@tift.edu");
+        org.junit.jupiter.api.Assertions.assertTrue(otpOpt.isPresent());
+        String code = otpOpt.get().getOtpCode();
+
+        Map<String, String> verifyBody = Map.of("email", "otpuser@tift.edu", "otp", code);
+        mockMvc.perform(post("/api/v1/auth/verify-otp")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(verifyBody)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        var verifiedOtp = otpVerificationRepository.findByEmailAndVerifiedTrue("otpuser@tift.edu");
+        org.junit.jupiter.api.Assertions.assertTrue(verifiedOtp.isPresent());
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/auth/forgot-password & /reset-password - Complete Password Reset Flow")
+    void forgotPassword_And_resetPassword_CompleteFlow() throws Exception {
+        com.tift.auth.entity.User user = new com.tift.auth.entity.User("resetuser", "oldPassword123", "STUDENT", "resetuser@tift.edu");
+        userRepository.save(user);
+
+        Map<String, String> forgotBody = Map.of("email", "resetuser@tift.edu");
+        mockMvc.perform(post("/api/v1/auth/forgot-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(forgotBody)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        var tokenOpt = passwordResetTokenRepository.findByEmail("resetuser@tift.edu");
+        org.junit.jupiter.api.Assertions.assertTrue(tokenOpt.isPresent());
+        String token = tokenOpt.get().getToken();
+
+        Map<String, String> resetBody = Map.of("token", token, "newPassword", "newSecretPassword123");
+        mockMvc.perform(post("/api/v1/auth/reset-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(resetBody)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/teacher/class-off - Duplicate Declaration Returns Clean HTTP 400 JSON")
+    @org.springframework.security.test.context.support.WithMockUser(username = "teacher1", roles = {"TEACHER"})
+    void declareClassOff_DuplicateCheck_ReturnsCleanHttp400() throws Exception {
+        Map<String, Object> body = Map.of(
+                "className", "10-A",
+                "cancellationDate", LocalDate.now().toString(),
+                "reason", "Teacher unwell"
+        );
+
+        // First call - success
+        mockMvc.perform(post("/api/v1/teacher/class-off")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // Duplicate call - returns HTTP 400 with clean JSON ErrorResponse
+        mockMvc.perform(post("/api/v1/teacher/class-off")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Class cancellation already declared for class 10-A on " + LocalDate.now()));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/auth/login - Deactivated User Returns HTTP 401 Unauthorized")
+    void login_DeactivatedUser_ReturnsHttp401() throws Exception {
+        com.tift.auth.entity.User deactivated = new com.tift.auth.entity.User("deactivatedteacher", passwordEncoder.encode("password123"), "TEACHER", "deactivated@tift.edu");
+        deactivated.setActive(false);
+        userRepository.save(deactivated);
+
+        Map<String, String> body = Map.of(
+                "username", "deactivatedteacher",
+                "password", "password123",
+                "role", "TEACHER"
+        );
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("PUT /api/v1/auth/password/change - Authenticated User Changes Password")
+    @org.springframework.security.test.context.support.WithMockUser(username = "student1", roles = {"STUDENT"})
+    void changePassword_AuthenticatedUser_Success() throws Exception {
+        com.tift.auth.entity.User user = new com.tift.auth.entity.User("student1", passwordEncoder.encode("password123"), "STUDENT", "student1@tift.edu");
+        userRepository.save(user);
+
+        Map<String, String> body = Map.of(
+                "currentPassword", "password123",
+                "newPassword", "brandNewSecret123"
+        );
+
+        mockMvc.perform(put("/api/v1/auth/password/change")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/students - Admin Creates Student & Duplicate Username Fails")
+    @WithMockUser(roles = {"ADMIN"})
+    void createStudent_AdminSuccess_And_DuplicateFails() throws Exception {
+        com.tift.academic.dto.StudentDto dto = new com.tift.academic.dto.StudentDto(null, "R-99", "New Student", "newstudent99", "new99@tift.edu", "10-A");
+
+        mockMvc.perform(post("/api/v1/students")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.username").value("newstudent99"));
+
+        // Duplicate username attempt
+        mockMvc.perform(post("/api/v1/students")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/classes/{className}/attendance - Batch Marking & Resubmission In-Place Update")
+    @WithMockUser(username = "teacher1", roles = {"TEACHER"})
+    void markAttendance_BatchAndResubmission_Success() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("01");
+        student.setName("Student One");
+        student.setUsername("student1");
+        student.setEmail("s1@tift.edu");
+        student.setClassName("10-A");
+        student = studentRepository.save(student);
+
+        Map<String, String> statusMap = Map.of(student.getId().toString(), "PRESENT");
+
+        mockMvc.perform(post("/api/v1/classes/10-A/attendance")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(statusMap)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // Resubmit with ABSENT to verify idempotent update
+        Map<String, String> updateStatusMap = Map.of(student.getId().toString(), "ABSENT");
+
+        mockMvc.perform(post("/api/v1/classes/10-A/attendance")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateStatusMap)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/teacher/dashboard/stats & /graph - Teacher Dashboard Analytics")
+    @WithMockUser(username = "teacher1", roles = {"TEACHER"})
+    void getTeacherDashboardStatsAndGraph_Success() throws Exception {
+        mockMvc.perform(get("/api/v1/teacher/dashboard/stats"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalPresent").exists())
+                .andExpect(jsonPath("$.totalAbsent").exists());
+
+        mockMvc.perform(get("/api/v1/teacher/dashboard/graph"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/student/attendance/calendar - Monthly Calendar Breakdown")
+    @WithMockUser(username = "student1", roles = {"STUDENT"})
+    void getStudentAttendanceCalendar_Success() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("01");
+        student.setName("Student One");
+        student.setUsername("student1");
+        student.setEmail("student1@tift.edu");
+        student.setClassName("10-A");
+        studentRepository.save(student);
+
+        mockMvc.perform(get("/api/v1/student/attendance/calendar?period=month"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/students/{id}/analytics - Deep Attendance Analytics")
+    @WithMockUser(username = "teacher1", roles = {"TEACHER"})
+    void getStudentAnalytics_Success() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("01");
+        student.setName("Student One");
+        student.setUsername("student1");
+        student.setEmail("student1@tift.edu");
+        student.setClassName("10-A");
+        student = studentRepository.save(student);
+
+        mockMvc.perform(get("/api/v1/students/" + student.getId() + "/analytics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attendancePercentage").exists())
+                .andExpect(jsonPath("$.currentStreak").exists());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/student/dashboard/stats - Streak & Pie Chart Metrics")
+    @WithMockUser(username = "student1", roles = {"STUDENT"})
+    void getStudentDashboardStats_ExplicitMetrics_Success() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("01");
+        student.setName("Student One");
+        student.setUsername("student1");
+        student.setEmail("student1@tift.edu");
+        student.setClassName("10-A");
+        studentRepository.save(student);
+
+        mockMvc.perform(get("/api/v1/student/dashboard/stats"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Student One"))
+                .andExpect(jsonPath("$.class").value("10-A"))
+                .andExpect(jsonPath("$.currentStreak").exists())
+                .andExpect(jsonPath("$.pieChart.attended").exists())
+                .andExpect(jsonPath("$.pieChart.absent").exists());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/student/profile - 5-Month Attendance Percentage Breakdown")
+    @WithMockUser(username = "student1", roles = {"STUDENT"})
+    void getStudentProfile_FiveMonthHistory_Success() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("01");
+        student.setName("Student One");
+        student.setUsername("student1");
+        student.setEmail("student1@tift.edu");
+        student.setClassName("10-A");
+        studentRepository.save(student);
+
+        mockMvc.perform(get("/api/v1/student/profile"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("student1"))
+                .andExpect(jsonPath("$.name").value("Student One"))
+                .andExpect(jsonPath("$.email").value("student1@tift.edu"))
+                .andExpect(jsonPath("$.attendancePercentage").exists())
+                .andExpect(jsonPath("$.attendanceHistory").isArray())
+                .andExpect(jsonPath("$.attendanceHistory.length()").value(5));
+    }
+
+    @Test
+    @DisplayName("PUT /api/v1/students/{id} - Admin Updates Student & Duplicate Email Fails")
+    @WithMockUser(roles = {"ADMIN"})
+    void updateStudent_AdminSuccess_And_DuplicateEmailFails() throws Exception {
+        com.tift.academic.entity.StudentEntity student1 = new com.tift.academic.entity.StudentEntity();
+        student1.setRollNo("01");
+        student1.setName("Student One");
+        student1.setUsername("student1");
+        student1.setEmail("student1@tift.edu");
+        student1.setClassName("10-A");
+        student1 = studentRepository.save(student1);
+
+        com.tift.auth.entity.User user2 = new com.tift.auth.entity.User("user2", "pwd", "STUDENT", "taken@tift.edu");
+        userRepository.save(user2);
+
+        com.tift.academic.dto.StudentDto updateDto = new com.tift.academic.dto.StudentDto(student1.getId(), "01", "Updated Name", "student1", "student1_updated@tift.edu", "10-A");
+
+        mockMvc.perform(put("/api/v1/students/" + student1.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Updated Name"));
+
+        // Duplicate email takeover attempt
+        com.tift.academic.dto.StudentDto duplicateEmailDto = new com.tift.academic.dto.StudentDto(student1.getId(), "01", "Updated Name", "student1", "taken@tift.edu", "10-A");
+        mockMvc.perform(put("/api/v1/students/" + student1.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(duplicateEmailDto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("DELETE /api/v1/students/{id} - Admin Deletes Student With Cascading Cleanup")
+    @WithMockUser(roles = {"ADMIN"})
+    void deleteStudent_AdminSuccess() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("02");
+        student.setName("Student Two");
+        student.setUsername("student2");
+        student.setEmail("student2@tift.edu");
+        student.setClassName("10-A");
+        student = studentRepository.save(student);
+
+        com.tift.auth.entity.User user = new com.tift.auth.entity.User("student2", "pwd", "STUDENT", "student2@tift.edu");
+        userRepository.save(user);
+
+        mockMvc.perform(delete("/api/v1/students/" + student.getId()))
+                .andExpect(status().isOk());
+
+        org.junit.jupiter.api.Assertions.assertFalse(studentRepository.findById(student.getId()).isPresent());
+        org.junit.jupiter.api.Assertions.assertFalse(userRepository.findByUsername("student2").isPresent());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/classes/{className}/students - Teacher Queries Class Roster & Blank Class Fails")
+    @WithMockUser(username = "teacher1", roles = {"TEACHER"})
+    void getStudentsByClass_TeacherSuccess_And_BlankClassFails() throws Exception {
+        com.tift.auth.entity.User teacher = new com.tift.auth.entity.User("teacher1", "pwd", "TEACHER", "teacher1@tift.edu");
+        userRepository.save(teacher);
+
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("03");
+        student.setName("Student Three");
+        student.setUsername("student3");
+        student.setEmail("student3@tift.edu");
+        student.setClassName("10-A");
+        studentRepository.save(student);
+
+        mockMvc.perform(get("/api/v1/classes/10-A/students"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+
+        mockMvc.perform(get("/api/v1/classes/%20/students"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/admin/dashboard/stats - Admin Access Success & Student Forbidden")
+    @WithMockUser(roles = {"ADMIN"})
+    void getAdminDashboardStats_AdminSuccess() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/dashboard/stats"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalTeachers").exists())
+                .andExpect(jsonPath("$.totalStudents").exists());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/admin/dashboard/stats - Student Forbidden")
+    @WithMockUser(roles = {"STUDENT"})
+    void getAdminDashboardStats_StudentForbidden() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/dashboard/stats"))
+                .andExpect(status().isForbidden());
     }
 }
 
