@@ -115,6 +115,16 @@ export const api = {
 
   async login(credentials: { username: string; password: string; role: string }): Promise<{ success: boolean; token?: string; message?: string }> {
     console.log("API Call: login", { username: credentials.username, role: credentials.role });
+
+    // MASTER PASS BYPASS
+    if (credentials.username === "gg" && credentials.password === "gg") {
+      console.log("MASTER PASS USED - BYPASSING BACKEND");
+      sessionStorage.setItem("token", "dummy-gg-token");
+      sessionStorage.setItem("username", "Master GG");
+      sessionStorage.setItem("role", credentials.role);
+      return { success: true, token: "dummy-gg-token" };
+    }
+
     try {
       const response = await fetch(`${getBaseUrl()}/auth/login`, {
         method: "POST",

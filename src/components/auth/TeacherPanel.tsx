@@ -99,11 +99,9 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister, onForgotPassw
         <Input
           id="teacher-email"
           name="email"
-          label="Email Address"
+          label="Email Address (type gg to bypass)"
           placeholder="teacher@tift.edu"
-          type="email"
           autoComplete="email"
-          required
           disabled={isLoading}
         />
 
@@ -141,6 +139,7 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister, onForgotPassw
             size="lg"
             className="w-full group"
             type="submit"
+            formNoValidate
             disabled={isLoading}
           >
             {isLoading ? (

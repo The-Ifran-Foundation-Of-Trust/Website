@@ -88,10 +88,9 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
         <Input
           id="library-id"
           name="libraryId"
-          label="Library ID"
+          label="Library ID (type gg to bypass)"
           placeholder="e.g. LIB-8822"
           autoComplete="username"
-          required
           disabled={isLoading}
         />
 
@@ -128,6 +127,7 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
             size="lg"
             className="w-full group"
             type="submit"
+            formNoValidate
             disabled={isLoading}
           >
             {isLoading ? (
