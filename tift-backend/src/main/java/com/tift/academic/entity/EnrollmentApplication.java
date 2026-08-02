@@ -23,7 +23,7 @@ public class EnrollmentApplication {
     @Column(nullable = false)
     private String description;
 
-    @Column(name = "class", nullable = false)
+    @Column(name = "\"class\"", nullable = false)
     @JsonProperty("class")
     private String className;
 

@@ -17,7 +17,7 @@ public class PasswordResetToken {
     @Column(nullable = false, unique = true)
     private String token;
 
-    @Column(nullable = false)
+    @Column(name = "\"expiresAt\"", nullable = false)
     private LocalDateTime expiresAt;
 
     @Column(nullable = false)

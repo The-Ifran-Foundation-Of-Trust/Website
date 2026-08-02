@@ -14,10 +14,10 @@ public class OtpVerification {
     @Column(nullable = false)
     private String email;
 
-    @Column(nullable = false)
+    @Column(name = "\"otpCode\"", nullable = false)
     private String otpCode;
 
-    @Column(nullable = false)
+    @Column(name = "\"expiresAt\"", nullable = false)
     private LocalDateTime expiresAt;
 
     @Column(nullable = false)
