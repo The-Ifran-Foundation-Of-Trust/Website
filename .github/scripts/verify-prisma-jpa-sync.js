@@ -146,6 +146,20 @@ for (const entity of entities) {
   }
 }
 
+// Audit cleanup.sql Coverage & Table Quotation Syntax
+const cleanupSqlPath = path.join(rootDir, 'tift-backend', 'src', 'test', 'resources', 'cleanup.sql');
+if (fs.existsSync(cleanupSqlPath)) {
+  const cleanupSqlContent = fs.readFileSync(cleanupSqlPath, 'utf8');
+  for (const entity of entities) {
+    const rawTableName = entity.tableName;
+    const hasTableTruncate = cleanupSqlContent.includes(`TRUNCATE TABLE "${rawTableName}";`) || cleanupSqlContent.includes(`TRUNCATE TABLE ${rawTableName};`);
+    
+    if (!hasTableTruncate) {
+      errors.push(`Test Cleanup Failure: JPA Entity table '${rawTableName}' (Entity [${entity.className}]) is missing or has mismatched quotation syntax in cleanup.sql! All JPA tables must be included in cleanup.sql for test isolation.`);
+    }
+  }
+}
+
 // Generate Dynamic Real-Time Markdown Report
 let markdownReport = `## 🛡️ Prisma Schema & JPA Entity Mirroring Report\n\n`;
 markdownReport += `**Generated At**: \`${new Date().toISOString()}\`  \n`;
