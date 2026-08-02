@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Lock, ShieldCheck, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { api } from "@/lib/api";
 
 export function ChangePasswordPanel() {
   const [loading, setLoading] = useState(false);
@@ -61,12 +62,20 @@ export function ChangePasswordPanel() {
     setSuccess(false);
 
     try {
-      // Simulate backend API call (Note: endpoint doesn't exist yet)
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const payload = {
+        currentPassword: passwords.current,
+        newPassword: passwords.new
+      };
+      
+      const response = await api.changePassword(payload);
+      if (response && response.success === false) {
+        throw new Error(response.message || "Failed to update password.");
+      }
+      
       setSuccess(true);
       setPasswords({ current: "", new: "", confirm: "" });
-    } catch (err) {
-      setError("Failed to update password. Please verify your current password.");
+    } catch (err: any) {
+      setError(err.message || "Failed to update password. Please verify your current password.");
     } finally {
       setLoading(false);
     }
