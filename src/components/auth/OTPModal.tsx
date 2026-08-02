@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ShieldCheck, Loader2 } from "lucide-react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/Button";
 
 interface OTPModalProps {
@@ -17,7 +18,12 @@ export function OTPModal({ isOpen, email, onVerify, onClose, onResend }: OTPModa
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [mounted, setMounted] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Reset state when modal opens
   useEffect(() => {
@@ -89,7 +95,9 @@ export function OTPModal({ isOpen, email, onVerify, onClose, onResend }: OTPModa
     }
   };
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <>
@@ -187,6 +195,7 @@ export function OTPModal({ isOpen, email, onVerify, onClose, onResend }: OTPModa
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

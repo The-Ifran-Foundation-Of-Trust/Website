@@ -72,7 +72,13 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
     };
 
     try {
-      // Simulate sending the OTP to the provided email
+      // Send the OTP to the provided email via Backend API
+      const otpResponse = await api.requestOtp(data.email);
+      if (!otpResponse.success) {
+        setError(otpResponse.message || "Failed to send OTP. Please try again.");
+        setIsLoading(false);
+        return;
+      }
       setRegistrationEmail(data.email);
       setShowOtp(true);
       

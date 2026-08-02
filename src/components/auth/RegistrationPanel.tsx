@@ -73,9 +73,13 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
     };
 
     try {
-      // Typically, you'd send a request here that only sends the OTP
-      // For now, we simulate sending the OTP to the provided email
-      // We'll submit the actual registration after OTP is verified.
+      // Send the OTP to the provided email via Backend API
+      const otpResponse = await api.requestOtp(data.email);
+      if (!otpResponse.success) {
+        setError(otpResponse.message || "Failed to send OTP. Please try again.");
+        setIsLoading(false);
+        return;
+      }
       
       setRegistrationEmail(data.email);
       setShowOtp(true);
