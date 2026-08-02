@@ -371,13 +371,13 @@ export const api = {
   },
 
   /**
-   * Change Student Password
+   * Change User Password (Unified)
    */
-  async changeStudentPassword(data: any) {
-    console.log("API Call: changeStudentPassword", data);
+  async changePassword(data: any) {
+    console.log("API Call: changePassword", data);
     try {
-      return await fetch(`${getBaseUrl()}/student/change-password`, {
-        method: "POST",
+      return await fetch(`${getBaseUrl()}/auth/password/change`, {
+        method: "PUT",
         headers: getHeaders(),
         body: JSON.stringify(data),
       }).then(handleResponse);

@@ -91,12 +91,8 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
 
   const handleVerifyOtp = async (otp: string): Promise<boolean> => {
     try {
-      const verifyRes = await api.verifyOtp(registrationEmail, otp);
+      await api.verifyOtp(registrationEmail, otp);
       
-      if (!verifyRes.ok) {
-        return false;
-      }
-
       const formElement = document.querySelector('form') as HTMLFormElement;
       if (!formElement) return false;
       const formData = new FormData(formElement);
