@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Table(
     name = "class_cancellations",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uk_class_cancellation_date", columnNames = {"className", "cancellationDate"})
+        @UniqueConstraint(name = "uk_class_cancellation_date", columnNames = {"\"className\"", "\"cancellationDate\""})
     }
 )
 public class ClassCancellation {
