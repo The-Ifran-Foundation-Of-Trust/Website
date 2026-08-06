@@ -11,8 +11,9 @@ import { AdminLoginPanel } from "./AdminLoginPanel";
 import { LoadingScreen } from "./LoadingScreen";
 import { StudentRegistrationPanel } from "./StudentRegistrationPanel";
 import { RegistrationPanel } from "./RegistrationPanel";
+import { ForgotPasswordPanel } from "./ForgotPasswordPanel";
 
-export type AuthView = "options" | "teacher" | "student" | "library" | "admin" | "register" | "register-teacher" | "register-library";
+export type AuthView = "options" | "teacher" | "student" | "library" | "admin" | "register" | "register-teacher" | "register-library" | "forgot-password";
 
 const panelTransition = {
   type: "spring" as const,
@@ -141,6 +142,7 @@ export function AuthCard() {
                       onBack={handleBack} 
                       onLoginSuccess={handleLoginSuccess} 
                       onRegister={() => { setDirection(1); setView("register-teacher"); }}
+                      onForgotPassword={() => { setDirection(1); setView("forgot-password"); }}
                     />
                   </motion.div>
                 )}
@@ -160,6 +162,7 @@ export function AuthCard() {
                       onBack={handleBack} 
                       onLoginSuccess={handleLoginSuccess}
                       onRegister={() => { setDirection(1); setView("register"); }}
+                      onForgotPassword={() => { setDirection(1); setView("forgot-password"); }}
                     />
                   </motion.div>
                 )}
@@ -250,6 +253,23 @@ export function AuthCard() {
                     <RegistrationPanel 
                       role="library"
                       onBack={() => { setDirection(-1); setView("library"); }} 
+                    />
+                  </motion.div>
+                )}
+
+                {view === "forgot-password" && (
+                  <motion.div
+                    key="forgot-password"
+                    custom={direction}
+                    variants={contentVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full"
+                  >
+                    <ForgotPasswordPanel 
+                      onBack={() => { setDirection(-1); setView("options"); }} 
                     />
                   </motion.div>
                 )}

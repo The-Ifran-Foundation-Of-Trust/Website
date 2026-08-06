@@ -2,19 +2,59 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, ShieldCheck, Check, X, Clock } from "lucide-react";
-import { useState } from "react";
-
-const INITIAL_REQUESTS = [
-  { id: 1, type: "Teacher", name: "Sunil Verma", username: "sunil_v", date: "Oct 24, 2026 10:30 AM", status: "Pending" },
-  { id: 2, type: "Library", name: "Priya Singh", username: "lib_priya", date: "Oct 24, 2026 11:15 AM", status: "Pending" },
-  { id: 3, type: "Library", name: "Arjun Das", username: "lib_arjun", date: "Oct 23, 2026 04:45 PM", status: "Pending" },
-];
+import { useState, useEffect } from "react";
+import { api, VerificationRequest } from "@/lib/api";
 
 export default function VerificationPage() {
-  const [requests, setRequests] = useState(INITIAL_REQUESTS);
+  const [requests, setRequests] = useState<VerificationRequest[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<"ALL" | "TEACHER" | "STUDENT">("ALL");
+  const [approvingReq, setApprovingReq] = useState<VerificationRequest | null>(null);
+  const [selectedClass, setSelectedClass] = useState("");
 
-  const handleAction = (id: number) => {
-    setRequests(prev => prev.filter(r => r.id !== id));
+  useEffect(() => {
+    api.getPendingVerifications()
+      .then(setRequests)
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const handleApprove = async () => {
+    if (!approvingReq) return;
+    if ((approvingReq.role === "TEACHER" || approvingReq.role === "STUDENT") && !selectedClass) {
+      alert("Please select a class first");
+      return;
+    }
+    try {
+      await api.approveVerification(approvingReq.id, selectedClass);
+      setRequests(prev => prev.filter(r => r.id !== approvingReq.id));
+      setApprovingReq(null);
+      setSelectedClass("");
+    } catch (e) {
+      console.error(e);
+      alert("Failed to approve");
+    }
+  };
+
+  const openApproveModal = (req: VerificationRequest) => {
+    if (req.role === "TEACHER" || req.role === "STUDENT") {
+      setApprovingReq(req);
+    } else {
+      // Library Staff doesn't need a class
+      setApprovingReq(req);
+    }
+  };
+
+  const filteredRequests = requests.filter(req => activeTab === "ALL" || req.role === activeTab);
+
+  const handleReject = async (id: number) => {
+    try {
+      await api.rejectVerification(id);
+      setRequests(prev => prev.filter(r => r.id !== id));
+    } catch (e) {
+      console.error(e);
+      alert("Failed to reject");
+    }
   };
 
   return (
@@ -36,17 +76,41 @@ export default function VerificationPage() {
         </div>
       </div>
 
+      <div className="flex space-x-2 border-b border-gray-200 mb-6 pb-px overflow-x-auto">
+        <button 
+          onClick={() => setActiveTab("ALL")}
+          className={`px-4 py-2 font-medium text-sm whitespace-nowrap border-b-2 transition-colors ${activeTab === "ALL" ? "border-emerald-500 text-emerald-600" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+        >
+          All Requests
+        </button>
+        <button 
+          onClick={() => setActiveTab("TEACHER")}
+          className={`px-4 py-2 font-medium text-sm whitespace-nowrap border-b-2 transition-colors ${activeTab === "TEACHER" ? "border-emerald-500 text-emerald-600" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+        >
+          Teachers
+        </button>
+        <button 
+          onClick={() => setActiveTab("STUDENT")}
+          className={`px-4 py-2 font-medium text-sm whitespace-nowrap border-b-2 transition-colors ${activeTab === "STUDENT" ? "border-emerald-500 text-emerald-600" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+        >
+          Students
+        </button>
+      </div>
+
       <div className="space-y-4">
-        <AnimatePresence>
-          {requests.map((req, i) => (
-            <motion.div 
-              key={req.id}
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -20, scale: 0.95 }}
-              transition={{ delay: i * 0.05 }}
-              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow"
-            >
+        {isLoading ? (
+          <div className="py-12 flex justify-center"><p className="text-gray-500">Loading verifications...</p></div>
+        ) : (
+          <AnimatePresence>
+            {filteredRequests.map((req, i) => (
+              <motion.div 
+                key={req.id}
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -20, scale: 0.95 }}
+                transition={{ delay: i * 0.05 }}
+                className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow"
+              >
               <div className="flex items-start space-x-4">
                 <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0 border border-blue-100">
                   <ShieldCheck className="w-6 h-6 text-blue-600" />
@@ -55,25 +119,27 @@ export default function VerificationPage() {
                   <div className="flex items-center space-x-2">
                     <h3 className="text-lg font-semibold text-gray-900">{req.name}</h3>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                      req.type === "Teacher" ? "bg-amber-100 text-amber-800 border border-amber-200" : "bg-purple-100 text-purple-800 border border-purple-200"
+                      req.role === "TEACHER" ? "bg-amber-100 text-amber-800 border border-amber-200" 
+                      : req.role === "STUDENT" ? "bg-blue-100 text-blue-800 border border-blue-200"
+                      : "bg-purple-100 text-purple-800 border border-purple-200"
                     }`}>
-                      {req.type}
+                      {req.role === "TEACHER" ? "Teacher" : req.role === "STUDENT" ? "Academic Student" : req.role === "LIBRARY_STUDENT" ? "Library Student" : "Library Staff"}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-500">@{req.username}</p>
+                  <p className="text-sm text-gray-500">@{req.username} | {req.email}</p>
                   <div className="flex items-center mt-2 text-xs text-gray-400">
                     <Clock className="w-3 h-3 mr-1" />
-                    Submitted: {req.date}
+                    Pending Verification
                   </div>
                 </div>
               </div>
               
               <div className="flex items-center space-x-2 w-full md:w-auto mt-4 md:mt-0">
-                <button onClick={() => handleAction(req.id)} className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-white border border-red-200 text-red-600 rounded-xl hover:bg-red-50 hover:border-red-300 transition-colors font-medium text-sm">
+                <button onClick={() => handleReject(req.id)} className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-white border border-red-200 text-red-600 rounded-xl hover:bg-red-50 hover:border-red-300 transition-colors font-medium text-sm">
                   <X className="w-4 h-4 mr-1.5" />
                   Reject
                 </button>
-                <button onClick={() => handleAction(req.id)} className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium text-sm shadow-sm shadow-emerald-600/20">
+                <button onClick={() => openApproveModal(req)} className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium text-sm shadow-sm shadow-emerald-600/20">
                   <Check className="w-4 h-4 mr-1.5" />
                   Approve
                 </button>
@@ -81,18 +147,66 @@ export default function VerificationPage() {
             </motion.div>
           ))}
         </AnimatePresence>
+        )}
 
-        {requests.length === 0 && (
+        {filteredRequests.length === 0 && !isLoading && (
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="text-center py-12 bg-white rounded-2xl border border-gray-100"
           >
             <ShieldCheck className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <h3 className="text-lg font-medium text-gray-900">All caught up!</h3>
-            <p className="text-gray-500 mt-1">There are no pending verification requests.</p>
+            <p className="text-gray-500 mt-1">There are no pending verification requests in this category.</p>
           </motion.div>
         )}
       </div>
+
+      {/* Approve Modal */}
+      <AnimatePresence>
+        {approvingReq && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }} 
+              animate={{ opacity: 1, scale: 1 }} 
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden"
+            >
+              <div className="p-6">
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Approve {approvingReq.role === "TEACHER" ? "Teacher" : approvingReq.role === "STUDENT" ? "Student" : "Staff"}</h3>
+                <p className="text-sm text-gray-500 mb-6">You are approving <strong>{approvingReq.name}</strong>.</p>
+                
+                {(approvingReq.role === "TEACHER" || approvingReq.role === "STUDENT") && (
+                  <div className="space-y-2 mb-6">
+                    <label className="block text-sm font-medium text-gray-700">Assign Class <span className="text-red-500">*</span></label>
+                    <select 
+                      value={selectedClass}
+                      onChange={(e) => setSelectedClass(e.target.value)}
+                      className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                    >
+                      <option value="" disabled>Select Class...</option>
+                      <option value="Class VI">Class VI</option>
+                      <option value="Class IX">Class IX</option>
+                      <option value="Class X">Class X</option>
+                      <option value="Class XI">Class XI</option>
+                    </select>
+                  </div>
+                )}
+                
+                <div className="flex space-x-3">
+                  <button onClick={() => setApprovingReq(null)} className="flex-1 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 font-medium">Cancel</button>
+                  <button 
+                    onClick={handleApprove} 
+                    disabled={(approvingReq.role === "TEACHER" || approvingReq.role === "STUDENT") && !selectedClass}
+                    className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Confirm & Approve
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

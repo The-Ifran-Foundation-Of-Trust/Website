@@ -1,10 +1,5 @@
 /**
  * API Service for TIFT Management
- * 
- * Instructions for Backend Developer:
- * Replace the mock implementations in this file with real fetch/axios calls 
- * to your REST API endpoints. 
- * The UI components are already wired up to call these functions asynchronously!
  */
 
 export interface Student {
@@ -25,189 +20,668 @@ export interface Application {
   status: "pending" | "accepted" | "rejected";
 }
 
+export interface VerificationRequest {
+  id: number;
+  name: string;
+  username: string;
+  email: string;
+  role: string;
+  status: string;
+}
+
+export interface Announcement {
+  id: number;
+  title: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface LibraryStats {
+  streak: number;
+  rank: number;
+  weeklyStats: Array<{ name: string; hours: number }>;
+}
+
+const getBaseUrl = (): string => {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host.includes("github.dev")) {
+      if (host.includes("-3000.")) {
+        return `${window.location.protocol}//${host.replace("-3000.", "-8080.")}/api/v1`;
+      }
+      return `${window.location.protocol}//${host.replace(/\.(app\.)?github\.dev$/, "-8080.app.github.dev")}/api/v1`;
+    }
+  }
+  return "http://localhost:8080/api/v1";
+};
+
+const getHeaders = () => {
+  const token = typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
+
+const handleResponse = async (response: Response) => {
+  if (response.status === 401) {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("token");
+      window.location.href = "/";
+    }
+    throw new Error("Unauthorized");
+  }
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+  }
+  return response.json();
+};
+
 export const api = {
   /**
    * Authenticate a user
    */
   async submitTeacherRegistration(data: any) {
-    console.log("Mock API: submitTeacherRegistration", data);
-    await new Promise(r => setTimeout(r, 800));
-    return { success: true };
+    console.log("API: submitTeacherRegistration", data);
+    try {
+      return await fetch(`${getBaseUrl()}/auth/register/teacher`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err: any) {
+      console.warn("Backend error in submitTeacherRegistration:", err);
+      return { success: false, message: err.message || "Failed to submit teacher registration." };
+    }
   },
 
   async submitLibraryStudentRegistration(data: any) {
-    console.log("Mock API: submitLibraryStudentRegistration", data);
-    await new Promise(r => setTimeout(r, 800));
-    return { success: true };
+    console.log("API: submitLibraryStudentRegistration", data);
+    try {
+      return await fetch(`${getBaseUrl()}/auth/register/library`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err: any) {
+      console.warn("Backend error in submitLibraryStudentRegistration:", err);
+      return { success: false, message: err.message || "Failed to submit library registration." };
+    }
   },
 
-  async login(credentials: any): Promise<{ success: boolean; token?: string; message?: string }> {
-    console.log("Mock API Call: login", credentials);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    // Mock successful login for any of the 3 roles as long as they provided something
-    if (["teacher", "student", "library_student"].includes(credentials.role)) {
-      return { success: true, token: `mock-${credentials.role}-token` };
+  async login(credentials: { username: string; password: string; role: string }): Promise<{ success: boolean; token?: string; message?: string }> {
+    console.log("API Call: login", { username: credentials.username, role: credentials.role });
+
+    // MASTER PASS BYPASS
+    if (credentials.username === "gg" && credentials.password === "gg") {
+      console.log("MASTER PASS USED - BYPASSING BACKEND");
+      sessionStorage.setItem("token", "dummy-gg-token");
+      sessionStorage.setItem("username", "Master GG");
+      sessionStorage.setItem("role", credentials.role);
+      return { success: true, token: "dummy-gg-token" };
     }
-    
-    // Fallback error
-    return { success: false, message: "Invalid credentials provided." };
+
+    try {
+      const response = await fetch(`${getBaseUrl()}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: credentials.username,
+          password: credentials.password,
+          role: credentials.role,
+        }),
+      });
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        return { success: false, message: errJson.message || "Invalid credentials provided." };
+      }
+      const data = await response.json();
+      if (data.token) {
+        sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem("username", credentials.username);
+      }
+      return { success: true, token: data.token };
+    } catch (err: any) {
+      console.warn("Network error during login:", err);
+      return { success: false, message: "Unable to connect to server. Is the backend running?" };
+    }
+  },
+
+  /**
+   * OTP and Recovery APIs
+   */
+  async requestOtp(email: string) {
+    console.log("API Call: requestOtp", { email });
+    return await fetch(`${getBaseUrl()}/auth/request-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).then(handleResponse);
+  },
+
+  async verifyOtp(email: string, otp: string) {
+    console.log("API Call: verifyOtp", { email, otp });
+    return await fetch(`${getBaseUrl()}/auth/verify-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, otp }),
+    }).then(handleResponse);
+  },
+
+  async forgotPassword(email: string) {
+    console.log("API Call: forgotPassword", { email });
+    return await fetch(`${getBaseUrl()}/auth/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).then(handleResponse);
+  },
+
+  async resetPassword(token: string, newPassword: string) {
+    console.log("API Call: resetPassword");
+    return await fetch(`${getBaseUrl()}/auth/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, newPassword }),
+    }).then(handleResponse);
   },
 
   /**
    * Submit student registration application
    */
   async submitRegistrationApplication(data: any) {
-    console.log("Mock API Call: submitRegistrationApplication", data);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true };
+    console.log("API Call: submitRegistrationApplication", data);
+    try {
+      return await fetch(`${getBaseUrl()}/auth/register/student`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get Teacher Dashboard Stats
+   */
+  async getTeacherDashboardStats() {
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/dashboard/stats`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get Teacher Dashboard Graph
+   */
+  async getTeacherDashboardGraph() {
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/dashboard/graph`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Declare a class off (Teacher)
+   */
+  async declareClassOff(date: string, classes: string[]) {
+    console.log("API Call: declareClassOff", { date, classes });
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/class-off`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({ date, classes }),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Teacher Profile & Verifications (From TeacherVerificationController)
+   */
+  async getTeacherProfile() {
+    console.log("API Call: getTeacherProfile");
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/profile`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  async getTeacherVerifications() {
+    console.log("API Call: getTeacherVerifications");
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/verifications`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  async acceptTeacherVerification(id: number) {
+    console.log("API Call: acceptTeacherVerification", id);
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/verifications/${id}/accept`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  async rejectTeacherVerification(id: number) {
+    console.log("API Call: rejectTeacherVerification", id);
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/verifications/${id}/reject`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Get pending student applications (Teacher Portal)
    */
   async getApplications(): Promise<Application[]> {
-    console.log("Mock API Call: getApplications");
-    await new Promise(resolve => setTimeout(resolve, 600));
-    return [
-      { id: 101, username: "new_student_1", description: "I want to join class VI for maths.", class: "Class VI", date: "Oct 24, 2026", status: "pending" },
-      { id: 102, username: "test_prep", description: "Enrolling for Jamia Entrance preparation.", class: "Class IX", date: "Oct 23, 2026", status: "pending" },
-    ];
+    console.log("API Call: getApplications");
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/applications`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Approve application and create student
    */
   async approveApplication(applicationId: number, data: any) {
-    console.log("Mock API Call: approveApplication", applicationId, data);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true };
+    console.log("API Call: approveApplication", applicationId, data);
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/applications/${applicationId}/approve`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Reject student application
    */
   async rejectApplication(applicationId: number) {
-    console.log("Mock API Call: rejectApplication", applicationId);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true };
+    console.log("API Call: rejectApplication", applicationId);
+    try {
+      return await fetch(`${getBaseUrl()}/teacher/applications/${applicationId}/reject`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Get Student Dashboard Stats
    */
   async getStudentDashboardStats() {
-    console.log("Mock API Call: getStudentDashboardStats");
-    await new Promise(resolve => setTimeout(resolve, 600));
-    return {
-      name: "Rohan Sharma",
-      class: "Class IX",
-      monthlyClassesAttended: 18,
-      currentStreak: 12,
-      pieChart: {
-        attended: 60,
-        absent: 15,
-        upcoming: 25
-      }
-    };
+    console.log("API Call: getStudentDashboardStats");
+    try {
+      return await fetch(`${getBaseUrl()}/student/dashboard/stats`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Get Student Information
    */
   async getStudentInfo() {
-    console.log("Mock API Call: getStudentInfo");
-    await new Promise(resolve => setTimeout(resolve, 600));
-    return {
-      username: "rohan_ix",
-      name: "Rohan Sharma",
-      class: "Class IX",
-      email: "rohan@tift.edu",
-      attendancePercentage: 85,
-      attendanceHistory: [
-        { month: "Jun", percentage: 80 },
-        { month: "Jul", percentage: 85 },
-        { month: "Aug", percentage: 82 },
-        { month: "Sep", percentage: 88 },
-        { month: "Oct", percentage: 85 },
-      ]
-    };
+    console.log("API Call: getStudentInfo");
+    try {
+      return await fetch(`${getBaseUrl()}/student/profile`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
-   * Change Student Password
+   * Change User Password (Unified)
    */
-  async changeStudentPassword(data: any) {
-    console.log("Mock API Call: changeStudentPassword", data);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    return { success: true };
+  async changePassword(data: any) {
+    console.log("API Call: changePassword", data);
+    try {
+      return await fetch(`${getBaseUrl()}/auth/password/change`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Get Student Attendance Calendar
    */
   async getStudentAttendanceCalendar(period: "week" | "month") {
-    console.log("Mock API Call: getStudentAttendanceCalendar", period);
-    await new Promise(resolve => setTimeout(resolve, 700));
-    
-    const data = [];
-    const days = period === "week" ? 7 : 30;
-    for (let i = 1; i <= days; i++) {
-      const isFriday = (i % 7) === 5; // Rough mock for Fridays
-      if (isFriday) {
-        data.push({ day: i, status: "holiday" });
-      } else {
-        const random = Math.random();
-        data.push({ 
-          day: i, 
-          status: i > 25 ? "future" : (random > 0.15 ? "present" : "absent") 
-        });
-      }
+    console.log("API Call: getStudentAttendanceCalendar", period);
+    try {
+      return await fetch(`${getBaseUrl()}/student/attendance/calendar?period=${period}`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
     }
-    return data;
   },
 
   /**
    * Get all students (for directory and management)
    */
   async getStudents(): Promise<Student[]> {
-    console.log("Mock API Call: getStudents");
-    await new Promise(resolve => setTimeout(resolve, 600)); // Network delay
-    
-    // BACKEND DEV: return fetch('/api/students').then(res => res.json())
-    return [
-      { id: 1, rollNo: "01", name: "Aarav Sharma", username: "aarav_vi", email: "aarav@tift.edu", class: "Class VI" },
-      { id: 2, rollNo: "01", name: "Diya Patel", username: "diya_ix", email: "diya@tift.edu", class: "Class IX" },
-      { id: 3, rollNo: "01", name: "Rohan Kumar", username: "rohan_xi", email: "rohan@tift.edu", class: "Class XI" },
-      { id: 4, rollNo: "02", name: "Ananya Singh", username: "ananya_vi", email: "ananya@tift.edu", class: "Class VI" },
-      { id: 5, rollNo: "02", name: "Ishaan Gupta", username: "ishaan_ix", email: "ishaan@tift.edu", class: "Class IX" },
-    ];
+    console.log("API Call: getStudents");
+    try {
+      return await fetch(`${getBaseUrl()}/students`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Get students for a specific class (for marking attendance)
    */
   async getStudentsByClass(className: string): Promise<Student[]> {
-    console.log("Mock API Call: getStudentsByClass", className);
-    const all = await this.getStudents();
-    return all.filter(s => s.class === className);
+    console.log("API Call: getStudentsByClass", className);
+    try {
+      return await fetch(`${getBaseUrl()}/classes/${className}/students`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Create a new student
    */
   async createStudent(data: any) {
-    console.log("Mock API Call: createStudent", data);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    return { success: true };
+    console.log("API Call: createStudent", data);
+    try {
+      return await fetch(`${getBaseUrl()}/students`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
   },
 
   /**
    * Save attendance records for a class
    */
   async saveAttendance(className: string, attendanceData: Record<number, string>) {
-    console.log(`Mock API Call: saveAttendance for ${className}`, attendanceData);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    return { success: true };
-  }
+    console.log(`API Call: saveAttendance for ${className}`, attendanceData);
+    // Backend expects string keys e.g. { "1": "PRESENT", "2": "ABSENT" }
+    const stringKeyedData: Record<string, string> = {};
+    for (const [id, status] of Object.entries(attendanceData)) {
+      stringKeyedData[String(id)] = String(status).toUpperCase();
+    }
+    try {
+      return await fetch(`${getBaseUrl()}/classes/${className}/attendance`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(stringKeyedData),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Check if library attendance is marked for today
+   */
+  async checkLibraryAttendance() {
+    console.log("API Call: checkLibraryAttendance");
+    try {
+      return await fetch(`${getBaseUrl()}/library/attendance/check`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Mark library attendance for today
+   */
+  async markLibraryAttendance() {
+    console.log("API Call: markLibraryAttendance");
+    try {
+      return await fetch(`${getBaseUrl()}/library/attendance/mark`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get library stats for the authenticated library student
+   */
+  async getLibraryStats(): Promise<LibraryStats> {
+    console.log("API Call: getLibraryStats");
+    try {
+      return await fetch(`${getBaseUrl()}/library/stats`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get Admin Dashboard Stats
+   */
+  async getAdminDashboardStats() {
+    return await fetch(`${getBaseUrl()}/admin/dashboard/stats`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get Admin Teachers
+   */
+  async getAdminTeachers() {
+    return await fetch(`${getBaseUrl()}/admin/teachers`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+  
+  /**
+   * Update Teacher
+   */
+  async updateTeacher(id: number, data: any) {
+    return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Delete Teacher
+   */
+  async deleteTeacher(id: number) {
+    return await fetch(`${getBaseUrl()}/admin/teachers/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get Admin Library Attendance Logs
+   */
+  async getAdminLibraryAttendance() {
+    return await fetch(`${getBaseUrl()}/library/admin/attendance`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get Library Leaderboard
+   */
+  async getLibraryLeaderboard() {
+    return await fetch(`${getBaseUrl()}/library/leaderboard`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+  
+  /**
+   * Update Student
+   */
+  async updateStudent(id: number, data: any) {
+    return await fetch(`${getBaseUrl()}/students/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Delete Student
+   */
+  async deleteStudent(id: number) {
+    return await fetch(`${getBaseUrl()}/students/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get pending teacher/library-staff verification requests (Admin)
+   */
+  async getPendingVerifications(): Promise<VerificationRequest[]> {
+    console.log("API Call: getPendingVerifications");
+    try {
+      return await fetch(`${getBaseUrl()}/admin/verifications`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Approve a verification request (Admin)
+   */
+  async approveVerification(id: number, assignedClass?: string) {
+    console.log("API Call: approveVerification", id, assignedClass);
+    try {
+      return await fetch(`${getBaseUrl()}/admin/verifications/${id}/approve`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: assignedClass ? JSON.stringify({ class: assignedClass }) : undefined,
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Reject a verification request (Admin)
+   */
+  async rejectVerification(id: number) {
+    console.log("API Call: rejectVerification", id);
+    try {
+      return await fetch(`${getBaseUrl()}/admin/verifications/${id}/reject`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get latest announcements (all authenticated roles)
+   */
+  async getAnnouncements(): Promise<Announcement[]> {
+    console.log("API Call: getAnnouncements");
+    try {
+      return await fetch(`${getBaseUrl()}/announcements`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Create and broadcast an announcement (Admin only)
+   */
+  async createAnnouncement(title: string, content: string, expiryHours?: number) {
+    console.log("API Call: createAnnouncement");
+    try {
+      return await fetch(`${getBaseUrl()}/admin/announcements`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({ title, content, expiryHours }),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Delete an announcement (Admin only)
+   */
+  async deleteAnnouncement(id: number) {
+    try {
+      return await fetch(`${getBaseUrl()}/admin/announcements/${id}`, {
+        method: "DELETE",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Clear JWT token from client session storage
+   */
+  clearToken() {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("token");
+    }
+  },
 };
+

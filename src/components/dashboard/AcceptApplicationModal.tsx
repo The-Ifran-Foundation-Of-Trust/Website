@@ -26,19 +26,11 @@ export function AcceptApplicationModal({ isOpen, onClose, application, onSuccess
     setError("");
 
     const formData = new FormData(e.currentTarget);
-    const password = formData.get("password") as string;
-    const confirmPassword = formData.get("confirmPassword") as string;
+    const rollNo = formData.get("rollNo") as string;
     
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      setIsLoading(false);
-      return;
-    }
-
     try {
       const response = await api.approveApplication(application.id, {
-        password,
-        email: formData.get("email"),
+        rollNo: rollNo || undefined,
       });
 
       if (response.success) {
@@ -86,33 +78,15 @@ export function AcceptApplicationModal({ isOpen, onClose, application, onSuccess
           </div>
 
           <form className="p-8 space-y-5" onSubmit={handleSubmit}>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <Input
-                id="accept-password"
-                name="password"
-                label="Assign Password"
-                type="password"
-                required
-                disabled={isLoading}
-              />
-              <Input
-                id="accept-confirm"
-                name="confirmPassword"
-                label="Confirm Password"
-                type="password"
-                required
+                id="accept-rollno"
+                name="rollNo"
+                label="Assign Roll Number (Optional)"
+                placeholder="e.g. CS2024-001"
                 disabled={isLoading}
               />
             </div>
-            
-            <Input
-              id="accept-email"
-              name="email"
-              label="Email (Optional)"
-              type="email"
-              placeholder="student@tift.edu"
-              disabled={isLoading}
-            />
 
             {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
 

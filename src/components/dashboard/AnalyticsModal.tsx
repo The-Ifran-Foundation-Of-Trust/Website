@@ -20,22 +20,7 @@ interface AnalyticsModalProps {
   studentName: string;
 }
 
-const lineData = [
-  { name: "W1", value: 85 },
-  { name: "W2", value: 88 },
-  { name: "W3", value: 92 },
-  { name: "W4", value: 95 },
-  { name: "W5", value: 89 },
-  { name: "W6", value: 98 },
-  { name: "W7", value: 100 },
-];
 
-const barData = [
-  { name: "Week 1", present: 5, absent: 1 },
-  { name: "Week 2", present: 6, absent: 0 },
-  { name: "Week 3", present: 4, absent: 2 },
-  { name: "Week 4", present: 6, absent: 0 },
-];
 
 export function AnalyticsModal({ isOpen, onClose, studentName }: AnalyticsModalProps) {
   if (!isOpen) return null;
@@ -72,79 +57,10 @@ export function AnalyticsModal({ isOpen, onClose, studentName }: AnalyticsModalP
             </button>
           </div>
 
-          <div className="p-6 md:p-8 overflow-y-auto flex-1 custom-scrollbar">
-            {/* Top Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-              <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100">
-                <div className="flex items-center space-x-2 text-emerald-600 mb-2">
-                  <Activity className="w-4 h-4" />
-                  <span className="text-sm font-medium">Attendance %</span>
-                </div>
-                <div className="text-2xl font-semibold text-gray-900">92.5%</div>
-              </div>
-              <div className="p-4 rounded-2xl bg-blue-50/50 border border-blue-100">
-                <div className="flex items-center space-x-2 text-blue-600 mb-2">
-                  <TrendingUp className="w-4 h-4" />
-                  <span className="text-sm font-medium">Current Streak</span>
-                </div>
-                <div className="text-2xl font-semibold text-gray-900">14 Days</div>
-              </div>
-              <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-100">
-                <div className="flex items-center space-x-2 text-purple-600 mb-2">
-                  <Award className="w-4 h-4" />
-                  <span className="text-sm font-medium">Longest Streak</span>
-                </div>
-                <div className="text-2xl font-semibold text-gray-900">28 Days</div>
-              </div>
-              <div className="p-4 rounded-2xl bg-orange-50/50 border border-orange-100">
-                <div className="flex items-center space-x-2 text-orange-600 mb-2">
-                  <CalendarIcon className="w-4 h-4" />
-                  <span className="text-sm font-medium">Classes Attended</span>
-                </div>
-                <div className="text-2xl font-semibold text-gray-900">142/154</div>
-              </div>
-            </div>
-
-            {/* Charts */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Line Chart */}
-              <div className="p-6 rounded-2xl border border-gray-100 shadow-sm">
-                <h3 className="text-sm font-medium text-gray-900 mb-6">Past 7 Weeks Trend</h3>
-                <div className="h-[250px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={lineData}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#6b7280" }} dy={10} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#6b7280" }} dx={-10} domain={[0, 100]} />
-                      <Tooltip 
-                        contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }}
-                      />
-                      <Line type="monotone" dataKey="value" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Bar Chart */}
-              <div className="p-6 rounded-2xl border border-gray-100 shadow-sm">
-                <h3 className="text-sm font-medium text-gray-900 mb-6">Past Month Distribution</h3>
-                <div className="h-[250px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={barData}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#6b7280" }} dy={10} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#6b7280" }} dx={-10} />
-                      <Tooltip 
-                        cursor={{ fill: "#f3f4f6" }}
-                        contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }}
-                      />
-                      <Bar dataKey="present" name="Present" fill="#10b981" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="absent" name="Absent" fill="#f43f5e" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
+          <div className="p-6 md:p-8 overflow-y-auto flex-1 flex flex-col items-center justify-center text-gray-500 py-24 text-center">
+            <Activity className="w-12 h-12 text-gray-300 mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Analytics Not Available</h3>
+            <p className="max-w-sm">Deep analytics and attendance history for individual students will appear here once the backend API supports this feature.</p>
           </div>
         </motion.div>
       </div>
