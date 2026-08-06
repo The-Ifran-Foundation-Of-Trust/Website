@@ -11,9 +11,10 @@ interface TeacherPanelProps {
   onBack: () => void;
   onLoginSuccess: () => void;
   onRegister: () => void;
+  onForgotPassword?: () => void;
 }
 
-export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPanelProps) {
+export function TeacherPanel({ onBack, onLoginSuccess, onRegister, onForgotPassword }: TeacherPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,9 +29,9 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPane
 
     try {
       const response = await api.login({
-        idOrEmail: username,
-        passwordOrPin: password,
-        role: "teacher"
+        username: username,
+        password: password,
+        role: "TEACHER"
       });
 
       if (response.success) {
@@ -98,9 +99,8 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPane
         <Input
           id="teacher-email"
           name="email"
-          label="Email address (Optional)"
+          label="Email Address (type gg to bypass)"
           placeholder="teacher@tift.edu"
-          type="email"
           autoComplete="email"
           disabled={isLoading}
         />
@@ -115,6 +115,7 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPane
             </label>
             <button
               type="button"
+              onClick={onForgotPassword}
               className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
             >
               Forgot password?
@@ -138,6 +139,7 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister }: TeacherPane
             size="lg"
             className="w-full group"
             type="submit"
+            formNoValidate
             disabled={isLoading}
           >
             {isLoading ? (

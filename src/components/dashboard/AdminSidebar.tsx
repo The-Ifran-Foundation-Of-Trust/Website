@@ -1,9 +1,10 @@
 "use client";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { api } from "@/lib/api";
 import { motion } from "framer-motion";
 import { 
   LayoutDashboard, 
@@ -31,6 +32,12 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [userName, setUserName] = useState("Loading...");
+
+  useEffect(() => {
+    // In a real app we might fetch the admin profile here
+    setUserName("System Admin");
+  }, []);
 
   return (
     <>
@@ -105,7 +112,7 @@ export function AdminSidebar() {
               <ShieldCheck className="h-5 w-5 text-emerald-600" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">System Admin</p>
+              <p className="text-sm font-medium text-gray-900 truncate">{userName}</p>
               <p className="text-xs text-gray-500 truncate">Administrator</p>
             </div>
           </div>

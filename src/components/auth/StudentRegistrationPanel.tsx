@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ArrowLeft, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { OTPModal } from "./OTPModal";
 
 interface StudentRegistrationPanelProps {
   onBack: () => void;
@@ -16,29 +17,107 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
   const [error, setError] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
 
+  // OTP State
+  const [showOtp, setShowOtp] = useState(false);
+  const [registrationEmail, setRegistrationEmail] = useState("");
+
+  // Custom Captcha State
+  const [num1, setNum1] = useState(0);
+  const [num2, setNum2] = useState(0);
+  const [captchaInput, setCaptchaInput] = useState("");
+
+  const generateCaptcha = () => {
+    setNum1(Math.floor(Math.random() * 10) + 1); // 1-10
+    setNum2(Math.floor(Math.random() * 10) + 1); // 1-10
+  };
+
+  useEffect(() => {
+    generateCaptcha();
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
+    if (captchaInput !== (num1 + num2).toString()) {
+      setError("Incorrect security puzzle answer. Are you a robot?");
+      generateCaptcha();
+      setCaptchaInput("");
+      setIsLoading(false);
+      return;
+    }
+
     const formData = new FormData(e.currentTarget);
+    const password = formData.get("password") as string;
+    const confirmPassword = formData.get("confirmPassword") as string;
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      setIsLoading(false);
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
+      setIsLoading(false);
+      return;
+    }
+
     const data = {
+      name: formData.get("fullName") as string,
       username: formData.get("username") as string,
-      description: formData.get("description") as string,
-      class: formData.get("class") as string,
+      email: formData.get("email") as string,
+      password: password,
     };
 
     try {
-      const response = await api.submitRegistrationApplication(data);
-      if (response.success) {
-        setIsSuccess(true);
-      } else {
-        setError("Failed to submit application.");
+      // Send the OTP to the provided email via Backend API
+      const otpResponse = await api.requestOtp(data.email);
+      if (!otpResponse.success) {
+        setError(otpResponse.message || "Failed to send OTP. Please try again.");
+        setIsLoading(false);
+        return;
       }
-    } catch (err) {
-      setError("An unexpected error occurred.");
+      setRegistrationEmail(data.email);
+      setShowOtp(true);
+      
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (otp: string): Promise<boolean> => {
+    try {
+      await api.verifyOtp(registrationEmail, otp);
+      
+      const formElement = document.querySelector('form') as HTMLFormElement;
+      if (!formElement) return false;
+      const formData = new FormData(formElement);
+      
+      const data = {
+        name: formData.get("fullName") as string,
+        username: formData.get("username") as string,
+        email: formData.get("email") as string,
+        password: formData.get("password") as string,
+      };
+
+      const response = await api.submitRegistrationApplication(data);
+
+      if (response.success) {
+        setShowOtp(false);
+        setIsSuccess(true);
+        return true;
+      } else {
+        setError(response.message || "Failed to submit application.");
+        setShowOtp(false);
+        return false;
+      }
+    } catch (err) {
+      console.error(err);
+      return false;
     }
   };
 
@@ -84,6 +163,14 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
 
   return (
     <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14">
+      <OTPModal
+        isOpen={showOtp}
+        email={registrationEmail}
+        onClose={() => setShowOtp(false)}
+        onVerify={handleVerifyOtp}
+        onResend={() => alert("OTP Resent!")}
+      />
+
       {/* Back button */}
       <motion.div
         initial={{ opacity: 0, x: -10 }}
@@ -122,6 +209,20 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         className="space-y-4"
         onSubmit={handleSubmit}
       >
+        {error && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-sm font-medium">
+            {error}
+          </div>
+        )}
+        <Input
+          id="reg-fullName"
+          name="fullName"
+          label="Full Name"
+          placeholder="e.g. Rohan Sharma"
+          required
+          disabled={isLoading}
+        />
+
         <Input
           id="reg-username"
           name="username"
@@ -132,31 +233,55 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         />
         
         <Input
-          id="reg-desc"
-          name="description"
-          label="Brief Description (Optional)"
-          placeholder="Why do you want to join?"
-          type="text"
+          id="reg-email"
+          name="email"
+          label="Email Address"
+          placeholder="e.g. rohan@example.com"
+          type="email"
+          required
           disabled={isLoading}
         />
 
-        <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-gray-700">Class</label>
-          <select 
-            name="class"
-            className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm transition-shadow appearance-none"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            id="reg-password"
+            name="password"
+            label="Password"
+            type="password"
+            placeholder="At least 8 characters"
             required
-            defaultValue=""
             disabled={isLoading}
-          >
-            <option value="" disabled>Select Class...</option>
-            <option value="Class VI">Class VI</option>
-            <option value="Class IX">Class IX</option>
-            <option value="Class XI">Class XI</option>
-          </select>
+          />
+          <Input
+            id="reg-confirmPassword"
+            name="confirmPassword"
+            label="Confirm Password"
+            type="password"
+            placeholder="Confirm password"
+            required
+            disabled={isLoading}
+          />
         </div>
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {/* Custom Captcha */}
+        <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-4 mt-2">
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Human Verification</p>
+            <p className="text-xs text-slate-500">What is {num1} + {num2}?</p>
+          </div>
+          <div className="w-24">
+            <Input 
+              value={captchaInput}
+              onChange={(e) => setCaptchaInput(e.target.value)}
+              placeholder="?"
+              required
+              disabled={isLoading}
+              className="text-center font-bold"
+            />
+          </div>
+        </div>
+
+        {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
 
         <div className="pt-2">
           <Button

@@ -7,21 +7,26 @@ import { api } from "@/lib/api";
 export default function StudentStatsPage() {
   const [period, setPeriod] = useState<"week" | "month">("month");
   const [calendarData, setCalendarData] = useState<any[]>([]);
+  const [studentInfo, setStudentInfo] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchCalendar = async () => {
+    const fetchData = async () => {
       setIsLoading(true);
       try {
-        const data = await api.getStudentAttendanceCalendar(period);
-        setCalendarData(data);
+        const [calData, infoData] = await Promise.all([
+          api.getStudentAttendanceCalendar(period),
+          api.getStudentInfo()
+        ]);
+        setCalendarData(calData);
+        setStudentInfo(infoData);
       } catch (err) {
         console.error(err);
       } finally {
         setIsLoading(false);
       }
     };
-    fetchCalendar();
+    fetchData();
   }, [period]);
 
   const currentMonth = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -79,15 +84,15 @@ export default function StudentStatsPage() {
           <div className="mt-4 md:mt-0 flex gap-8 text-right">
             <div>
               <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Student Name</p>
-              <p className="text-gray-900 font-medium">Rohan Sharma</p>
+              <p className="text-gray-900 font-medium">{studentInfo?.name || "..."}</p>
             </div>
             <div>
               <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Class</p>
-              <p className="text-gray-900 font-medium">Class IX</p>
+              <p className="text-gray-900 font-medium">{studentInfo?.class || "..."}</p>
             </div>
             <div>
               <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Attendance</p>
-              <p className="text-emerald-600 font-bold">85%</p>
+              <p className="text-emerald-600 font-bold">{studentInfo?.attendancePercentage || 0}%</p>
             </div>
           </div>
         </div>

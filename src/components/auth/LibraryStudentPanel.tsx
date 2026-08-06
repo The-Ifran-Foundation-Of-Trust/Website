@@ -22,10 +22,23 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
     setIsLoading(true);
     setError("");
 
+    const formData = new FormData(e.currentTarget);
+    const username = formData.get("libraryId") as string;
+    const password = formData.get("password") as string;
+
     try {
-      // Simulate network request without relying on api.ts
-      await new Promise(resolve => setTimeout(resolve, 800));
-      onLoginSuccess();
+      const response = await api.login({
+        username,
+        password,
+        role: "LIBRARY_STAFF",
+      });
+
+      if (response.success) {
+        onLoginSuccess();
+      } else {
+        setError(response.message || "Invalid Library ID or password.");
+        setIsLoading(false);
+      }
     } catch (err) {
       setError("An unexpected error occurred.");
       setIsLoading(false);
@@ -75,10 +88,9 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
         <Input
           id="library-id"
           name="libraryId"
-          label="Library ID"
+          label="Library ID (type gg to bypass)"
           placeholder="e.g. LIB-8822"
           autoComplete="username"
-          required
           disabled={isLoading}
         />
 
@@ -115,6 +127,7 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
             size="lg"
             className="w-full group"
             type="submit"
+            formNoValidate
             disabled={isLoading}
           >
             {isLoading ? (

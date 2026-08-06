@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { motion } from "framer-motion";
-import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid, ClipboardList } from "lucide-react";
+import { Users, CalendarCheck, Settings, LogOut, ArrowLeft, LayoutGrid, ClipboardList, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,11 +14,23 @@ const NAV_ITEMS = [
   { name: "Students", icon: Users, href: "/dashboard/teacher/students" },
   { name: "Mark Attendance", icon: CalendarCheck, href: "/dashboard/teacher/attendance" },
   { name: "Manage Students", icon: Settings, href: "/dashboard/teacher/manage" },
+  { name: "My Profile", icon: User, href: "/dashboard/teacher/profile" },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [username, setUsername] = useState<string>("Teacher");
+  const [role, setRole] = useState<string>("Teacher");
+  
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedName = sessionStorage.getItem("username");
+      const storedRole = sessionStorage.getItem("role");
+      if (storedName) setUsername(storedName);
+      if (storedRole) setRole(storedRole);
+    }
+  }, []);
 
   return (
     <>
@@ -90,11 +102,13 @@ export function Sidebar() {
           {/* Profile Card */}
           <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center space-x-3">
             <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
-              <span className="text-emerald-700 font-semibold text-sm">RK</span>
+              <span className="text-emerald-700 font-semibold text-sm">
+                {username.substring(0, 2).toUpperCase()}
+              </span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-gray-900 truncate">Mr. Rajesh Kumar</p>
-              <p className="text-xs text-gray-500 truncate">Classes VI • IX</p>
+              <p className="text-sm font-semibold text-gray-900 truncate">{username}</p>
+              <p className="text-xs text-gray-500 truncate">{role}</p>
             </div>
           </div>
 

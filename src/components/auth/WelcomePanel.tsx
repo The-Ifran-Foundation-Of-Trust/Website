@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-type AuthView = "options" | "teacher" | "student" | "library" | "register" | "register-teacher" | "register-library" | "admin";
+type AuthView = "options" | "teacher" | "student" | "library" | "register" | "register-teacher" | "register-library" | "admin" | "forgot-password";
 
 interface WelcomePanelProps {
   view: AuthView;
@@ -75,6 +75,14 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
       alt: "Admin Illustration",
       imageStyle: "object-cover",
       bgClass: "",
+    },
+    "forgot-password": {
+      title: "Account Recovery",
+      description: "Reset your password securely using your registered email address.",
+      image: "/tift_logo.png",
+      alt: "Security Illustration",
+      imageStyle: "object-contain p-4",
+      bgClass: "bg-white",
     }
   };
 

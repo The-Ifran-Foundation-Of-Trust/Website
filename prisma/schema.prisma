@@ -1,0 +1,141 @@
+// Prisma schema file for TIFT Management Portal
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  role      String
+  email     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([username], name: "User_username_idx")
+  @@index([role], name: "idx_user_role")
+}
+
+model Student {
+  id            Int                @id @default(autoincrement())
+  rollNo        String?            @unique
+  name          String
+  username      String             @unique
+  email         String             @unique
+  class         String
+  createdAt     DateTime           @default(now())
+  
+  // Relations
+  attendance    AttendanceRecord[]
+  libraryVisits LibraryVisit[]
+
+  // Index for filtering student directories by class
+  @@index([class], name: "idx_student_class")
+}
+
+model AttendanceRecord {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  status    String   // "PRESENT", "ABSENT", "HOLIDAY"
+  remarks   String?
+  createdAt DateTime @default(now())
+
+  // Prevent multiple records for the same student on the same day
+  @@unique([studentId, date], name: "uc_student_date")
+  
+  // Compound index for calendar range lookups and streak calculations
+  @@index([studentId, date], name: "idx_attendance_student_date")
+}
+
+model EnrollmentApplication {
+  id          Int      @id @default(autoincrement())
+  username    String
+  description String
+  class       String
+  date        DateTime @db.Date
+  status      String   // "pending", "accepted", "rejected"
+  createdAt   DateTime @default(now())
+
+  // Index for teacher registration queues
+  @@index([status], name: "idx_enrollment_status")
+  @@index([class], name: "idx_enrollment_class")
+}
+
+model VerificationRequest {
+  id             Int      @id @default(autoincrement())
+  name           String
+  username       String   @unique
+  email          String   @unique
+  password       String
+  role           String   // "TEACHER", "LIBRARY_STUDENT", "STUDENT"
+  requestedClass String?
+  status         String   // "pending", "approved", "rejected"
+  createdAt      DateTime @default(now())
+
+  // Compound index for administrative queues
+  @@index([status, role], name: "VerificationRequest_status_role_idx")
+}
+
+model LibraryVisit {
+  id           Int      @id @default(autoincrement())
+  studentId    Int
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  visitDate    DateTime @db.Date
+  hoursStudied Float
+  createdAt    DateTime @default(now())
+
+  // Compound index for student library stats and visits history
+  @@index([studentId, visitDate], name: "idx_library_visit_student_date")
+  // Enforce one visit per student per day (idempotency guarantee)
+  @@unique([studentId, visitDate], name: "uc_student_visit_date")
+}
+
+model Announcement {
+  id        Int       @id @default(autoincrement())
+  title     String
+  content   String
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  // Descending index for sorting news feeds
+  @@index([createdAt(sort: Desc)], name: "idx_announcement_created_at")
+}
+
+model ClassCancellation {
+  id                        Int      @id @default(autoincrement())
+  className                 String
+  cancellationDate          DateTime @db.Date
+  reason                    String
+  declaredByTeacherUsername String
+  createdAt                 DateTime @default(now())
+
+  @@unique([className, cancellationDate], name: "uk_class_cancellation_date")
+  @@map("class_cancellations")
+}
+
+model OtpVerification {
+  id        Int      @id @default(autoincrement())
+  email     String
+  otpCode   String
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+
+  @@map("otp_verifications")
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+
+  @@map("password_resets")
+}
