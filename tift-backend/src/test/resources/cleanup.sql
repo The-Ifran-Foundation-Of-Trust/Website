@@ -7,4 +7,7 @@ TRUNCATE TABLE "Student";
 TRUNCATE TABLE "EnrollmentApplication";
 TRUNCATE TABLE "VerificationRequest";
 TRUNCATE TABLE "User";
+TRUNCATE TABLE class_cancellations;
+TRUNCATE TABLE otp_verifications;
+TRUNCATE TABLE password_resets;
 SET REFERENTIAL_INTEGRITY TRUE;

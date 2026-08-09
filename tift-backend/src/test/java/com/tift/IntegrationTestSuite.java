@@ -808,5 +808,19 @@ public class IntegrationTestSuite {
         mockMvc.perform(get("/api/v1/admin/dashboard/stats"))
                 .andExpect(status().isForbidden());
     }
+
+    @Autowired
+    private com.tift.common.security.JwtTokenProvider jwtTokenProvider;
+
+    @Test
+    @DisplayName("JWT Bearer Token Header Validation - Valid Token Authenticates User")
+    void jwtBearerToken_HeaderValidation_Success() throws Exception {
+        userRepository.save(new com.tift.auth.entity.User("jwtuser", "password123", "ADMIN", "jwtuser@tift.edu"));
+        String token = jwtTokenProvider.generateToken("jwtuser", java.util.List.of("ADMIN"));
+
+        mockMvc.perform(get("/api/v1/admin/dashboard/stats")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+    }
 }
 
