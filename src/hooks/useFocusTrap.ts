@@ -8,7 +8,7 @@ interface UseFocusTrapOptions {
 export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
   isOpen,
   onClose,
-}: UseFocusTrapOptions): RefObject<T> {
+}: UseFocusTrapOptions): RefObject<T | null> {
   const containerRef = useRef<T>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
