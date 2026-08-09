@@ -47,6 +47,7 @@ function findJavaFiles(dir, fileList = []) {
 
 const javaFiles = findJavaFiles(javaSourcePath);
 const entities = [];
+const errors = [];
 
 for (const file of javaFiles) {
   const content = fs.readFileSync(file, 'utf8');
@@ -65,7 +66,7 @@ for (const file of javaFiles) {
 
     // Extract fields
     const fields = [];
-    const fieldRegex = /(?:@Column\(([^)]*)\)\s+)?(?:private|protected|public)\s+([\w<>?,\s]+)\s+(\w+);/g;
+    const fieldRegex = /(?:@Column\(([\s\S]*?)\)[\s\S]*?)?(?:private|protected|public)\s+([\w<>?,\s]+)\s+(\w+);/g;
     let match;
 
     while ((match = fieldRegex.exec(content)) !== null) {
@@ -78,11 +79,15 @@ for (const file of javaFiles) {
 
       let columnName = fieldName;
       const colNameMatch = columnAnnotation.match(/name\s*=\s*["'\\]+([^"'\\]+)["'\\]+/);
+      const isCamelCase = /[a-z]+[A-Z]/.test(fieldName);
+
       if (colNameMatch) {
         columnName = colNameMatch[1].replace(/["'\\/]/g, '').trim();
+      } else if (isCamelCase) {
+        errors.push(`PostgreSQL Case Sensitivity Warning: Field '${fieldName}' in Entity [${className}] is camelCase but lacks an explicit @Column(name = "\\"${fieldName}\\"") annotation! Unquoted column names will fail in PostgreSQL.`);
       }
 
-      fields.push({ fieldName, columnName, fieldType });
+      fields.push({ fieldName, columnName, fieldType, columnAnnotation });
     }
 
     entities.push({ className, tableName, file, fields });
@@ -91,8 +96,6 @@ for (const file of javaFiles) {
 
 console.log(`\n📦 Found ${entities.length} JPA Entity classes in backend:`);
 entities.forEach(e => console.log(`   - ${e.className} (Table: "${e.tableName}") [${e.fields.length} fields]`));
-
-const errors = [];
 
 for (const entity of entities) {
   const cleanTable = entity.tableName.replace(/[^\w]/g, '');
@@ -139,6 +142,20 @@ for (const entity of entities) {
           );
         }
       }
+    }
+  }
+}
+
+// Audit cleanup.sql Coverage & Table Quotation Syntax
+const cleanupSqlPath = path.join(rootDir, 'tift-backend', 'src', 'test', 'resources', 'cleanup.sql');
+if (fs.existsSync(cleanupSqlPath)) {
+  const cleanupSqlContent = fs.readFileSync(cleanupSqlPath, 'utf8');
+  for (const entity of entities) {
+    const rawTableName = entity.tableName;
+    const hasTableTruncate = cleanupSqlContent.includes(`TRUNCATE TABLE "${rawTableName}";`) || cleanupSqlContent.includes(`TRUNCATE TABLE ${rawTableName};`);
+    
+    if (!hasTableTruncate) {
+      errors.push(`Test Cleanup Failure: JPA Entity table '${rawTableName}' (Entity [${entity.className}]) is missing or has mismatched quotation syntax in cleanup.sql! All JPA tables must be included in cleanup.sql for test isolation.`);
     }
   }
 }

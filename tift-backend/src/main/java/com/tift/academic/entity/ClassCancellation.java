@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Table(
     name = "class_cancellations",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uk_class_cancellation_date", columnNames = {"className", "cancellationDate"})
+        @UniqueConstraint(name = "uk_class_cancellation_date", columnNames = {"\"className\"", "\"cancellationDate\""})
     }
 )
 public class ClassCancellation {
@@ -17,19 +17,19 @@ public class ClassCancellation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false)
+    @Column(name = "\"className\"", nullable = false)
     private String className;
 
-    @Column(nullable = false)
+    @Column(name = "\"cancellationDate\"", nullable = false)
     private LocalDate cancellationDate;
 
     @Column(nullable = false)
     private String reason;
 
-    @Column(nullable = false)
+    @Column(name = "\"declaredByTeacherUsername\"", nullable = false)
     private String declaredByTeacherUsername;
 
-    @Column(nullable = false)
+    @Column(name = "\"createdAt\"", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public ClassCancellation() {}

@@ -21,6 +21,7 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
   
   // OTP State
   const [showOtp, setShowOtp] = useState(false);
+  const [resetToken, setResetToken] = useState("");
   
   // Password State
   const [password, setPassword] = useState("");
@@ -50,12 +51,13 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
   const handleVerifyOtp = async (otp: string): Promise<boolean> => {
     try {
       const verifyRes = await api.verifyOtp(email, otp);
-      if (verifyRes.ok) {
-        setShowOtp(false);
-        setStep("reset");
-        return true;
+      // The backend returns a password reset token upon successful verification
+      if (verifyRes.token) {
+        setResetToken(verifyRes.token);
       }
-      return false;
+      setShowOtp(false);
+      setStep("reset");
+      return true;
     } catch (err) {
       return false;
     }
