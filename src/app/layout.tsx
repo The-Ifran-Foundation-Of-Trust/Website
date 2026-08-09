@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
@@ -15,9 +15,35 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "TIFT Management — School Attendance System",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://tift-portal.com"),
+  title: {
+    default: "TIFT Management — Enterprise School Portal",
+    template: "%s | TIFT Portal",
+  },
   description:
-    "Premium school attendance management system. Track attendance, manage classes, and monitor student performance with TIFT.",
+    "Enterprise school management platform streamlining academic rosters, daily attendance, library tracking, and system broadcasts.",
+  openGraph: {
+    title: "TIFT Management Portal",
+    description: "Enterprise school attendance & academic directory management platform.",
+    url: "https://tift-portal.com",
+    siteName: "TIFT Management Portal",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TIFT Management Portal",
+    description: "Enterprise school attendance & academic directory management platform.",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
 };
 
 export default function RootLayout({
@@ -27,15 +53,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 dark:bg-slate-950 text-gray-900 dark:text-white`}>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>
       </body>

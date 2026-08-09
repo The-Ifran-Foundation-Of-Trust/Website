@@ -12,12 +12,17 @@ export function ThemeToggle() {
     setMounted(true);
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted) {
+    return (
+      <div className="w-full px-4 py-3 h-12 rounded-2xl bg-gray-100 dark:bg-slate-800 animate-pulse" />
+    );
+  }
 
   return (
     <button
+      type="button"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="flex items-center justify-between w-full px-4 py-3 text-sm font-medium rounded-2xl transition-all duration-200 text-gray-500 hover:bg-gray-50/50 hover:text-gray-900 group"
+      className="flex items-center justify-between w-full px-4 py-3 text-sm font-medium rounded-2xl transition-all duration-200 text-gray-500 hover:bg-gray-50/50 dark:hover:bg-slate-800/50 hover:text-gray-900 dark:hover:text-white group"
     >
       <div className="flex items-center">
         {theme === "dark" ? (
@@ -25,7 +30,7 @@ export function ThemeToggle() {
         ) : (
           <Sun className="mr-3 h-5 w-5 text-amber-500 group-hover:text-amber-600 transition-colors" />
         )}
-        <span className="font-semibold text-gray-600 group-hover:text-gray-900 transition-colors">
+        <span className="font-semibold text-gray-600 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
           Dark Mode
         </span>
       </div>
