@@ -67,7 +67,7 @@ export function ChangePasswordPanel() {
         newPassword: passwords.new
       };
       
-      const response = await api.changePassword(payload);
+      const response = await api.changePassword(passwords.current, passwords.new);
       if (response && response.success === false) {
         throw new Error(response.message || "Failed to update password.");
       }
