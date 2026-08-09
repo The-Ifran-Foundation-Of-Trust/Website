@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { api } from "@/lib/api";
 import {
   LineChart,
   Line,
@@ -11,17 +13,17 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const data = [
-  { name: "Mon", attendance: 85 },
-  { name: "Tue", attendance: 88 },
-  { name: "Wed", attendance: 92 },
-  { name: "Thu", attendance: 90 },
-  { name: "Fri", attendance: 95 },
-  { name: "Sat", attendance: 87 },
-  { name: "Sun", attendance: 0 }, // School closed usually, but just for data consistency
-];
-
 export function AttendanceGraph() {
+  const [data, setData] = useState<any[]>([]);
+
+  useEffect(() => {
+    api.getTeacherDashboardGraph()
+      .then(res => {
+        if (Array.isArray(res)) setData(res);
+      })
+      .catch(console.error);
+  }, []);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -38,12 +40,12 @@ export function AttendanceGraph() {
         </p>
       </div>
 
-      <div className="flex-1 w-full min-h-[300px]">
+      <div className="h-[320px] w-full relative">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
             <XAxis
-              dataKey="name"
+              dataKey="day"
               axisLine={false}
               tickLine={false}
               tick={{ fill: "#6b7280", fontSize: 13 }}
@@ -70,7 +72,7 @@ export function AttendanceGraph() {
             />
             <Line
               type="monotone"
-              dataKey="attendance"
+              dataKey="present"
               stroke="#10b981"
               strokeWidth={3}
               dot={{ r: 4, strokeWidth: 2, fill: "#fff" }}

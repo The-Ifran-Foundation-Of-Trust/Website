@@ -50,22 +50,6 @@ export default function TeacherDashboard() {
   const AVAILABLE_CLASSES = ["Class VI", "Class IX", "Class XI"];
 
   useEffect(() => {
-    // Check cooldown on mount
-    const lastCancelTime = localStorage.getItem("lastClassOffTime");
-    const storedCancelledDates = localStorage.getItem("cancelledDates");
-    
-    if (storedCancelledDates) {
-      setCancelledDates(JSON.parse(storedCancelledDates));
-    }
-
-    if (lastCancelTime) {
-      const timePassed = Date.now() - parseInt(lastCancelTime);
-      const fiveMinutes = 5 * 60 * 1000;
-      if (timePassed < fiveMinutes) {
-        setCooldownRemaining(Math.ceil((fiveMinutes - timePassed) / 1000));
-      }
-    }
-
     const timer = setInterval(() => {
       setCooldownRemaining(prev => {
         if (prev === null || prev <= 0) return null;
@@ -114,18 +98,15 @@ export default function TeacherDashboard() {
     
     setClassOffLoading(true);
     try {
-      await api.declareClassOff(classOffData.date, classOffData.classes);
+      for (const cls of classOffData.classes) {
+        await api.declareClassOff(cls, classOffData.date, classOffData.reason || "Class off declared by teacher");
+      }
       setShowClassOffModal(false);
       showToast("Students have been notified via Email.", "success");
       
-      // Update local storage guards
-      const now = Date.now();
-      localStorage.setItem("lastClassOffTime", now.toString());
       setCooldownRemaining(5 * 60); // 5 minutes
-
       const newCancelledDates = [...cancelledDates, classOffData.date];
       setCancelledDates(newCancelledDates);
-      localStorage.setItem("cancelledDates", JSON.stringify(newCancelledDates));
 
       // Reset form
       setClassOffData({
@@ -133,8 +114,8 @@ export default function TeacherDashboard() {
         classes: [],
         reason: "",
       });
-    } catch (err) {
-      showToast("Failed to declare class off.", "error");
+    } catch (err: any) {
+      showToast(err.message || "Failed to declare class off.", "error");
     } finally {
       setClassOffLoading(false);
     }
