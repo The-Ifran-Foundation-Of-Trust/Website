@@ -11,7 +11,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class ClassOffAttendanceAsyncProcessor {
@@ -32,17 +35,34 @@ public class ClassOffAttendanceAsyncProcessor {
     public void processClassOffAttendanceAsync(String className, LocalDate cancellationDate, String reason) {
         log.info("Starting @Async processing for class off: class={}, date={}", className, cancellationDate);
         List<StudentEntity> students = studentRepository.findByClassName(className);
+        if (students.isEmpty()) {
+            log.info("No students found in class {}", className);
+            return;
+        }
+
+        List<Integer> studentIds = students.stream().map(StudentEntity::getId).toList();
+        List<AttendanceRecordEntity> existingRecords = attendanceRecordRepository.findByStudentIdInAndDate(studentIds, cancellationDate);
+        Set<Integer> existingStudentIds = existingRecords.stream()
+                .map(r -> r.getStudent().getId())
+                .collect(Collectors.toSet());
+
+        List<AttendanceRecordEntity> recordsToSave = new ArrayList<>();
         for (StudentEntity student : students) {
-            boolean exists = attendanceRecordRepository.findByStudentIdAndDate(student.getId(), cancellationDate).isPresent();
-            if (!exists) {
+            if (!existingStudentIds.contains(student.getId())) {
                 AttendanceRecordEntity record = new AttendanceRecordEntity();
                 record.setStudent(student);
                 record.setDate(cancellationDate);
                 record.setStatus("CLASS_OFF");
                 record.setRemarks("Class Off declared: " + reason);
-                attendanceRecordRepository.save(record);
+                recordsToSave.add(record);
             }
         }
-        log.info("Completed @Async class off processing for {} students in class {}", students.size(), className);
+
+        if (!recordsToSave.isEmpty()) {
+            attendanceRecordRepository.saveAll(recordsToSave);
+        }
+
+        log.info("Completed @Async class off processing for {} students ({} records created) in class {}",
+                students.size(), recordsToSave.size(), className);
     }
 }

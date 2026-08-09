@@ -2,9 +2,9 @@
 
 import React from "react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { motion, HTMLMotionProps } from "framer-motion";
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children"> {
   variant?: "primary" | "secondary" | "outline" | "ghost" | "destructive";
   size?: "sm" | "md" | "lg" | "icon";
   children: React.ReactNode;
@@ -22,13 +22,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
     };
 
-    const handleRef = (node: HTMLButtonElement) => {
-      // @ts-ignore
-      internalRef.current = node;
-      if (typeof forwardedRef === 'function') {
+    const handleRef = (node: HTMLButtonElement | null) => {
+      (internalRef as React.MutableRefObject<HTMLButtonElement | null>).current = node;
+      if (typeof forwardedRef === "function") {
         forwardedRef(node);
       } else if (forwardedRef) {
-        forwardedRef.current = node;
+        (forwardedRef as React.MutableRefObject<HTMLButtonElement | null>).current = node;
       }
     };
 
@@ -65,7 +64,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         whileTap={{ scale: 0.98 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
         className={cn(baseStyles, variants[variant], sizes[size], className)}
-        {...(props as any)}
+        {...props}
       >
         <div
           className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-0 rounded-xl"

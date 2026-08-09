@@ -32,12 +32,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [userName, setUserName] = useState("Loading...");
-
-  useEffect(() => {
-    // In a real app we might fetch the admin profile here
-    setUserName("System Admin");
-  }, []);
+  const [userName, setUserName] = useState("System Admin");
 
   return (
     <>
@@ -126,7 +121,10 @@ export function AdminSidebar() {
               Home
             </button>
             <button 
-              onClick={() => router.push("/")}
+              onClick={() => {
+                api.clearToken();
+                router.push("/");
+              }}
               className="flex-1 flex items-center justify-center px-3 py-2 bg-red-50 border border-red-100 rounded-lg text-xs font-medium text-red-600 hover:bg-red-100 transition-colors"
             >
               <LogOut className="mr-1.5 h-3.5 w-3.5" />

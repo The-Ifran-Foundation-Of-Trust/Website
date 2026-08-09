@@ -34,6 +34,7 @@ public class AnnouncementPurgeScheduler {
             log.info("Successfully completed physical purge of expired announcements.");
         } catch (Exception e) {
             log.error("Failed to purge expired announcements: {}", e.getMessage(), e);
+            throw e;
         }
     }
 }

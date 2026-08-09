@@ -12,10 +12,6 @@ export function StudentApprovalsPanel() {
   const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetchApplications();
-  }, []);
-
   const fetchApplications = async () => {
     try {
       setIsLoading(true);
@@ -28,14 +24,18 @@ export function StudentApprovalsPanel() {
     }
   };
 
-  const handleApprove = async (appId: number) => {
+  useEffect(() => {
+    fetchApplications();
+  }, []);
+
+  const handleApprove = async (app: Application) => {
     try {
-      setActionLoading(appId);
-      // Hardcoding class for now, in reality the teacher might select from their assigned classes
-      await api.approveApplication(appId, { class: "Class VI" });
-      setApplications(prev => prev.filter(app => app.id !== appId));
-    } catch (err) {
-      alert("Failed to approve student.");
+      setActionLoading(app.id);
+      const assignedClass = app.class || "Class VI";
+      await api.approveApplication(app.id, { class: assignedClass });
+      setApplications(prev => prev.filter(item => item.id !== app.id));
+    } catch (err: any) {
+      setError(err.message || "Failed to approve student.");
     } finally {
       setActionLoading(null);
     }
@@ -46,8 +46,8 @@ export function StudentApprovalsPanel() {
       setActionLoading(appId);
       await api.rejectApplication(appId);
       setApplications(prev => prev.filter(app => app.id !== appId));
-    } catch (err) {
-      alert("Failed to reject student.");
+    } catch (err: any) {
+      setError(err.message || "Failed to reject student.");
     } finally {
       setActionLoading(null);
     }
@@ -58,36 +58,37 @@ export function StudentApprovalsPanel() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-            <UserPlus className="w-6 h-6 text-indigo-500" /> Pending Student Approvals
+            <UserPlus className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
+            Pending Student Approvals
           </h2>
-          <p className="text-slate-500 text-sm mt-1">Review and approve new students assigned to your classes.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Review and approve registration requests for your classes.
+          </p>
         </div>
-        <div className="px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-xl font-semibold text-sm">
+        <span className="px-3 py-1 bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-semibold rounded-full border border-indigo-100 dark:border-indigo-900">
           {applications.length} Pending
-        </div>
+        </span>
       </div>
 
-      {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-500 mb-4" />
-          <p className="text-slate-500 text-sm font-medium">Loading pending applications...</p>
+      {error && (
+        <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 rounded-2xl flex items-center gap-3 text-sm">
+          <AlertCircle className="w-5 h-5 shrink-0" />
+          <span>{error}</span>
         </div>
-      ) : error ? (
-        <div className="flex flex-col items-center justify-center py-12 text-red-500 bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-100 dark:border-red-900/50">
-          <AlertCircle className="w-8 h-8 mb-3" />
-          <p className="text-sm font-medium">{error}</p>
-          <Button variant="outline" className="mt-4" onClick={fetchApplications}>Try Again</Button>
+      )}
+
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
         </div>
       ) : applications.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 px-4 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-          <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
-            <Check className="w-8 h-8 text-slate-400" />
-          </div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">You're all caught up!</h3>
-          <p className="text-slate-500 text-sm max-w-sm">There are no pending student registrations for your classes right now.</p>
+        <div className="text-center py-12 border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl">
+          <p className="text-slate-400 dark:text-slate-500 font-medium text-sm">
+            No pending enrollment applications at this time.
+          </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <AnimatePresence>
             {applications.map((app) => (
               <motion.div
@@ -95,36 +96,55 @@ export function StudentApprovalsPanel() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5 rounded-2xl shadow-sm flex flex-col justify-between"
+                className="p-5 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase rounded-lg">
-                      New Request
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      {app.username}
                     </span>
-                    <span className="text-xs font-medium text-slate-400">{app.date}</span>
+                    <span className="text-xs px-2.5 py-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full font-medium">
+                      {app.class || "Class VI"}
+                    </span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">@{app.username}</h3>
-                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-4 line-clamp-2">
-                    {app.description || "Student requested to join."}
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                    Applied on: {app.date || "Today"}
                   </p>
                 </div>
-                
-                <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
-                  <Button 
-                    variant="outline" 
-                    className="flex-1 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-900/30"
+
+                <div className="flex items-center gap-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950"
+                    onClick={() => handleApprove(app)}
+                    disabled={actionLoading === app.id}
+                  >
+                    {actionLoading === app.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>
+                        <Check className="w-4 h-4 mr-1.5" />
+                        Approve
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950"
                     onClick={() => handleReject(app.id)}
                     disabled={actionLoading === app.id}
                   >
-                    {actionLoading === app.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <><X className="w-4 h-4 mr-1" /> Reject</>}
-                  </Button>
-                  <Button 
-                    className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white"
-                    onClick={() => handleApprove(app.id)}
-                    disabled={actionLoading === app.id}
-                  >
-                    {actionLoading === app.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4 mr-1" /> Accept</>}
+                    {actionLoading === app.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>
+                        <X className="w-4 h-4 mr-1.5" />
+                        Reject
+                      </>
+                    )}
                   </Button>
                 </div>
               </motion.div>

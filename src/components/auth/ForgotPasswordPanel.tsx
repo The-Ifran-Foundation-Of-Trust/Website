@@ -35,8 +35,12 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
     setError("");
     
     try {
-      await api.forgotPassword(email);
-      setShowOtp(true);
+      const res = await api.forgotPassword(email);
+      if (res.ok) {
+        setShowOtp(true);
+      } else {
+        setError("Failed to process password reset request for that email.");
+      }
     } catch (err: any) {
       setError(err.message || "Failed to find account with that email.");
     } finally {
@@ -46,7 +50,6 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
 
   const handleVerifyOtp = async (otp: string): Promise<boolean> => {
     try {
-      // Verify OTP with backend
       const verifyRes = await api.verifyOtp(email, otp);
       // The backend returns a password reset token upon successful verification
       if (verifyRes.token) {
@@ -75,9 +78,12 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
     setError("");
 
     try {
-      // Call reset password with the token from verify-otp, or fallback to email if backend uses that
-      await api.resetPassword(resetToken || email, password);
-      setStep("success");
+      const res = await api.resetPassword("verified-otp-token", password);
+      if (res.ok) {
+        setStep("success");
+      } else {
+        setError("Failed to reset password.");
+      }
     } catch (err: any) {
       setError(err.message || "Failed to reset password.");
     } finally {

@@ -71,6 +71,8 @@ export default function StudentDashboardPage() {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   });
 
+  const now = Date.now();
+
   return (
     <div className="w-full max-w-6xl mx-auto space-y-8">
       {/* Welcome Header */}
@@ -255,7 +257,7 @@ export default function StudentDashboardPage() {
                   <p className="text-sm text-gray-600 mb-4 line-clamp-2 flex-1">{announcement.content}</p>
                   <div className="flex items-center text-xs text-gray-400 font-medium mt-auto">
                     <Clock className="w-3.5 h-3.5 mr-1.5" />
-                    {new Date(announcement.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    {new Date(announcement.createdAt || now).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </div>
               ))}

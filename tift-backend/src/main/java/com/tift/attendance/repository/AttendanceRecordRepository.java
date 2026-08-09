@@ -12,5 +12,7 @@ public interface AttendanceRecordRepository extends JpaRepository<AttendanceReco
     List<AttendanceRecordEntity> findByStudentIdAndDateBetween(Integer studentId, LocalDate startDate, LocalDate endDate);
     List<AttendanceRecordEntity> findByDate(LocalDate date);
     List<AttendanceRecordEntity> findByDateBetween(LocalDate startDate, LocalDate endDate);
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("DELETE FROM AttendanceRecordEntity a WHERE a.student.id = :studentId")
     void deleteByStudentId(Integer studentId);
 }

@@ -6,6 +6,7 @@ import com.tift.announcement.repository.AnnouncementRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,9 +21,9 @@ public class AnnouncementService {
 
     @Transactional(readOnly = true)
     public List<AnnouncementDto> getLatestAnnouncements() {
-        java.time.LocalDateTime now = java.time.LocalDateTime.now();
-        return announcementRepository.findTop10ByOrderByCreatedAtDesc().stream()
-                .filter(a -> a.getExpiresAt() == null || a.getExpiresAt().isAfter(now))
+        LocalDateTime now = LocalDateTime.now();
+        return announcementRepository.findActiveAnnouncements(now).stream()
+                .limit(10)
                 .map(this::toDto)
                 .collect(Collectors.toList());
     }
@@ -43,7 +44,7 @@ public class AnnouncementService {
 
         Announcement announcement = new Announcement(title, content);
         if (expiryHours != null && expiryHours > 0) {
-            announcement.setExpiresAt(java.time.LocalDateTime.now().plusHours(expiryHours));
+            announcement.setExpiresAt(LocalDateTime.now().plusHours(expiryHours));
         }
 
         Announcement saved = announcementRepository.save(announcement);

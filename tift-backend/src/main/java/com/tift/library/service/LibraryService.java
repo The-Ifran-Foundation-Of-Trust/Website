@@ -142,9 +142,9 @@ public class LibraryService {
         LocalDate today = LocalDate.now();
         LocalDate monthStart = today.withDayOfMonth(1);
 
-        List<LibraryVisit> monthVisits = libraryVisitRepository.findByVisitDateBetween(monthStart, today);
-        Map<Integer, List<LibraryVisit>> visitsByStudent = monthVisits.stream()
-                .collect(Collectors.groupingBy(v -> v.getStudent().getId()));
+        List<Object[]> statsList = libraryVisitRepository.findLeaderboardStatsByDateBetween(monthStart, today);
+        Map<Integer, Object[]> statsByStudent = statsList.stream()
+                .collect(Collectors.toMap(r -> (Integer) r[0], r -> r));
 
         List<com.tift.library.dto.LibraryLeaderboardDto> leaderboard = new ArrayList<>();
 
@@ -153,30 +153,19 @@ public class LibraryService {
             String name      = (String)  row[1];
             String username  = (String)  row[2];
 
-            List<LibraryVisit> sVisits = visitsByStudent.getOrDefault(studentId, List.of());
-            Set<LocalDate> sVisitedDates = sVisits.stream()
-                    .map(LibraryVisit::getVisitDate)
-                    .collect(Collectors.toSet());
-
-            double totalHours = sVisits.stream()
-                    .mapToDouble(v -> v.getHoursStudied() != null ? v.getHoursStudied() : 1.5)
-                    .sum();
-            if (totalHours == 0.0 && !sVisits.isEmpty()) {
-                totalHours = sVisits.size() * 1.5;
-            }
-
-            int streak = 0;
-            LocalDate cur = today;
-            if (!sVisitedDates.contains(cur) && sVisitedDates.contains(cur.minusDays(1))) {
-                cur = cur.minusDays(1);
-            }
-            while (sVisitedDates.contains(cur)) {
-                streak++;
-                cur = cur.minusDays(1);
+            Object[] stat = statsByStudent.get(studentId);
+            double totalHours = 0.0;
+            long visitCount = 0;
+            if (stat != null) {
+                totalHours = ((Number) stat[1]).doubleValue();
+                visitCount = ((Number) stat[2]).longValue();
+                if (totalHours == 0.0 && visitCount > 0) {
+                    totalHours = visitCount * 1.5;
+                }
             }
 
             leaderboard.add(new com.tift.library.dto.LibraryLeaderboardDto(
-                    0, studentId, name, username, streak + " Days", totalHours
+                    0, studentId, name, username, visitCount + " Days", totalHours
             ));
         }
 

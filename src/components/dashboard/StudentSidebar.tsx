@@ -23,7 +23,6 @@ const NAV_ITEMS = [
   { name: "General", icon: LayoutDashboard, href: "/dashboard/student" },
   { name: "Your Information", icon: User, href: "/dashboard/student/info" },
   { name: "Image Stats", icon: ImageIcon, href: "/dashboard/student/stats" },
-  { name: "My Profile", icon: User, href: "/dashboard/student/profile" },
 ];
 
 export function StudentSidebar() {
@@ -35,8 +34,8 @@ export function StudentSidebar() {
   const [userClass, setUserClass] = useState("");
 
   useEffect(() => {
-    api.getStudentInfo().then(data => {
-      setUserName(data.name || "Student");
+    api.getStudentProfile().then((data: any) => {
+      setUserName(data.name || data.username || "Student User");
       setUserClass(data.class || "");
     }).catch(() => {
       setUserName("Student User");
@@ -44,6 +43,7 @@ export function StudentSidebar() {
   }, []);
 
   const handleLogout = () => {
+    api.clearToken();
     router.push("/");
   };
 

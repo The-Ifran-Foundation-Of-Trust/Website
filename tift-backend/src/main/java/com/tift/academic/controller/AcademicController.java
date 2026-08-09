@@ -51,6 +51,11 @@ public class AcademicController {
         return ResponseEntity.ok(students);
     }
 
+    @GetMapping("/academic/library-students")
+    public ResponseEntity<List<StudentDto>> getLibraryStudents() {
+        return ResponseEntity.ok(studentService.getLibraryStudents());
+    }
+
     @PostMapping("/students")
     public ResponseEntity<StudentDto> createStudent(@Valid @RequestBody StudentDto dto) {
         StudentDto created = studentService.createStudent(dto);

@@ -14,7 +14,7 @@ export function ManageStudentsTable() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStudentForAnalytics, setSelectedStudentForAnalytics] = useState<string | null>(null);
-  const [selectedStudentForEdit, setSelectedStudentForEdit] = useState<string | null>(null);
+  const [selectedStudentForEdit, setSelectedStudentForEdit] = useState<Student | null>(null);
   const [selectedStudentForDelete, setSelectedStudentForDelete] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
@@ -121,7 +121,7 @@ export function ManageStudentsTable() {
                         <BarChart2 className="h-4 w-4" />
                       </button>
                       <button 
-                        onClick={() => setSelectedStudentForEdit(student.name)}
+                        onClick={() => setSelectedStudentForEdit(student)}
                         className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         title="Edit Student"
                       >
@@ -185,7 +185,7 @@ export function ManageStudentsTable() {
                       <BarChart2 className="w-4 h-4" />
                     </button>
                     <button 
-                      onClick={() => setSelectedStudentForEdit(student.name)}
+                      onClick={() => setSelectedStudentForEdit(student)}
                       className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors bg-gray-50"
                     >
                       <Edit2 className="w-4 h-4" />
@@ -218,7 +218,10 @@ export function ManageStudentsTable() {
       <EditStudentModal 
         isOpen={!!selectedStudentForEdit}
         onClose={() => setSelectedStudentForEdit(null)}
-        studentName={selectedStudentForEdit || ""}
+        studentId={selectedStudentForEdit?.id || 0}
+        studentName={selectedStudentForEdit?.name || ""}
+        studentEmail={selectedStudentForEdit?.email}
+        studentClass={selectedStudentForEdit?.class}
       />
 
       <DeleteStudentModal 

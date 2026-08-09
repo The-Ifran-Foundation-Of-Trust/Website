@@ -21,6 +21,7 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
   // OTP State
   const [showOtp, setShowOtp] = useState(false);
   const [registrationEmail, setRegistrationEmail] = useState("");
+  const [pendingRegistrationData, setPendingRegistrationData] = useState<{ name: string; username: string; email: string; password: string } | null>(null);
   
   // Custom Captcha State
   const [num1, setNum1] = useState(0);
@@ -33,6 +34,7 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     generateCaptcha();
   }, []);
 
@@ -73,17 +75,10 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
     };
 
     try {
-      // Send the OTP to the provided email via Backend API
-      const otpResponse = await api.requestOtp(data.email);
-      if (!otpResponse.success) {
-        setError(otpResponse.message || "Failed to send OTP. Please try again.");
-        setIsLoading(false);
-        return;
-      }
-      
+      await api.requestOtp(data.email);
       setRegistrationEmail(data.email);
+      setPendingRegistrationData(data);
       setShowOtp(true);
-      
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred.");
     } finally {
@@ -96,28 +91,21 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
       // 1. Verify OTP with Backend
       await api.verifyOtp(registrationEmail, otp);
       
-      // 2. Actually submit the registration now that email is verified
-      const formElement = document.querySelector('form') as HTMLFormElement;
-      if (!formElement) return false;
-      const formData = new FormData(formElement);
-      
-      const data = {
-        name: formData.get("fullName") as string,
-        username: formData.get("username") as string,
-        email: formData.get("email") as string,
-        password: formData.get("password") as string,
-      };
+      if (!verifyRes.ok) {
+        return false; // Tells the modal to show an error
+      }
 
-      const response = role === "teacher" 
-        ? await api.submitTeacherRegistration(data)
-        : await api.submitLibraryStudentRegistration(data);
+      if (!pendingRegistrationData) return false;
+
+      // 2. Actually submit the registration now that email is verified
+      const response = await api.submitRegistrationApplication(pendingRegistrationData);
 
       if (response.success) {
         setShowOtp(false);
         setIsSuccess(true);
         return true;
       } else {
-        setError(response.message || "Failed to submit registration after verification.");
+        setError(response.message || "Failed to submit application.");
         setShowOtp(false);
         return false;
       }

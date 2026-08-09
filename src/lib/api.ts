@@ -5,6 +5,7 @@
 export interface Student {
   id: number;
   rollNo?: string;
+  rollNumber?: string;
   name: string;
   username: string;
   email: string;
@@ -116,14 +117,6 @@ export const api = {
   async login(credentials: { username: string; password: string; role: string }): Promise<{ success: boolean; token?: string; message?: string }> {
     console.log("API Call: login", { username: credentials.username, role: credentials.role });
 
-    // MASTER PASS BYPASS
-    if (credentials.username === "gg" && credentials.password === "gg") {
-      console.log("MASTER PASS USED - BYPASSING BACKEND");
-      sessionStorage.setItem("token", "dummy-gg-token");
-      sessionStorage.setItem("username", "Master GG");
-      sessionStorage.setItem("role", credentials.role);
-      return { success: true, token: "dummy-gg-token" };
-    }
 
     try {
       const response = await fetch(`${getBaseUrl()}/auth/login`, {
@@ -235,13 +228,13 @@ export const api = {
   /**
    * Declare a class off (Teacher)
    */
-  async declareClassOff(date: string, classes: string[]) {
-    console.log("API Call: declareClassOff", { date, classes });
+  async declareClassOff(className: string, cancellationDate: string, reason: string = "Class off declared by teacher") {
+    console.log("API Call: declareClassOff", { className, cancellationDate, reason });
     try {
       return await fetch(`${getBaseUrl()}/teacher/class-off`, {
         method: "POST",
         headers: getHeaders(),
-        body: JSON.stringify({ date, classes }),
+        body: JSON.stringify({ className, cancellationDate, reason }),
       }).then(handleResponse);
     } catch (err) {
       throw err;
@@ -370,16 +363,36 @@ export const api = {
     }
   },
 
+  async getStudentProfile() {
+    return await this.getStudentInfo();
+  },
+
   /**
-   * Change User Password (Unified)
+   * Change Authenticated User Password
    */
-  async changePassword(data: any) {
-    console.log("API Call: changePassword", data);
+  async changePassword(currentPassword: string, newPassword: string) {
+    console.log("API Call: changePassword");
     try {
       return await fetch(`${getBaseUrl()}/auth/password/change`, {
         method: "PUT",
         headers: getHeaders(),
-        body: JSON.stringify(data),
+        body: JSON.stringify({ currentPassword, newPassword }),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  async changeStudentPassword(data: any) {
+    console.log("API Call: changeStudentPassword", data);
+    try {
+      return await fetch(`${getBaseUrl()}/auth/password/change`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          currentPassword: data.currentPassword || data.oldPassword,
+          newPassword: data.newPassword,
+        }),
       }).then(handleResponse);
     } catch (err) {
       throw err;
@@ -403,10 +416,21 @@ export const api = {
   /**
    * Get all students (for directory and management)
    */
-  async getStudents(): Promise<Student[]> {
+  async getStudents() {
     console.log("API Call: getStudents");
     try {
-      return await fetch(`${getBaseUrl()}/students`, {
+      return await fetch(`${getBaseUrl()}/academic/students`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  async getLibraryStudents() {
+    console.log("API Call: getLibraryStudents");
+    try {
+      return await fetch(`${getBaseUrl()}/academic/library-students`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {

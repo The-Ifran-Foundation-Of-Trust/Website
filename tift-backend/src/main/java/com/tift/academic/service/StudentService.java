@@ -62,6 +62,13 @@ public class StudentService {
     }
 
     @Transactional(readOnly = true)
+    public List<StudentDto> getLibraryStudents() {
+        return userRepository.findByRole("LIBRARY_STUDENT").stream()
+                .map(user -> new StudentDto(user.getId(), "LIB-" + user.getId(), user.getUsername(), user.getUsername(), user.getEmail(), "Library Member"))
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public List<StudentDto> getStudentsByClassForTeacher(String className, String teacherUsername) {
         // Schema note: User entity does not carry a className assignment (no teacher-to-class mapping table exists).
         // Authorization is enforced at two layers:

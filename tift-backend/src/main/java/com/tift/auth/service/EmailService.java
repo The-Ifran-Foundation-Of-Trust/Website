@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,24 +19,28 @@ public class EmailService {
         this.mailSender = mailSender;
     }
 
+    @Async("taskExecutor")
     public void sendOtpEmail(String toEmail, String otpCode) {
         String subject = "TIFT Management Portal - Email Verification OTP";
         String text = "Your email verification OTP code is: " + otpCode + "\n\nThis code will expire in 10 minutes.";
         sendMail(toEmail, subject, text);
     }
 
+    @Async("taskExecutor")
     public void sendApprovalEmail(String toEmail, String name) {
         String subject = "TIFT Registration Approved";
         String text = "Dear " + (name != null ? name : "User") + ",\n\nCongratulations! Your account registration request has been approved by the Admin.";
         sendMail(toEmail, subject, text);
     }
 
+    @Async("taskExecutor")
     public void sendRejectionEmail(String toEmail, String name) {
         String subject = "TIFT Registration Status Update";
         String text = "Dear " + (name != null ? name : "User") + ",\n\nWe regret to inform you that your registration request was declined by the administrator.";
         sendMail(toEmail, subject, text);
     }
 
+    @Async("taskExecutor")
     public void sendPasswordResetEmail(String toEmail, String token) {
         String subject = "TIFT Password Reset Request";
         String text = "You have requested a password reset. Your recovery token is:\n\n" + token + "\n\nThis token will expire in 15 minutes.";
