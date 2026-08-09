@@ -88,12 +88,8 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
 
   const handleVerifyOtp = async (otp: string): Promise<boolean> => {
     try {
-      // 1. Verify OTP with Backend
+      // 1. Verify OTP with Backend — throws on failure
       await api.verifyOtp(registrationEmail, otp);
-      
-      if (!verifyRes.ok) {
-        return false; // Tells the modal to show an error
-      }
 
       if (!pendingRegistrationData) return false;
 
