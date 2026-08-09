@@ -1,6 +1,6 @@
 package com.tift.student.controller;
 
-import com.tift.academic.dto.ChangePasswordDto;
+import com.tift.auth.dto.ChangePasswordDto;
 import com.tift.academic.dto.StudentDashboardStatsDto;
 import com.tift.academic.dto.StudentProfileDto;
 import com.tift.academic.service.StudentService;
