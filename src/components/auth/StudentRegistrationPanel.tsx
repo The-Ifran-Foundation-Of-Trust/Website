@@ -240,6 +240,28 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
           disabled={isLoading}
         />
 
+        <div className="space-y-1.5">
+          <label htmlFor="reg-requestedClass" className="block text-sm font-medium text-gray-600 dark:text-gray-300 ml-1">
+            Target Class
+          </label>
+          <select
+            id="reg-requestedClass"
+            name="requestedClass"
+            required
+            disabled={isLoading}
+            className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 text-sm"
+          >
+            <option value="">Select a class...</option>
+            <option value="Class VI">Class VI</option>
+            <option value="Class VII">Class VII</option>
+            <option value="Class VIII">Class VIII</option>
+            <option value="Class IX">Class IX</option>
+            <option value="Class X">Class X</option>
+            <option value="Class XI">Class XI</option>
+            <option value="Class XII">Class XII</option>
+          </select>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
             id="reg-password"
