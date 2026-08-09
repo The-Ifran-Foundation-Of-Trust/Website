@@ -12,10 +12,6 @@ export function StudentApprovalsPanel() {
   const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetchApplications();
-  }, []);
-
   const fetchApplications = async () => {
     try {
       setIsLoading(true);
@@ -27,6 +23,10 @@ export function StudentApprovalsPanel() {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchApplications();
+  }, []);
 
   const handleApprove = async (app: Application) => {
     try {

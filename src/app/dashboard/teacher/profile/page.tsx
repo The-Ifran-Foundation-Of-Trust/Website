@@ -23,10 +23,6 @@ export default function TeacherProfilePage() {
     joinedDate: "August 2023", // Mocked for now
   });
 
-  useEffect(() => {
-    fetchProfile();
-  }, []);
-
   const fetchProfile = async () => {
     try {
       setLoading(true);
@@ -44,6 +40,10 @@ export default function TeacherProfilePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
 
   const showToast = (message: string, type: "success" | "error") => {
     setToast({ message, type });

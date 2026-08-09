@@ -19,12 +19,9 @@ export default function LibraryStudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [students, setStudents] = useState<LeaderboardEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [myUsername, setMyUsername] = useState("");
+  const [myUsername, setMyUsername] = useState(() => typeof window !== 'undefined' ? sessionStorage.getItem("username") || "" : "");
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setMyUsername(sessionStorage.getItem("username") || "");
-    }
     api.getLibraryLeaderboard()
       .then(data => setStudents(data))
       .catch(console.error)

@@ -14,10 +14,6 @@ export default function AnnouncementsPage() {
   const [activeAnnouncements, setActiveAnnouncements] = useState<any[]>([]);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  useEffect(() => {
-    fetchAnnouncements();
-  }, []);
-
   const fetchAnnouncements = async () => {
     try {
       const data = await api.getAnnouncements();
@@ -26,6 +22,10 @@ export default function AnnouncementsPage() {
       console.error("Failed to fetch announcements:", err);
     }
   };
+
+  useEffect(() => {
+    fetchAnnouncements();
+  }, []);
 
   const handlePublish = async () => {
     if (!title || !content) {

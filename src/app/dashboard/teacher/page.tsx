@@ -13,14 +13,9 @@ export default function TeacherDashboard() {
   const [totalStudents, setTotalStudents] = useState<number | null>(null);
   const [stats, setStats] = useState<any>(null);
   const [graphData, setGraphData] = useState<any[]>([]);
-  const [username, setUsername] = useState<string>("Teacher");
+  const [username, setUsername] = useState<string>(() => typeof window !== 'undefined' ? sessionStorage.getItem('username') || 'Teacher' : 'Teacher');
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedName = sessionStorage.getItem("username");
-      if (storedName) setUsername(storedName);
-    }
-    
     api.getStudents().then(students => setTotalStudents(students.length)).catch(console.error);
     api.getTeacherDashboardStats().then(setStats).catch(console.error);
     api.getTeacherDashboardGraph().then(setGraphData).catch(console.error);

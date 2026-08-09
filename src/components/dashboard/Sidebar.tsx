@@ -22,17 +22,8 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [username, setUsername] = useState<string>("Teacher");
-  const [role, setRole] = useState<string>("Teacher");
-  
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedName = sessionStorage.getItem("username");
-      const storedRole = sessionStorage.getItem("role");
-      if (storedName) setUsername(storedName);
-      if (storedRole) setRole(storedRole);
-    }
-  }, []);
+  const [username, setUsername] = useState<string>(() => typeof window !== 'undefined' ? sessionStorage.getItem('username') || 'Teacher' : 'Teacher');
+  const [role, setRole] = useState<string>(() => typeof window !== 'undefined' ? sessionStorage.getItem('role') || 'Teacher' : 'Teacher');
 
   return (
     <>

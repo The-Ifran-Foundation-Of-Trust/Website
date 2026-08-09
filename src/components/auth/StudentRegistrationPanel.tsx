@@ -32,6 +32,7 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     generateCaptcha();
   }, []);
 

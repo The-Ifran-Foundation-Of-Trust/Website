@@ -22,10 +22,6 @@ export default function LibraryProfilePage() {
     phoneNumber: "", 
   });
 
-  useEffect(() => {
-    fetchProfile();
-  }, []);
-
   const fetchProfile = async () => {
     try {
       setLoading(true);
@@ -43,6 +39,10 @@ export default function LibraryProfilePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
 
   const showToast = (message: string, type: "success" | "error") => {
     setToast({ message, type });

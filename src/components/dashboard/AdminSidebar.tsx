@@ -32,12 +32,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [userName, setUserName] = useState("Loading...");
-
-  useEffect(() => {
-    // In a real app we might fetch the admin profile here
-    setUserName("System Admin");
-  }, []);
+  const [userName, setUserName] = useState("System Admin");
 
   return (
     <>

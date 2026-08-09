@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { usePathname, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { 
@@ -25,13 +24,7 @@ export function LibrarySidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [userName, setUserName] = useState("Loading...");
-
-  useEffect(() => {
-    // We can fetch from getLibraryStats or an info endpoint if available.
-    // For now we just use a generic real fallback if no specific user info endpoint exists
-    setUserName("Library Student");
-  }, []);
+  const [userName, setUserName] = useState("Library Student");
 
   return (
     <>
