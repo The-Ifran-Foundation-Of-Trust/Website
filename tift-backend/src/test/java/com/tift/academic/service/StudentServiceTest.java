@@ -80,6 +80,20 @@ class StudentServiceTest {
     }
 
     @Test
+    @DisplayName("getLibraryStudents - Returns list of LIBRARY_STUDENT users")
+    void getLibraryStudents_ReturnsList() {
+        com.tift.auth.entity.User libUser = new com.tift.auth.entity.User("lib_student1", "pass", "LIBRARY_STUDENT", "lib@tift.edu");
+        libUser.setId(10);
+        when(userRepository.findByRole("LIBRARY_STUDENT")).thenReturn(List.of(libUser));
+
+        List<StudentDto> result = studentService.getLibraryStudents();
+
+        assertEquals(1, result.size());
+        assertEquals("lib_student1", result.get(0).getUsername());
+        assertEquals("Library Member", result.get(0).getClassName());
+    }
+
+    @Test
     @DisplayName("getAuthenticatedProfile - Returns profile when username exists")
     void getAuthenticatedProfile_Success() {
         when(studentRepository.findByUsername("aarav_vi")).thenReturn(Optional.of(sampleStudent));

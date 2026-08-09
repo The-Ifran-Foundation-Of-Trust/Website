@@ -28,9 +28,13 @@ public interface LibraryVisitRepository extends JpaRepository<LibraryVisit, Inte
     // Task 3.7: student study session history ordered newest first
     List<LibraryVisit> findByStudentIdOrderByVisitDateDesc(Integer studentId);
 
-    // S9 Fix: full date range query for accurate rank and monthly stats (replaces single-day queries)
+    // S9 Fix: full date range query for accurate rank and monthly stats
     @EntityGraph(attributePaths = {"student"})
     List<LibraryVisit> findByVisitDateBetween(LocalDate startDate, LocalDate endDate);
+
+    // Scalar aggregation query for leaderboard calculations (prevents entity graph loads)
+    @Query("SELECT lv.student.id, SUM(COALESCE(lv.hoursStudied, 0.0)), COUNT(lv.id) FROM LibraryVisit lv WHERE lv.visitDate BETWEEN :startDate AND :endDate GROUP BY lv.student.id")
+    List<Object[]> findLeaderboardStatsByDateBetween(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 
     void deleteByStudentId(Integer studentId);
 }

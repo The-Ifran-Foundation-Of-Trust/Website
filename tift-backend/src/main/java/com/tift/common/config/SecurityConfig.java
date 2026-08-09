@@ -73,6 +73,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/admin/verifications", "/api/v1/admin/verifications/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/teachers", "/api/v1/admin/teachers/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/dashboard/stats").hasRole("ADMIN")
+                .requestMatchers("/api/v1/academic/library-students", "/api/v1/academic/library-students/**").hasAnyRole("ADMIN", "LIBRARY_STAFF")
                 .requestMatchers(HttpMethod.POST, "/api/v1/admin/announcements").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/admin/announcements/*").hasRole("ADMIN")
 
