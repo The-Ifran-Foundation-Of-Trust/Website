@@ -43,6 +43,34 @@ export interface LibraryStats {
   weeklyStats: Array<{ name: string; hours: number }>;
 }
 
+export interface StudentProfile {
+  username: string;
+  name: string;
+  class?: string;
+  className?: string;
+  email: string;
+  rollNo?: string;
+  attendancePercentage: number;
+  attendanceHistory?: Array<{ month: string; percentage: number }>;
+}
+
+export interface StudentAnalytics {
+  attendancePercentage: number;
+  currentStreak: number;
+  longestStreak?: number;
+  totalAttended?: number;
+  totalClasses?: number;
+  weeklyTrend?: Array<{
+    week: string;
+    present: number;
+    absent: number;
+  }>;
+  monthlyDistribution?: Array<{
+    month: string;
+    percentage: number;
+  }>;
+}
+
 const getBaseUrl = (): string => {
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL;
@@ -419,7 +447,21 @@ export const api = {
   async getStudents() {
     console.log("API Call: getStudents");
     try {
-      return await fetch(`${getBaseUrl()}/academic/students`, {
+      return await fetch(`${getBaseUrl()}/students`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get student attendance analytics
+   */
+  async getStudentAnalytics(studentId: number): Promise<StudentAnalytics> {
+    console.log("API Call: getStudentAnalytics", studentId);
+    try {
+      return await fetch(`${getBaseUrl()}/students/${studentId}/analytics`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {

@@ -6,7 +6,7 @@ import { User, Mail, Phone, Calendar, Shield, Edit2, Save, X, CheckCircle, Alert
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { api } from "@/lib/api";
+import { api, StudentProfile } from "@/lib/api";
 import { ChangePasswordPanel } from "@/components/dashboard/ChangePasswordPanel";
 
 export default function LibraryProfilePage() {
@@ -15,7 +15,7 @@ export default function LibraryProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",

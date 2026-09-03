@@ -154,8 +154,14 @@ public class StudentService {
 
     @Transactional(readOnly = true)
     public StudentProfileDto getStudentProfile(String username) {
-        StudentEntity student = studentRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("Student not found: " + username));
+        java.util.Optional<StudentEntity> studentOpt = studentRepository.findByUsername(username);
+        if (studentOpt.isEmpty()) {
+            User user = userRepository.findByUsername(username)
+                    .orElseThrow(() -> new EntityNotFoundException("User not found: " + username));
+            return new StudentProfileDto(user.getUsername(), user.getUsername(), "Library Member", user.getEmail(), 0.0, List.of(), "N/A");
+        }
+
+        StudentEntity student = studentOpt.get();
 
         LocalDate today = LocalDate.now();
 
@@ -188,7 +194,8 @@ public class StudentService {
                 student.getClassName(),
                 student.getEmail(),
                 overallPct,
-                history
+                history,
+                student.getRollNo() != null ? student.getRollNo() : "N/A"
         );
     }
 

@@ -14,18 +14,28 @@ public class StudentProfileDto {
     private String email;
     private double attendancePercentage;
     private List<MonthlyAttendance> attendanceHistory;
+    private String rollNo;
 
     public StudentProfileDto() {}
 
     public StudentProfileDto(String username, String name, String className, String email,
                               double attendancePercentage, List<MonthlyAttendance> attendanceHistory) {
+        this(username, name, className, email, attendancePercentage, attendanceHistory, "N/A");
+    }
+
+    public StudentProfileDto(String username, String name, String className, String email,
+                              double attendancePercentage, List<MonthlyAttendance> attendanceHistory, String rollNo) {
         this.username = username;
         this.name = name;
         this.className = className;
         this.email = email;
         this.attendancePercentage = attendancePercentage;
         this.attendanceHistory = attendanceHistory;
+        this.rollNo = rollNo;
     }
+
+    public String getRollNo() { return rollNo; }
+    public void setRollNo(String rollNo) { this.rollNo = rollNo; }
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }

@@ -6,7 +6,7 @@ import { User, Mail, Phone, Calendar, Shield, Edit2, Save, X, CheckCircle, Alert
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { api } from "@/lib/api";
+import { api, StudentProfile } from "@/lib/api";
 import { ChangePasswordPanel } from "@/components/dashboard/ChangePasswordPanel";
 
 export default function StudentProfilePage() {
@@ -15,7 +15,7 @@ export default function StudentProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -122,7 +122,7 @@ export default function StudentProfilePage() {
             </span>
             <span className="hidden md:inline">•</span>
             <span className="flex items-center gap-1.5">
-              <GraduationCap className="w-4 h-4" /> Class: {profile?.class_name || "Unassigned"}
+              <GraduationCap className="w-4 h-4" /> Class: {profile?.class || profile?.className || "Unassigned"}
             </span>
           </div>
         </div>
@@ -218,7 +218,7 @@ export default function StudentProfilePage() {
             </label>
             <div className="flex h-12 w-full items-center gap-2 rounded-xl border border-transparent bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
               <Shield className="w-4 h-4 opacity-50" />
-              {profile?.roll_number || "Pending"}
+              {profile?.rollNo || "Pending"}
             </div>
           </div>
         </div>
