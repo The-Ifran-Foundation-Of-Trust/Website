@@ -46,6 +46,18 @@ jobs:
         id: lint
         run: npm run lint
 
+      - name: Run Vitest Unit & Component Tests
+        id: test
+        run: npm test
+
+      - name: Publish Frontend Test Report (Vitest Annotations)
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: Vitest Test Results
+          path: target/vitest-reports/junit.xml
+          reporter: jest-junit
+
       - name: Audit Dependencies
         id: audit
         run: npm audit --audit-level=critical
@@ -61,6 +73,7 @@ jobs:
             "${{ steps.install.outcome }}" \
             "${{ steps.typecheck.outcome }}" \
             "${{ steps.lint.outcome }}" \
+            "${{ steps.test.outcome }}" \
             "${{ steps.audit.outcome }}" \
             "${{ steps.build.outcome }}"
 

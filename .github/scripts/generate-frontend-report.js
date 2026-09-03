@@ -16,7 +16,7 @@ const fs   = require('fs');
 const path = require('path');
 
 // ── Argument parsing ────────────────────────────────────────────────────────
-const [,, installOutcome, typecheckOutcome, lintOutcome, auditOutcome, buildOutcome] = process.argv;
+const [,, installOutcome, typecheckOutcome, lintOutcome, testOutcome, auditOutcome, buildOutcome] = process.argv;
 
 const VALID_OUTCOMES = new Set(['success', 'failure', 'skipped', 'cancelled']);
 
@@ -30,9 +30,10 @@ function validate(val, name) {
 }
 
 const steps = [
-  { label: 'Install Dependencies',      command: 'npm install --legacy-peer-deps', outcome: validate(installOutcome,   'install')   },
+  { label: 'Install Dependencies',      command: 'npm install && npm ci',          outcome: validate(installOutcome,   'install')   },
   { label: 'TypeScript Compilation',    command: 'npx tsc --noEmit',               outcome: validate(typecheckOutcome, 'typecheck') },
   { label: 'ESLint Code Quality',       command: 'npm run lint',                   outcome: validate(lintOutcome,      'lint')      },
+  { label: 'Vitest Unit & Component',   command: 'npx vitest run',                 outcome: validate(testOutcome,      'test')      },
   { label: 'Dependency Audit',          command: 'npm audit --audit-level=critical', outcome: validate(auditOutcome,   'audit')     },
   { label: 'Next.js Application Build', command: 'npm run build',                  outcome: validate(buildOutcome,     'build')     },
 ];

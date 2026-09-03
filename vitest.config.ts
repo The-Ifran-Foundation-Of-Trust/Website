@@ -9,6 +9,10 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: [],
+    reporters: ["default", "junit"],
+    outputFile: {
+      junit: "target/vitest-reports/junit.xml",
+    },
   },
   resolve: {
     alias: {
