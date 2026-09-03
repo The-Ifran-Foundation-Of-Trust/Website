@@ -11,7 +11,7 @@ export function StudentTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClass, setSelectedClass] = useState("All Classes");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
   useEffect(() => {
     const fetchStudents = async () => {
@@ -144,7 +144,7 @@ export function StudentTable() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button 
-                        onClick={() => setSelectedStudent(student.name)}
+                        onClick={() => setSelectedStudent(student)}
                         className="inline-flex items-center text-emerald-600 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors"
                       >
                         <BarChart2 className="w-4 h-4 mr-2" />
@@ -189,7 +189,7 @@ export function StudentTable() {
                 </div>
                 
                 <button 
-                  onClick={() => setSelectedStudent(student.name)}
+                  onClick={() => setSelectedStudent(student)}
                   className="w-full inline-flex items-center justify-center text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-4 py-3 rounded-xl transition-colors font-medium border border-emerald-100/50"
                 >
                   <BarChart2 className="w-4 h-4 mr-2" />
@@ -204,7 +204,8 @@ export function StudentTable() {
       <AnalyticsModal 
         isOpen={!!selectedStudent} 
         onClose={() => setSelectedStudent(null)} 
-        studentName={selectedStudent || ""} 
+        studentName={selectedStudent?.name || ""} 
+        studentId={selectedStudent?.id}
       />
     </div>
   );

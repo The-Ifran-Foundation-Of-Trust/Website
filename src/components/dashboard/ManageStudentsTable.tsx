@@ -13,7 +13,7 @@ export function ManageStudentsTable() {
   const [students, setStudents] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedStudentForAnalytics, setSelectedStudentForAnalytics] = useState<string | null>(null);
+  const [selectedStudentForAnalytics, setSelectedStudentForAnalytics] = useState<Student | null>(null);
   const [selectedStudentForEdit, setSelectedStudentForEdit] = useState<Student | null>(null);
   const [selectedStudentForDelete, setSelectedStudentForDelete] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -114,7 +114,7 @@ export function ManageStudentsTable() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                       <button 
-                        onClick={() => setSelectedStudentForAnalytics(student.name)}
+                        onClick={() => setSelectedStudentForAnalytics(student)}
                         className="inline-flex items-center justify-center p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
                         title="View Analytics"
                       >
@@ -179,7 +179,7 @@ export function ManageStudentsTable() {
                   <span className="text-xs text-gray-400 truncate max-w-[120px]">{student.email}</span>
                   <div className="flex space-x-1">
                     <button 
-                      onClick={() => setSelectedStudentForAnalytics(student.name)}
+                      onClick={() => setSelectedStudentForAnalytics(student)}
                       className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors bg-gray-50"
                     >
                       <BarChart2 className="w-4 h-4" />
@@ -207,7 +207,8 @@ export function ManageStudentsTable() {
       <AnalyticsModal 
         isOpen={!!selectedStudentForAnalytics} 
         onClose={() => setSelectedStudentForAnalytics(null)} 
-        studentName={selectedStudentForAnalytics || ""} 
+        studentName={selectedStudentForAnalytics?.name || ""} 
+        studentId={selectedStudentForAnalytics?.id}
       />
       
       <AddStudentModal 
