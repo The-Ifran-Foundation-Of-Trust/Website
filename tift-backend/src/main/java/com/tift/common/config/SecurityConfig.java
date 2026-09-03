@@ -59,7 +59,7 @@ public class SecurityConfig {
 
                 // Student dashboard routes
                 .requestMatchers("/api/v1/student/dashboard/stats").hasRole("STUDENT")
-                .requestMatchers("/api/v1/student/profile").hasRole("STUDENT")
+                .requestMatchers("/api/v1/student/profile").hasAnyRole("STUDENT", "LIBRARY_STUDENT")
                 .requestMatchers("/api/v1/student/change-password").hasRole("STUDENT")
                 .requestMatchers("/api/v1/student/attendance/calendar").hasRole("STUDENT")
 
