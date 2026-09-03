@@ -86,9 +86,31 @@ public class AuthService {
     }
 
     @org.springframework.transaction.annotation.Transactional
+    public String verifyOtpAndGenerateResetToken(String email, String otpCode) {
+        verifyOtp(email, otpCode);
+
+        String resetToken = java.util.UUID.randomUUID().toString();
+        java.time.LocalDateTime expiresAt = java.time.LocalDateTime.now().plusMinutes(15);
+
+        com.tift.auth.entity.PasswordResetToken prt = passwordResetTokenRepository.findByEmail(email)
+                .orElse(new com.tift.auth.entity.PasswordResetToken());
+
+        prt.setEmail(email);
+        prt.setToken(resetToken);
+        prt.setExpiresAt(expiresAt);
+        prt.setUsed(false);
+        passwordResetTokenRepository.save(prt);
+
+        return resetToken;
+    }
+
+    @org.springframework.transaction.annotation.Transactional
     public void forgotPassword(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("No account registered with provided email address"));
+
+        // Dispatch 6-digit OTP code to user's email
+        requestOtp(email);
 
         String resetToken = java.util.UUID.randomUUID().toString();
         java.time.LocalDateTime expiresAt = java.time.LocalDateTime.now().plusMinutes(15);

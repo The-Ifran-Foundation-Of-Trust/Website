@@ -54,8 +54,12 @@ public class AuthController {
 
     @PostMapping("/verify-otp")
     public ResponseEntity<Map<String, Object>> verifyOtp(@Valid @RequestBody com.tift.auth.dto.OtpVerifyDto dto) {
-        authService.verifyOtp(dto.getEmail(), dto.getOtp());
-        return ResponseEntity.ok(Map.of("success", true, "message", "Email verified successfully."));
+        String token = authService.verifyOtpAndGenerateResetToken(dto.getEmail(), dto.getOtp());
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "message", "Email verified successfully.",
+            "token", token
+        ));
     }
 
     @PostMapping("/forgot-password")

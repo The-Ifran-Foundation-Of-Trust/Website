@@ -511,6 +511,45 @@ public class IntegrationTestSuite {
     }
 
     @Test
+    @DisplayName("POST /api/v1/auth/forgot-password & verify-otp - Generates OTP and returns reset token")
+    void forgotPasswordAndVerifyOtp_Flow_Success() throws Exception {
+        com.tift.auth.entity.User user = new com.tift.auth.entity.User("fp_user", passwordEncoder.encode("OldPass123!"), "STUDENT", "fp_user@example.com");
+        userRepository.save(user);
+
+        // Step 1: Request forgot password OTP
+        mockMvc.perform(post("/api/v1/auth/forgot-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"fp_user@example.com\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // Retrieve generated OTP from DB
+        com.tift.auth.entity.OtpVerification otp = otpVerificationRepository.findByEmail("fp_user@example.com")
+                .orElseThrow();
+
+        // Step 2: Verify OTP and receive reset token
+        mockMvc.perform(post("/api/v1/auth/verify-otp")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(String.format("{\"email\":\"fp_user@example.com\",\"otp\":\"%s\"}", otp.getOtpCode())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.token").isString());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/student/profile - Accessible by ROLE_LIBRARY_STUDENT")
+    @org.springframework.security.test.context.support.WithMockUser(username = "lib_student_1", roles = {"LIBRARY_STUDENT"})
+    void getStudentProfile_AccessibleByLibraryStudent() throws Exception {
+        com.tift.auth.entity.User libUser = new com.tift.auth.entity.User("lib_student_1", passwordEncoder.encode("Pass123!"), "LIBRARY_STUDENT", "lib1@tift.edu");
+        userRepository.save(libUser);
+
+        mockMvc.perform(get("/api/v1/student/profile"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("lib_student_1"))
+                .andExpect(jsonPath("$.class").value("Library Member"));
+    }
+
+    @Test
     @DisplayName("POST /api/v1/teacher/class-off - Duplicate Declaration Returns Clean HTTP 400 JSON")
     @org.springframework.security.test.context.support.WithMockUser(username = "teacher1", roles = {"TEACHER"})
     void declareClassOff_DuplicateCheck_ReturnsCleanHttp400() throws Exception {
