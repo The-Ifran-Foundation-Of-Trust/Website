@@ -134,7 +134,7 @@ export default function StudentProfilePage() {
             </Button>
           ) : (
             <div className="flex gap-2">
-              <Button variant="outline" className="rounded-xl" onClick={() => { setIsEditing(false); setFormData({ ...formData, name: profile?.name, email: profile?.email }); }} disabled={saving}>
+              <Button variant="outline" className="rounded-xl" onClick={() => { setIsEditing(false); setFormData({ ...formData, name: profile?.name || "", email: profile?.email || "" }); }} disabled={saving}>
                 <X className="w-4 h-4 mr-1.5" /> Cancel
               </Button>
               <Button onClick={handleSave} disabled={saving} className="min-w-[140px] rounded-xl">

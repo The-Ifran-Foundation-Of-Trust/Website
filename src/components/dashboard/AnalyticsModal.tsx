@@ -148,7 +148,7 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
                           <XAxis dataKey="week" tickLine={false} tick={{ fill: "#64748b", fontSize: 12 }} />
                           <YAxis domain={[0, 100]} tickLine={false} tick={{ fill: "#64748b", fontSize: 12 }} />
                           <Tooltip 
-                            formatter={(value: any, name: string) => [
+                            formatter={(value: any) => [
                               `${value}%`, 
                               "Attendance Rate"
                             ]} 
