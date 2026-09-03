@@ -88,7 +88,7 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
         <Input
           id="library-id"
           name="libraryId"
-          label="Library ID (type gg to bypass)"
+          label="Library ID"
           placeholder="e.g. LIB-8822"
           autoComplete="username"
           disabled={isLoading}

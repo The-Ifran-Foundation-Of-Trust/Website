@@ -99,7 +99,7 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister, onForgotPassw
         <Input
           id="teacher-email"
           name="email"
-          label="Email Address (type gg to bypass)"
+          label="Email Address"
           placeholder="teacher@tift.edu"
           autoComplete="email"
           disabled={isLoading}

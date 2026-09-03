@@ -99,7 +99,7 @@ export function StudentPanel({ onBack, onLoginSuccess, onRegister, onForgotPassw
         <Input
           id="student-email"
           name="email"
-          label="Email Address (type gg to bypass)"
+          label="Email Address"
           placeholder="student@tift.edu"
           autoComplete="email"
           disabled={isLoading}
