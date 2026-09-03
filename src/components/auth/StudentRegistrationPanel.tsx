@@ -20,6 +20,13 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
   // OTP State
   const [showOtp, setShowOtp] = useState(false);
   const [registrationEmail, setRegistrationEmail] = useState("");
+  const [pendingRegistrationData, setPendingRegistrationData] = useState<{
+    name: string;
+    username: string;
+    email: string;
+    password: string;
+    requestedClass: string;
+  } | null>(null);
 
   // Custom Captcha State
   const [num1, setNum1] = useState(0);
@@ -70,6 +77,7 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
       username: formData.get("username") as string,
       email: formData.get("email") as string,
       password: password,
+      requestedClass: (formData.get("requestedClass") as string) || "Class VI",
     };
 
     try {
@@ -81,6 +89,7 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         return;
       }
       setRegistrationEmail(data.email);
+      setPendingRegistrationData(data);
       setShowOtp(true);
       
     } catch (err: any) {
@@ -93,19 +102,9 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
   const handleVerifyOtp = async (otp: string): Promise<boolean> => {
     try {
       await api.verifyOtp(registrationEmail, otp);
-      
-      const formElement = document.querySelector('form') as HTMLFormElement;
-      if (!formElement) return false;
-      const formData = new FormData(formElement);
-      
-      const data = {
-        name: formData.get("fullName") as string,
-        username: formData.get("username") as string,
-        email: formData.get("email") as string,
-        password: formData.get("password") as string,
-      };
+      if (!pendingRegistrationData) return false;
 
-      const response = await api.submitRegistrationApplication(data);
+      const response = await api.submitRegistrationApplication(pendingRegistrationData);
 
       if (response.success) {
         setShowOtp(false);
@@ -116,8 +115,8 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
         setShowOtp(false);
         return false;
       }
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      setError(err.message || "Verification failed.");
       return false;
     }
   };
