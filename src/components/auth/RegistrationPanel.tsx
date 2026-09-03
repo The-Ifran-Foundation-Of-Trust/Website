@@ -93,8 +93,15 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
 
       if (!pendingRegistrationData) return false;
 
-      // 2. Actually submit the registration now that email is verified
-      const response = await api.submitRegistrationApplication(pendingRegistrationData);
+      // 2. Actually submit the registration now that email is verified based on role
+      let response;
+      if (role === "teacher") {
+        response = await api.submitTeacherRegistration(pendingRegistrationData);
+      } else if (role === "library") {
+        response = await api.submitLibraryStudentRegistration(pendingRegistrationData);
+      } else {
+        response = await api.submitRegistrationApplication(pendingRegistrationData);
+      }
 
       if (response.success) {
         setShowOtp(false);
