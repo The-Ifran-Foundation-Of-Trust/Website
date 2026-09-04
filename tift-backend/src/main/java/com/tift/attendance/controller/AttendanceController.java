@@ -66,8 +66,9 @@ public class AttendanceController {
      * Role: TEACHER
      */
     @GetMapping("/teacher/dashboard/stats")
-    public ResponseEntity<com.tift.attendance.dto.TeacherDashboardStatsDto> getTeacherDashboardStats() {
-        return ResponseEntity.ok(attendanceService.getTeacherDashboardStats());
+    public ResponseEntity<com.tift.attendance.dto.TeacherDashboardStatsDto> getTeacherDashboardStats(Authentication authentication) {
+        String teacherUsername = authentication != null ? authentication.getName() : null;
+        return ResponseEntity.ok(attendanceService.getTeacherDashboardStats(teacherUsername));
     }
 
     /**
@@ -75,8 +76,9 @@ public class AttendanceController {
      * Role: TEACHER
      */
     @GetMapping("/teacher/dashboard/graph")
-    public ResponseEntity<List<com.tift.attendance.dto.DailyAttendanceTrendDto>> getTeacherAttendanceGraph() {
-        return ResponseEntity.ok(attendanceService.getTeacherAttendanceGraph());
+    public ResponseEntity<List<com.tift.attendance.dto.DailyAttendanceTrendDto>> getTeacherAttendanceGraph(Authentication authentication) {
+        String teacherUsername = authentication != null ? authentication.getName() : null;
+        return ResponseEntity.ok(attendanceService.getTeacherAttendanceGraph(teacherUsername));
     }
 
     /**

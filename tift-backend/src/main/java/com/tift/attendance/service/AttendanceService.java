@@ -4,6 +4,8 @@ import com.tift.academic.entity.StudentEntity;
 import com.tift.academic.repository.StudentRepository;
 import com.tift.attendance.entity.AttendanceRecordEntity;
 import com.tift.attendance.repository.AttendanceRecordRepository;
+import com.tift.auth.entity.User;
+import com.tift.auth.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,8 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -21,11 +25,14 @@ public class AttendanceService {
 
     private final AttendanceRecordRepository attendanceRecordRepository;
     private final StudentRepository studentRepository;
+    private final UserRepository userRepository;
 
     public AttendanceService(AttendanceRecordRepository attendanceRecordRepository,
-                             StudentRepository studentRepository) {
+                             StudentRepository studentRepository,
+                             UserRepository userRepository) {
         this.attendanceRecordRepository = attendanceRecordRepository;
         this.studentRepository = studentRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -94,8 +101,16 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public com.tift.attendance.dto.TeacherDashboardStatsDto getTeacherDashboardStats() {
+        return getTeacherDashboardStats(null);
+    }
+
+    @Transactional(readOnly = true)
+    public com.tift.attendance.dto.TeacherDashboardStatsDto getTeacherDashboardStats(String teacherUsername) {
+        List<String> assignedClasses = resolveTeacherAssignedClasses(teacherUsername);
         LocalDate today = LocalDate.now();
-        List<AttendanceRecordEntity> todayRecords = attendanceRecordRepository.findByDate(today);
+        List<AttendanceRecordEntity> todayRecords = attendanceRecordRepository.findByDate(today).stream()
+                .filter(r -> r.getStudent() != null && r.getStudent().getClassName() != null && assignedClasses.contains(r.getStudent().getClassName()))
+                .collect(Collectors.toList());
 
         int present = 0;
         int absent = 0;
@@ -116,9 +131,17 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public List<com.tift.attendance.dto.DailyAttendanceTrendDto> getTeacherAttendanceGraph() {
+        return getTeacherAttendanceGraph(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.tift.attendance.dto.DailyAttendanceTrendDto> getTeacherAttendanceGraph(String teacherUsername) {
+        List<String> assignedClasses = resolveTeacherAssignedClasses(teacherUsername);
         LocalDate today = LocalDate.now();
         LocalDate startDate = today.minusDays(6);
-        List<AttendanceRecordEntity> records = attendanceRecordRepository.findByDateBetween(startDate, today);
+        List<AttendanceRecordEntity> records = attendanceRecordRepository.findByDateBetween(startDate, today).stream()
+                .filter(r -> r.getStudent() != null && r.getStudent().getClassName() != null && assignedClasses.contains(r.getStudent().getClassName()))
+                .collect(Collectors.toList());
 
         Map<LocalDate, List<AttendanceRecordEntity>> groupedByDate = records.stream()
                 .collect(Collectors.groupingBy(AttendanceRecordEntity::getDate));
@@ -144,6 +167,19 @@ public class AttendanceService {
         }
 
         return result;
+    }
+
+    private List<String> resolveTeacherAssignedClasses(String teacherUsername) {
+        if (teacherUsername != null) {
+            Optional<User> userOpt = userRepository.findByUsername(teacherUsername);
+            if (userOpt.isPresent() && userOpt.get().getAssignedClasses() != null && !userOpt.get().getAssignedClasses().isBlank()) {
+                return Arrays.stream(userOpt.get().getAssignedClasses().split(","))
+                        .map(String::trim)
+                        .filter(s -> !s.isEmpty())
+                        .collect(Collectors.toList());
+            }
+        }
+        return List.of("Class VI", "Class IX", "Class XI");
     }
 
     @Transactional(readOnly = true)
