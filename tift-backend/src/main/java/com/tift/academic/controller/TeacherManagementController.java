@@ -46,4 +46,13 @@ public class TeacherManagementController {
         teacherManagementService.deleteTeacher(id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Teacher deleted successfully."));
     }
+
+    /**
+     * GET /api/v1/admin/teachers/{id}/analytics
+     * Role: ADMIN
+     */
+    @GetMapping("/{id}/analytics")
+    public ResponseEntity<com.tift.academic.dto.TeacherAnalyticsDto> getTeacherAnalytics(@PathVariable Integer id) {
+        return ResponseEntity.ok(teacherManagementService.getTeacherAnalytics(id));
+    }
 }

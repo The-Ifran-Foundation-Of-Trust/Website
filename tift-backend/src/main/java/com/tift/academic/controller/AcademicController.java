@@ -19,10 +19,14 @@ public class AcademicController {
 
     private final EnrollmentService enrollmentService;
     private final StudentService studentService;
+    private final com.tift.academic.service.ClassCancellationService classCancellationService;
 
-    public AcademicController(EnrollmentService enrollmentService, StudentService studentService) {
+    public AcademicController(EnrollmentService enrollmentService,
+                              StudentService studentService,
+                              com.tift.academic.service.ClassCancellationService classCancellationService) {
         this.enrollmentService = enrollmentService;
         this.studentService = studentService;
+        this.classCancellationService = classCancellationService;
     }
 
     @GetMapping("/teacher/applications")
@@ -83,7 +87,20 @@ public class AcademicController {
     }
 
     @GetMapping("/admin/dashboard/stats")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<com.tift.academic.dto.AdminDashboardStatsDto> getAdminDashboardStats() {
         return ResponseEntity.ok(studentService.getAdminDashboardStats());
+    }
+
+    @GetMapping("/admin/dashboard/graphs")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<com.tift.academic.dto.AdminDashboardGraphsDto> getAdminDashboardGraphs() {
+        return ResponseEntity.ok(studentService.getAdminDashboardGraphs());
+    }
+
+    @GetMapping("/student/class-announcements")
+    public ResponseEntity<List<com.tift.academic.entity.ClassCancellation>> getStudentClassAnnouncements(Authentication authentication) {
+        String username = authentication != null ? authentication.getName() : null;
+        return ResponseEntity.ok(classCancellationService.getClassCancellationsForStudent(username));
     }
 }
