@@ -2,10 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Plus, Edit2, Trash2, ChevronRight, BarChart2, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Search, Edit2, Trash2, ChevronRight, BarChart2, Loader2 } from "lucide-react";
 import { api, Student } from "@/lib/api";
-import { AddStudentModal } from "@/components/dashboard/AddStudentModal";
 import { EditStudentModal } from "@/components/dashboard/EditStudentModal";
 import { DeleteStudentModal } from "@/components/dashboard/DeleteStudentModal";
 import { AnalyticsModal } from "@/components/dashboard/AnalyticsModal";
@@ -17,7 +15,6 @@ export default function ManageStudentsPage() {
   const [loading, setLoading] = useState(true);
 
   // Modal States
-  const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
   const [analyzingStudent, setAnalyzingStudent] = useState<Student | null>(null);
@@ -73,11 +70,6 @@ export default function ManageStudentsPage() {
             Student Directory
           </motion.h1>
         </div>
-        
-        <Button variant="primary" className="flex items-center shadow-sm" onClick={() => setIsAddOpen(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Add Student
-        </Button>
       </div>
 
       {/* Filters */}
@@ -253,21 +245,13 @@ export default function ManageStudentsPage() {
       </motion.div>
 
       {/* Real Modals */}
-      <AddStudentModal
-        isOpen={isAddOpen}
-        onClose={() => setIsAddOpen(false)}
-        onSuccess={() => {
-          setIsAddOpen(false);
-          fetchStudents();
-        }}
-      />
-
       {editingStudent && (
         <EditStudentModal
           isOpen={!!editingStudent}
           onClose={() => setEditingStudent(null)}
           studentId={editingStudent.id}
           studentName={editingStudent.name}
+          studentUsername={editingStudent.username}
           studentEmail={editingStudent.email}
           studentClass={editingStudent.class}
           onSuccess={() => {

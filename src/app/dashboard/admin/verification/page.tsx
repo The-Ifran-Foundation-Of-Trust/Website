@@ -8,7 +8,7 @@ import { api, VerificationRequest } from "@/lib/api";
 export default function VerificationPage() {
   const [requests, setRequests] = useState<VerificationRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"ALL" | "TEACHER" | "STUDENT">("ALL");
+  const [activeTab, setActiveTab] = useState<"ALL" | "TEACHER" | "STUDENT" | "LIBRARY_STUDENT">("ALL");
   const [approvingReq, setApprovingReq] = useState<VerificationRequest | null>(null);
   const [selectedClass, setSelectedClass] = useState("");
 
@@ -64,14 +64,14 @@ export default function VerificationPage() {
           <div className="flex items-center text-sm text-gray-500 font-medium">
             <span className="text-gray-400">Dashboard</span>
             <ChevronRight className="w-4 h-4 mx-1" />
-            <span className="text-gray-900">Student Verification</span>
+            <span className="text-gray-900">Applications</span>
           </div>
           <motion.h1 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-3xl font-semibold text-gray-900 tracking-tight"
           >
-            Pending Verifications
+            Pending Applications
           </motion.h1>
         </div>
       </div>
@@ -94,6 +94,12 @@ export default function VerificationPage() {
           className={`px-4 py-2 font-medium text-sm whitespace-nowrap border-b-2 transition-colors ${activeTab === "STUDENT" ? "border-emerald-500 text-emerald-600" : "border-transparent text-gray-500 hover:text-gray-700"}`}
         >
           Students
+        </button>
+        <button 
+          onClick={() => setActiveTab("LIBRARY_STUDENT")}
+          className={`px-4 py-2 font-medium text-sm whitespace-nowrap border-b-2 transition-colors ${activeTab === "LIBRARY_STUDENT" ? "border-emerald-500 text-emerald-600" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+        >
+          Library Students
         </button>
       </div>
 
@@ -186,7 +192,6 @@ export default function VerificationPage() {
                       <option value="" disabled>Select Class...</option>
                       <option value="Class VI">Class VI</option>
                       <option value="Class IX">Class IX</option>
-                      <option value="Class X">Class X</option>
                       <option value="Class XI">Class XI</option>
                     </select>
                   </div>
