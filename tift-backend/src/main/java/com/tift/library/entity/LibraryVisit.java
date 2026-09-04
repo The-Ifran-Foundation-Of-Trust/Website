@@ -3,6 +3,7 @@ package com.tift.library.entity;
 import com.tift.academic.entity.StudentEntity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(
@@ -29,8 +30,17 @@ public class LibraryVisit {
     @Column(name = "\"hoursStudied\"", nullable = false)
     private Double hoursStudied;
 
+    @Column(name = "\"checkOutTime\"")
+    private LocalDateTime checkOutTime;
+
+    @Column(name = "\"durationMinutes\"")
+    private Integer durationMinutes;
+
+    @Column(name = "\"attended\"", nullable = false)
+    private Boolean attended = false;
+
     @Column(name = "\"createdAt\"", nullable = false, updatable = false)
-    private java.time.LocalDateTime createdAt = java.time.LocalDateTime.now();
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     // Getters and setters
     public Integer getId() { return id; }
@@ -41,4 +51,12 @@ public class LibraryVisit {
     public void setVisitDate(LocalDate visitDate) { this.visitDate = visitDate; }
     public Double getHoursStudied() { return hoursStudied; }
     public void setHoursStudied(Double hoursStudied) { this.hoursStudied = hoursStudied; }
+    public java.time.LocalDateTime getCheckOutTime() { return checkOutTime; }
+    public void setCheckOutTime(java.time.LocalDateTime checkOutTime) { this.checkOutTime = checkOutTime; }
+    public Integer getDurationMinutes() { return durationMinutes; }
+    public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
+    public Boolean getAttended() { return attended; }
+    public void setAttended(Boolean attended) { this.attended = attended; }
+    public java.time.LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(java.time.LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

@@ -36,5 +36,8 @@ public interface LibraryVisitRepository extends JpaRepository<LibraryVisit, Inte
     @Query("SELECT lv.student.id, SUM(COALESCE(lv.hoursStudied, 0.0)), COUNT(lv.id) FROM LibraryVisit lv WHERE lv.visitDate BETWEEN :startDate AND :endDate GROUP BY lv.student.id")
     List<Object[]> findLeaderboardStatsByDateBetween(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 
+    // Active open session query
+    Optional<LibraryVisit> findFirstByStudentIdAndCheckOutTimeIsNullOrderByCreatedAtDesc(Integer studentId);
+
     void deleteByStudentId(Integer studentId);
 }
