@@ -25,7 +25,7 @@ const navItems = [
   { name: "Manage Teachers", href: "/dashboard/admin/teachers", icon: GraduationCap },
   { name: "Library Attendance", href: "/dashboard/admin/library-attendance", icon: Clock },
   { name: "Announcements", href: "/dashboard/admin/announcements", icon: Bell },
-  { name: "Student Verification", href: "/dashboard/admin/verification", icon: ShieldCheck },
+  { name: "Applications", href: "/dashboard/admin/verification", icon: ShieldCheck },
 ];
 
 export function AdminSidebar() {
@@ -96,12 +96,11 @@ export function AdminSidebar() {
           })}
         </nav>
 
-        <div className="px-4 mb-2">
-          <ThemeToggle />
-        </div>
-
         {/* Profile Card Bottom Section */}
-        <div className="p-4 border-t border-gray-100 bg-gray-50/50">
+        <div className="mt-auto p-4 border-t border-gray-100 bg-gray-50/50 space-y-3">
+          <div className="px-1">
+            <ThemeToggle />
+          </div>
           <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 mb-2 flex items-center space-x-3">
             <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
               <ShieldCheck className="h-5 w-5 text-emerald-600" />

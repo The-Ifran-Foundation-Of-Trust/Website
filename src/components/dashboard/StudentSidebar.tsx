@@ -131,13 +131,12 @@ export function StudentSidebar() {
             })}
           </nav>
 
-          {/* Theme Toggle */}
-          <div className={cn("px-4", isCollapsed ? "hidden" : "block")}>
-            <ThemeToggle />
-          </div>
-
           {/* Student Profile Card */}
-          <div className="mt-8 space-y-3">
+          <div className="mt-auto space-y-3 pt-4 border-t border-gray-100">
+            {/* Theme Toggle */}
+            <div className={cn("px-2 mb-2", isCollapsed ? "hidden" : "block")}>
+              <ThemeToggle />
+            </div>
             <div className={cn(
               "bg-gray-50 rounded-2xl p-4 transition-all duration-300",
               isCollapsed ? "items-center flex flex-col" : "flex flex-col"

@@ -12,12 +12,14 @@ import {
   LogOut, 
   ArrowLeft,
   BookOpen,
-  User
+  User,
+  Megaphone
 } from "lucide-react";
 
 const navItems = [
   { name: "General", href: "/dashboard/library", icon: LayoutDashboard },
-  { name: "Students", href: "/dashboard/library/students", icon: Users },
+  { name: "Leaderboard", href: "/dashboard/library/students", icon: Users },
+  { name: "Announcements", href: "/dashboard/library/announcements", icon: Megaphone },
   { name: "My Profile", href: "/dashboard/library/profile", icon: User },
 ];
 
@@ -89,12 +91,11 @@ export function LibrarySidebar() {
           })}
         </nav>
 
-        <div className="px-4 mb-2">
-          <ThemeToggle />
-        </div>
-
         {/* Profile Card Bottom Section */}
-        <div className="p-4 border-t border-gray-100 bg-gray-50/50">
+        <div className="mt-auto p-4 border-t border-gray-100 bg-gray-50/50 space-y-3">
+          <div className="px-1">
+            <ThemeToggle />
+          </div>
           <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 mb-2 flex items-center space-x-3">
             <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
               <BookOpen className="h-5 w-5 text-blue-600" />

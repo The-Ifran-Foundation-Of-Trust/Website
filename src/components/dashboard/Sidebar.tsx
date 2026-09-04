@@ -12,7 +12,6 @@ import { api } from "@/lib/api";
 const NAV_ITEMS = [
   { name: "General", icon: LayoutGrid, href: "/dashboard/teacher" },
   { name: "Applications", icon: ClipboardList, href: "/dashboard/teacher/applications", badge: true },
-  { name: "Students", icon: Users, href: "/dashboard/teacher/students" },
   { name: "Mark Attendance", icon: CalendarCheck, href: "/dashboard/teacher/attendance" },
   { name: "Manage Students", icon: Settings, href: "/dashboard/teacher/manage" },
   { name: "My Profile", icon: User, href: "/dashboard/teacher/profile" },
@@ -88,7 +87,7 @@ export function Sidebar() {
           })}
         </nav>
 
-        <div className="px-4 mt-auto space-y-4 pt-4">
+        <div className="px-4 mt-auto space-y-4 pt-4 border-t border-gray-100">
           <div className="mb-2">
             <ThemeToggle />
           </div>
