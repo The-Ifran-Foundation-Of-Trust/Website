@@ -25,6 +25,9 @@ public class Announcement {
     @Column(name = "\"expiresAt\"")
     private LocalDateTime expiresAt;
 
+    @Column(name = "\"targetAudience\"")
+    private String targetAudience = "ALL";
+
     public Announcement() {}
 
     public Announcement(String title, String content) {
@@ -74,5 +77,13 @@ public class Announcement {
 
     public void setExpiresAt(LocalDateTime expiresAt) {
         this.expiresAt = expiresAt;
+    }
+
+    public String getTargetAudience() {
+        return targetAudience;
+    }
+
+    public void setTargetAudience(String targetAudience) {
+        this.targetAudience = targetAudience;
     }
 }

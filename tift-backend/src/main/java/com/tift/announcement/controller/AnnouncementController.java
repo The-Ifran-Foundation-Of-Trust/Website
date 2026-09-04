@@ -25,14 +25,16 @@ public class AnnouncementController {
      * Returns: List of latest 10 AnnouncementDto ordered newest first
      */
     @GetMapping("/announcements")
-    public ResponseEntity<List<AnnouncementDto>> getAnnouncements() {
-        return ResponseEntity.ok(announcementService.getLatestAnnouncements());
+    public ResponseEntity<List<AnnouncementDto>> getAnnouncements(
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false) String className) {
+        return ResponseEntity.ok(announcementService.getAnnouncementsForAudience(role, className));
     }
 
     /**
      * POST /api/v1/admin/announcements
      * Role: ADMIN
-     * Body: { "title": "...", "content": "...", "expiryHours": 24 }
+     * Body: { "title": "...", "content": "...", "expiryHours": 24, "targetAudience": "ALL" }
      * Returns: 201 CREATED with the new AnnouncementDto
      */
     @PostMapping("/admin/announcements")
@@ -43,8 +45,9 @@ public class AnnouncementController {
         if (body.containsKey("expiryHours") && body.get("expiryHours") != null) {
             expiryHours = Integer.parseInt(body.get("expiryHours").toString());
         }
+        String targetAudience = (String) body.get("targetAudience");
 
-        AnnouncementDto created = announcementService.broadcast(title, content, expiryHours);
+        AnnouncementDto created = announcementService.broadcast(title, content, expiryHours, targetAudience);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 

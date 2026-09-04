@@ -10,6 +10,7 @@ public class AnnouncementDto {
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
     private Integer expiryHours;
+    private String targetAudience = "ALL";
 
     public AnnouncementDto() {}
 
@@ -26,6 +27,15 @@ public class AnnouncementDto {
         this.content = content;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
+    }
+
+    public AnnouncementDto(Integer id, String title, String content, LocalDateTime createdAt, LocalDateTime expiresAt, String targetAudience) {
+        this.id = id;
+        this.title = title;
+        this.content = content;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+        this.targetAudience = targetAudience != null ? targetAudience : "ALL";
     }
 
     public Integer getId() { return id; }
@@ -45,4 +55,7 @@ public class AnnouncementDto {
 
     public Integer getExpiryHours() { return expiryHours; }
     public void setExpiryHours(Integer expiryHours) { this.expiryHours = expiryHours; }
+
+    public String getTargetAudience() { return targetAudience; }
+    public void setTargetAudience(String targetAudience) { this.targetAudience = targetAudience; }
 }

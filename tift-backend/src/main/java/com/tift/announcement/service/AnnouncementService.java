@@ -14,15 +14,30 @@ import java.util.stream.Collectors;
 public class AnnouncementService {
 
     private final AnnouncementRepository announcementRepository;
+    private final com.tift.auth.service.MassEmailSlowQueueService massEmailSlowQueueService;
 
-    public AnnouncementService(AnnouncementRepository announcementRepository) {
+    public AnnouncementService(AnnouncementRepository announcementRepository,
+                               @org.springframework.beans.factory.annotation.Autowired(required = false) com.tift.auth.service.MassEmailSlowQueueService massEmailSlowQueueService) {
         this.announcementRepository = announcementRepository;
+        this.massEmailSlowQueueService = massEmailSlowQueueService;
     }
 
     @Transactional(readOnly = true)
     public List<AnnouncementDto> getLatestAnnouncements() {
+        return getAnnouncementsForAudience(null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AnnouncementDto> getAnnouncementsForAudience(String role, String className) {
         LocalDateTime now = LocalDateTime.now();
         return announcementRepository.findActiveAnnouncements(now).stream()
+                .filter(a -> {
+                    String aud = a.getTargetAudience();
+                    if (aud == null || aud.isBlank() || "ALL".equalsIgnoreCase(aud)) return true;
+                    if (role != null && (aud.equalsIgnoreCase(role) || aud.equalsIgnoreCase(role + "S"))) return true;
+                    if (className != null && aud.equalsIgnoreCase(className)) return true;
+                    return false;
+                })
                 .limit(10)
                 .map(this::toDto)
                 .collect(Collectors.toList());
@@ -30,11 +45,16 @@ public class AnnouncementService {
 
     @Transactional
     public AnnouncementDto broadcast(String title, String content) {
-        return broadcast(title, content, null);
+        return broadcast(title, content, null, "ALL");
     }
 
     @Transactional
     public AnnouncementDto broadcast(String title, String content, Integer expiryHours) {
+        return broadcast(title, content, expiryHours, "ALL");
+    }
+
+    @Transactional
+    public AnnouncementDto broadcast(String title, String content, Integer expiryHours, String targetAudience) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Announcement title must not be blank.");
         }
@@ -46,8 +66,12 @@ public class AnnouncementService {
         if (expiryHours != null && expiryHours > 0) {
             announcement.setExpiresAt(LocalDateTime.now().plusHours(expiryHours));
         }
+        announcement.setTargetAudience(targetAudience != null && !targetAudience.isBlank() ? targetAudience : "ALL");
 
         Announcement saved = announcementRepository.save(announcement);
+        if (massEmailSlowQueueService != null) {
+            massEmailSlowQueueService.sendMassAnnouncementEmailAsync(saved.getTitle(), saved.getContent(), saved.getTargetAudience());
+        }
         return toDto(saved);
     }
 
@@ -57,6 +81,6 @@ public class AnnouncementService {
     }
 
     private AnnouncementDto toDto(Announcement a) {
-        return new AnnouncementDto(a.getId(), a.getTitle(), a.getContent(), a.getCreatedAt(), a.getExpiresAt());
+        return new AnnouncementDto(a.getId(), a.getTitle(), a.getContent(), a.getCreatedAt(), a.getExpiresAt(), a.getTargetAudience());
     }
 }
