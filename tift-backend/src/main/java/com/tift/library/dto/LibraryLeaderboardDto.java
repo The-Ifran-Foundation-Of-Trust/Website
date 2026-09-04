@@ -5,6 +5,7 @@ public class LibraryLeaderboardDto {
     private Integer id;
     private String name;
     private String username;
+    private String rollNo;
     private String streak;
     private double hours;
 
@@ -15,6 +16,16 @@ public class LibraryLeaderboardDto {
         this.id = id;
         this.name = name;
         this.username = username;
+        this.streak = streak;
+        this.hours = hours;
+    }
+
+    public LibraryLeaderboardDto(int rank, Integer id, String name, String username, String rollNo, String streak, double hours) {
+        this.rank = rank;
+        this.id = id;
+        this.name = name;
+        this.username = username;
+        this.rollNo = rollNo;
         this.streak = streak;
         this.hours = hours;
     }
@@ -49,6 +60,14 @@ public class LibraryLeaderboardDto {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getRollNo() {
+        return rollNo;
+    }
+
+    public void setRollNo(String rollNo) {
+        this.rollNo = rollNo;
     }
 
     public String getStreak() {

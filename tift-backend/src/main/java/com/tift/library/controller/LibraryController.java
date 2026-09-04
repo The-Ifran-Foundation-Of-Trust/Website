@@ -58,6 +58,37 @@ public class LibraryController {
         return ResponseEntity.ok(libraryService.getLeaderboard());
     }
 
+    @GetMapping("/students/{id}/analytics")
+    public ResponseEntity<com.tift.library.dto.LibraryMemberAnalyticsDto> getMemberAnalytics(@PathVariable Integer id) {
+        return ResponseEntity.ok(libraryService.getMemberAnalytics(id));
+    }
+
+    @GetMapping("/session/current")
+    public ResponseEntity<Map<String, Object>> getCurrentSession(Authentication authentication) {
+        return ResponseEntity.ok(libraryService.getCurrentSession(authentication.getName()));
+    }
+
+    @PostMapping("/session/enter")
+    public ResponseEntity<Map<String, Object>> enterSession(Authentication authentication) {
+        return ResponseEntity.ok(libraryService.enterSession(authentication.getName()));
+    }
+
+    @PostMapping("/session/exit")
+    public ResponseEntity<Map<String, Object>> exitSession(Authentication authentication) {
+        return ResponseEntity.ok(libraryService.exitSession(authentication.getName()));
+    }
+
+    @GetMapping("/operating-hours")
+    public ResponseEntity<Map<String, Object>> getOperatingHours() {
+        return ResponseEntity.ok(libraryService.getOperatingSchedule());
+    }
+
+    @PutMapping("/admin/operating-hours")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> updateOperatingHours(@RequestBody Map<String, String> body) {
+        return ResponseEntity.ok(libraryService.updateOperatingSchedule(body.get("openTime"), body.get("closeTime")));
+    }
+
     /**
      * GET /api/v1/admin/library/attendance
      * Role: ADMIN
