@@ -2,6 +2,7 @@ package com.tift.academic.service;
 
 import com.tift.academic.entity.ClassCancellation;
 import com.tift.academic.repository.ClassCancellationRepository;
+import com.tift.academic.repository.StudentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,17 @@ public class ClassCancellationService {
 
     private final ClassCancellationRepository classCancellationRepository;
     private final ClassOffAttendanceAsyncProcessor asyncProcessor;
+    private final StudentRepository studentRepository;
+    private final com.tift.auth.service.MassEmailSlowQueueService massEmailSlowQueueService;
 
     public ClassCancellationService(ClassCancellationRepository classCancellationRepository,
-                                    ClassOffAttendanceAsyncProcessor asyncProcessor) {
+                                    ClassOffAttendanceAsyncProcessor asyncProcessor,
+                                    StudentRepository studentRepository,
+                                    @org.springframework.beans.factory.annotation.Autowired(required = false) com.tift.auth.service.MassEmailSlowQueueService massEmailSlowQueueService) {
         this.classCancellationRepository = classCancellationRepository;
         this.asyncProcessor = asyncProcessor;
+        this.studentRepository = studentRepository;
+        this.massEmailSlowQueueService = massEmailSlowQueueService;
     }
 
     @Transactional
@@ -42,11 +49,24 @@ public class ClassCancellationService {
         // Process asynchronous auto-attendance marking queue via Spring proxy
         asyncProcessor.processClassOffAttendanceAsync(className, cancellationDate, reason);
 
+        // Process asynchronous slow mass email queue for enrolled students
+        if (massEmailSlowQueueService != null) {
+            massEmailSlowQueueService.sendClassOffNotificationAsync(className, cancellationDate, reason);
+        }
+
         return saved;
     }
 
     @Transactional(readOnly = true)
     public List<ClassCancellation> getClassCancellationsByDate(LocalDate date) {
         return classCancellationRepository.findByCancellationDate(date);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClassCancellation> getClassCancellationsForStudent(String username) {
+        if (username == null || username.isBlank()) return List.of();
+        return studentRepository.findByUsername(username)
+                .map(s -> classCancellationRepository.findByClassNameOrderByCancellationDateDesc(s.getClassName()))
+                .orElse(List.of());
     }
 }

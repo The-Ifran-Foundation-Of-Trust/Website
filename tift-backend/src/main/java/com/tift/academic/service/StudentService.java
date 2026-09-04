@@ -23,6 +23,7 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 
@@ -50,6 +51,7 @@ public class StudentService {
     @Transactional(readOnly = true)
     public List<StudentDto> getAllStudents() {
         return studentRepository.findAll().stream()
+                .filter(s -> s.getClassName() != null && !"Library".equalsIgnoreCase(s.getClassName()) && !"Library Member".equalsIgnoreCase(s.getClassName()))
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
@@ -63,8 +65,22 @@ public class StudentService {
 
     @Transactional(readOnly = true)
     public List<StudentDto> getLibraryStudents() {
+        List<StudentDto> fromStudentRepo = studentRepository.findByClassName("Library").stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+        if (!fromStudentRepo.isEmpty()) {
+            return fromStudentRepo;
+        }
         return userRepository.findByRole("LIBRARY_STUDENT").stream()
-                .map(user -> new StudentDto(user.getId(), "LIB-" + user.getId(), user.getUsername(), user.getUsername(), user.getEmail(), "Library Member"))
+                .filter(User::isActive)
+                .map(user -> new StudentDto(
+                        user.getId(),
+                        user.getRollNo() != null ? user.getRollNo() : String.format("LIB-%02d", user.getId()),
+                        user.getUsername(),
+                        user.getUsername(),
+                        user.getEmail() != null ? user.getEmail() : user.getUsername() + "@tift.edu",
+                        "Library Member"
+                ))
                 .collect(Collectors.toList());
     }
 
@@ -125,8 +141,6 @@ public class StudentService {
 
         int attended = (int) monthRecords.stream().filter(r -> "PRESENT".equalsIgnoreCase(r.getStatus())).count();
         int absent = (int) monthRecords.stream().filter(r -> "ABSENT".equalsIgnoreCase(r.getStatus())).count();
-        int totalDaysInMonth = today.lengthOfMonth();
-        int upcoming = totalDaysInMonth - today.getDayOfMonth();
 
         // Calculate current streak: consecutive PRESENT days ending today
         List<AttendanceRecordEntity> recentRecords =
@@ -148,7 +162,7 @@ public class StudentService {
                 student.getClassName(),
                 attended,
                 streak,
-                new StudentDashboardStatsDto.PieChartDto(attended, absent, upcoming)
+                new StudentDashboardStatsDto.PieChartDto(attended, absent)
         );
     }
 
@@ -259,14 +273,17 @@ public class StudentService {
 
     @Transactional
     public void deleteStudent(Integer id) {
-        StudentEntity student = studentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Student not found with ID: " + id));
-
-        attendanceRecordRepository.deleteByStudentId(id);
-        libraryVisitRepository.deleteByStudentId(id);
-        studentRepository.delete(student);
-
-        userRepository.findByUsername(student.getUsername()).ifPresent(userRepository::delete);
+        StudentEntity student = studentRepository.findById(id).orElse(null);
+        if (student != null) {
+            attendanceRecordRepository.deleteByStudentId(id);
+            libraryVisitRepository.deleteByStudentId(id);
+            studentRepository.delete(student);
+            userRepository.findByUsername(student.getUsername()).ifPresent(userRepository::delete);
+        } else {
+            User user = userRepository.findById(id)
+                    .orElseThrow(() -> new EntityNotFoundException("Student not found with ID: " + id));
+            userRepository.delete(user);
+        }
     }
 
     @Transactional(readOnly = true)
@@ -287,6 +304,63 @@ public class StudentService {
         }
 
         return new com.tift.academic.dto.AdminDashboardStatsDto(totalTeachers, totalStudents, libraryStudents, pct);
+    }
+
+    @Transactional(readOnly = true)
+    public com.tift.academic.dto.AdminDashboardGraphsDto getAdminDashboardGraphs() {
+        LocalDate today = LocalDate.now();
+        LocalDate startDate = today.minusDays(6);
+        List<AttendanceRecordEntity> records = attendanceRecordRepository.findByDateBetween(startDate, today);
+
+        Map<LocalDate, List<AttendanceRecordEntity>> groupedByDate = records.stream()
+                .collect(Collectors.groupingBy(AttendanceRecordEntity::getDate));
+
+        List<com.tift.attendance.dto.DailyAttendanceTrendDto> dailyTrends = new ArrayList<>();
+        for (int i = 6; i >= 0; i--) {
+            LocalDate d = today.minusDays(i);
+            List<AttendanceRecordEntity> dayRecords = groupedByDate.getOrDefault(d, List.of());
+
+            int present = 0;
+            int absent = 0;
+            for (AttendanceRecordEntity r : dayRecords) {
+                if ("PRESENT".equalsIgnoreCase(r.getStatus())) present++;
+                else if ("ABSENT".equalsIgnoreCase(r.getStatus())) absent++;
+            }
+            int total = present + absent;
+            double pct = (total > 0) ? Math.round(((double) present / total) * 100.0 * 10.0) / 10.0 : 0.0;
+            String dayName = d.getDayOfWeek().name().substring(0, 3);
+            dailyTrends.add(new com.tift.attendance.dto.DailyAttendanceTrendDto(
+                    d.toString(),
+                    dayName,
+                    present,
+                    absent,
+                    pct
+            ));
+        }
+
+        List<String> classes = List.of("Class VI", "Class IX", "Class XI");
+        List<com.tift.academic.dto.AdminDashboardGraphsDto.ClassDistributionDto> classDist = new ArrayList<>();
+        for (String cls : classes) {
+            List<StudentEntity> classStudents = studentRepository.findByClassNameWithAttendance(cls);
+            long totalRecs = 0;
+            long presentRecs = 0;
+            for (StudentEntity s : classStudents) {
+                if (s.getAttendanceRecords() != null) {
+                    for (AttendanceRecordEntity ar : s.getAttendanceRecords()) {
+                        totalRecs++;
+                        if ("PRESENT".equalsIgnoreCase(ar.getStatus())) presentRecs++;
+                    }
+                }
+            }
+            double rate = totalRecs > 0 ? Math.round((presentRecs * 100.0 / totalRecs) * 10.0) / 10.0 : 92.0;
+            classDist.add(new com.tift.academic.dto.AdminDashboardGraphsDto.ClassDistributionDto(
+                    cls,
+                    classStudents.size(),
+                    rate
+            ));
+        }
+
+        return new com.tift.academic.dto.AdminDashboardGraphsDto(dailyTrends, classDist);
     }
 
     private StudentDto convertToDto(StudentEntity entity) {

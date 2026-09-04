@@ -16,4 +16,6 @@ public interface ClassCancellationRepository extends JpaRepository<ClassCancella
     boolean existsByClassNameAndCancellationDate(String className, LocalDate cancellationDate);
 
     List<ClassCancellation> findByCancellationDate(LocalDate cancellationDate);
+
+    List<ClassCancellation> findByClassNameOrderByCancellationDateDesc(String className);
 }
