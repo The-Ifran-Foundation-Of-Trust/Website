@@ -46,6 +46,14 @@ public class StudentDashboardStatsDto {
         private int absent;
         private int upcoming;
 
+        public PieChartDto() {}
+
+        public PieChartDto(int attended, int absent) {
+            this.attended = attended;
+            this.absent = absent;
+            this.upcoming = 0;
+        }
+
         public PieChartDto(int attended, int absent, int upcoming) {
             this.attended = attended;
             this.absent = absent;
