@@ -26,6 +26,12 @@ public class User {
     @Column
     private String email;
 
+    @Column(name = "\"rollNo\"")
+    private String rollNo;
+
+    @Column(name = "\"assignedClasses\"")
+    private String assignedClasses;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -61,6 +67,12 @@ public class User {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    public String getRollNo() { return rollNo; }
+    public void setRollNo(String rollNo) { this.rollNo = rollNo; }
+
+    public String getAssignedClasses() { return assignedClasses; }
+    public void setAssignedClasses(String assignedClasses) { this.assignedClasses = assignedClasses; }
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
