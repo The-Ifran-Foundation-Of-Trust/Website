@@ -255,12 +255,8 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
           >
             <option value="">Select a class...</option>
             <option value="Class VI">Class VI</option>
-            <option value="Class VII">Class VII</option>
-            <option value="Class VIII">Class VIII</option>
             <option value="Class IX">Class IX</option>
-            <option value="Class X">Class X</option>
             <option value="Class XI">Class XI</option>
-            <option value="Class XII">Class XII</option>
           </select>
         </div>
 

@@ -33,7 +33,7 @@ describe("Auth Panels Clean Labels (TASK-09)", () => {
       />
     );
     expect(screen.queryByText(/type gg to bypass/i)).toBeNull();
-    expect(screen.getByText("Email Address")).toBeDefined();
+    expect(screen.getByText("Username or Email")).toBeDefined();
   });
 
   it("LibraryStudentPanel should not contain bypass labels", () => {

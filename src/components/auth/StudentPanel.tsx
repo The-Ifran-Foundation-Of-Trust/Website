@@ -87,21 +87,12 @@ export function StudentPanel({ onBack, onLoginSuccess, onRegister, onForgotPassw
         onSubmit={handleSubmit}
       >
         <Input
-          id="student-username"
+          id="student-identifier"
           name="username"
-          label="Username"
-          placeholder="student_username"
+          label="Username or Email"
+          placeholder="student_username or student@tift.edu"
           autoComplete="username"
           required
-          disabled={isLoading}
-        />
-        
-        <Input
-          id="student-email"
-          name="email"
-          label="Email Address"
-          placeholder="student@tift.edu"
-          autoComplete="email"
           disabled={isLoading}
         />
 

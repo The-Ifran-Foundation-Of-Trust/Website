@@ -64,4 +64,12 @@ describe("StudentRegistrationPanel requestedClass", () => {
       );
     });
   });
+
+  it("renders only Class VI, Class IX, and Class XI in requestedClass options", () => {
+    const { container } = render(<StudentRegistrationPanel onBack={vi.fn()} />);
+    const options = Array.from(container.querySelectorAll('select[name="requestedClass"] option'))
+      .map((o) => (o as HTMLOptionElement).value)
+      .filter((v) => v !== "");
+    expect(options).toEqual(["Class VI", "Class IX", "Class XI"]);
+  });
 });
