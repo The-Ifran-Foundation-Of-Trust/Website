@@ -84,25 +84,37 @@ class StudentRepositoryTest {
         assertTrue(org.hibernate.Hibernate.isInitialized(found.get(0).getAttendanceRecords()), "Attendance records should be fetched via EntityGraph, preventing N+1");
     }
     @Test
-    @DisplayName("findAllForLeaderboard - Returns students without loading attendanceRecords (N+1 prevention)")
+    @DisplayName("findAllForLeaderboard - Strictly isolates library students and excludes academic students")
     void findAllForLeaderboard_NoAttendanceFetch_Success() {
-        StudentEntity student = new StudentEntity();
-        student.setName("Leaderboard Student");
-        student.setUsername("leaderboard_user");
-        student.setEmail("lead@tift.edu");
-        student.setClassName("Class VI");
-        student.setRollNo("VI-01");
-        AttendanceRecordEntity record = new AttendanceRecordEntity(student, LocalDate.now(), "PRESENT", "On time");
-        student.getAttendanceRecords().add(record);
-        studentRepository.save(student);
+        StudentEntity libStudent = new StudentEntity();
+        libStudent.setName("Library Leaderboard Member");
+        libStudent.setUsername("lib_leader_user");
+        libStudent.setEmail("liblead@tift.edu");
+        libStudent.setClassName("Library");
+        libStudent.setRollNo("LIB-01");
+        studentRepository.save(libStudent);
+
+        StudentEntity academicStudent = new StudentEntity();
+        academicStudent.setName("Academic Class VI Student");
+        academicStudent.setUsername("academic_vi_user");
+        academicStudent.setEmail("academic6@tift.edu");
+        academicStudent.setClassName("Class VI");
+        academicStudent.setRollNo("VI-01");
+        studentRepository.save(academicStudent);
 
         List<Object[]> leaderboard = studentRepository.findAllForLeaderboard();
 
         assertFalse(leaderboard.isEmpty());
-        Object[] found = leaderboard.stream()
-                .filter(row -> "leaderboard_user".equals(row[2]))
+        // Library student must be present
+        Object[] foundLib = leaderboard.stream()
+                .filter(row -> "lib_leader_user".equals(row[2]))
                 .findFirst()
                 .orElseThrow();
-        assertEquals("Leaderboard Student", found[1]);
+        assertEquals("Library Leaderboard Member", foundLib[1]);
+
+        // Academic student must NOT be present (domain isolation)
+        boolean academicPresent = leaderboard.stream()
+                .anyMatch(row -> "academic_vi_user".equals(row[2]));
+        assertFalse(academicPresent, "Academic students must be excluded from library leaderboard query");
     }
 }

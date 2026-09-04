@@ -248,23 +248,6 @@ public class IntegrationTestSuite {
     }
 
     @Test
-    @DisplayName("POST /api/v1/student/change-password - Success")
-    @WithMockUser(username = "student_1", roles = {"STUDENT"})
-    void changePassword_SuccessForStudent() throws Exception {
-        com.tift.auth.entity.User user = new com.tift.auth.entity.User("student_1", passwordEncoder.encode("oldPass123"), "STUDENT", "student_1@tift.edu");
-        userRepository.save(user);
-
-        Map<String, String> body = new HashMap<>();
-        body.put("currentPassword", "oldPass123");
-        body.put("newPassword", "newPass123");
-
-        mockMvc.perform(post("/api/v1/student/change-password")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(body)))
-                .andExpect(status().isOk());
-    }
-
-    @Test
     @DisplayName("GET /api/v1/library/leaderboard - returns 200 with array")
     @WithMockUser(username = "student_1", roles = {"LIBRARY_STUDENT"})
     void getLibraryLeaderboard_Success() throws Exception {

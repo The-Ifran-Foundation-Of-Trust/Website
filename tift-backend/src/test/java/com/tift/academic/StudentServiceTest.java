@@ -120,4 +120,62 @@ public class StudentServiceTest {
         assertEquals("Student One", stats.getName());
         assertEquals("10-A", stats.getClassName());
     }
+
+    @Test
+    void getAllStudents_ExcludesLibraryStudents() {
+        StudentEntity s1 = new StudentEntity();
+        s1.setId(1);
+        s1.setName("Academic Student");
+        s1.setClassName("Class IX");
+        s1.setUsername("acad1");
+        s1.setRollNo("9-1");
+
+        StudentEntity s2 = new StudentEntity();
+        s2.setId(2);
+        s2.setName("Library Member");
+        s2.setClassName("Library");
+        s2.setUsername("lib1");
+        s2.setRollNo("LIB-01");
+
+        when(studentRepository.findAll()).thenReturn(java.util.List.of(s1, s2));
+
+        var results = studentService.getAllStudents();
+        assertEquals(1, results.size());
+        assertEquals("acad1", results.get(0).getUsername());
+        assertEquals("Class IX", results.get(0).getClassName());
+    }
+
+    @Test
+    void getLibraryStudents_ReturnsLibraryStudents() {
+        StudentEntity libStudent = new StudentEntity();
+        libStudent.setId(3);
+        libStudent.setName("Lib User");
+        libStudent.setClassName("Library");
+        libStudent.setUsername("libuser");
+        libStudent.setRollNo("LIB-03");
+
+        when(studentRepository.findByClassName("Library")).thenReturn(java.util.List.of(libStudent));
+
+        var results = studentService.getLibraryStudents();
+        assertEquals(1, results.size());
+        assertEquals("libuser", results.get(0).getUsername());
+        assertEquals("LIB-03", results.get(0).getRollNo());
+    }
+
+    @Test
+    void getAdminDashboardGraphs_ReturnsDailyTrendsAndClassDistribution() {
+        when(attendanceRecordRepository.findByDateBetween(any(), any())).thenReturn(java.util.List.of());
+        when(studentRepository.findByClassNameWithAttendance("Class VI")).thenReturn(java.util.List.of());
+        when(studentRepository.findByClassNameWithAttendance("Class IX")).thenReturn(java.util.List.of());
+        when(studentRepository.findByClassNameWithAttendance("Class XI")).thenReturn(java.util.List.of());
+
+        var graphs = studentService.getAdminDashboardGraphs();
+
+        assertNotNull(graphs);
+        assertEquals(7, graphs.getDailyTrends().size());
+        assertEquals(3, graphs.getClassDistribution().size());
+        assertEquals("Class VI", graphs.getClassDistribution().get(0).getClassName());
+        assertEquals("Class IX", graphs.getClassDistribution().get(1).getClassName());
+        assertEquals("Class XI", graphs.getClassDistribution().get(2).getClassName());
+    }
 }

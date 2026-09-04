@@ -7,6 +7,7 @@ import com.tift.attendance.dto.StudentAnalyticsDto;
 import com.tift.attendance.dto.TeacherDashboardStatsDto;
 import com.tift.attendance.entity.AttendanceRecordEntity;
 import com.tift.attendance.repository.AttendanceRecordRepository;
+import com.tift.auth.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +35,9 @@ class AttendanceServiceTest {
     @Mock
     private StudentRepository studentRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
     private AttendanceService attendanceService;
 
@@ -44,6 +48,7 @@ class AttendanceServiceTest {
         mockStudent = new StudentEntity();
         mockStudent.setId(1);
         mockStudent.setName("John Doe");
+        mockStudent.setClassName("Class IX");
     }
 
     @Test

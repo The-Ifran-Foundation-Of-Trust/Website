@@ -24,32 +24,39 @@ public class ClassCancellationServiceTest {
     @Mock
     private com.tift.academic.service.ClassOffAttendanceAsyncProcessor asyncProcessor;
 
+    @Mock
+    private com.tift.academic.repository.StudentRepository studentRepository;
+
+    @Mock
+    private com.tift.auth.service.MassEmailSlowQueueService massEmailSlowQueueService;
+
     @InjectMocks
     private ClassCancellationService classCancellationService;
 
     @Test
     void declareClassOff_Success() {
         LocalDate date = LocalDate.now();
-        when(classCancellationRepository.existsByClassNameAndCancellationDate("10-A", date)).thenReturn(false);
+        when(classCancellationRepository.existsByClassNameAndCancellationDate("Class VI", date)).thenReturn(false);
         when(classCancellationRepository.save(any(ClassCancellation.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        ClassCancellation cancellation = classCancellationService.declareClassOff("10-A", date, "Holiday", "teacher1");
+        ClassCancellation cancellation = classCancellationService.declareClassOff("Class VI", date, "Holiday", "teacher1");
 
         assertNotNull(cancellation);
-        assertEquals("10-A", cancellation.getClassName());
+        assertEquals("Class VI", cancellation.getClassName());
         assertEquals("Holiday", cancellation.getReason());
         verify(classCancellationRepository).save(any(ClassCancellation.class));
-        verify(asyncProcessor).processClassOffAttendanceAsync("10-A", date, "Holiday");
+        verify(asyncProcessor).processClassOffAttendanceAsync("Class VI", date, "Holiday");
+        verify(massEmailSlowQueueService).sendClassOffNotificationAsync("Class VI", date, "Holiday");
     }
 
     @Test
     void declareClassOff_Duplicate_ThrowsIllegalArgumentException() {
         LocalDate date = LocalDate.now();
-        when(classCancellationRepository.existsByClassNameAndCancellationDate("10-A", date)).thenReturn(true);
+        when(classCancellationRepository.existsByClassNameAndCancellationDate("Class VI", date)).thenReturn(true);
 
         assertThrows(IllegalArgumentException.class, () ->
-                classCancellationService.declareClassOff("10-A", date, "Holiday", "teacher1")
+                classCancellationService.declareClassOff("Class VI", date, "Holiday", "teacher1")
         );
 
         verify(classCancellationRepository, never()).save(any());
