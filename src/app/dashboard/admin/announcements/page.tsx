@@ -2,16 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Megaphone, AlertCircle, Loader2, CheckCircle2, Trash2 } from "lucide-react";
+import { ChevronRight, Megaphone, AlertCircle, Loader2, CheckCircle2, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { api } from "@/lib/api";
+import { api, Announcement } from "@/lib/api";
 
 export default function AnnouncementsPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [expiryHours, setExpiryHours] = useState<number>(24);
+  const [targetAudience, setTargetAudience] = useState<string>("ALL");
   const [isLoading, setIsLoading] = useState(false);
-  const [activeAnnouncements, setActiveAnnouncements] = useState<any[]>([]);
+  const [activeAnnouncements, setActiveAnnouncements] = useState<Announcement[]>([]);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const fetchAnnouncements = async () => {
@@ -35,7 +36,7 @@ export default function AnnouncementsPage() {
     setIsLoading(true);
     setFeedback(null);
     try {
-      await api.createAnnouncement(title, content, expiryHours);
+      await api.createAnnouncement(title, content, expiryHours, targetAudience);
       setFeedback({ type: "success", message: "Announcement published successfully!" });
       setTitle("");
       setContent("");
@@ -66,14 +67,14 @@ export default function AnnouncementsPage() {
           <div className="flex items-center text-sm text-gray-500 font-medium">
             <span className="text-gray-400">Dashboard</span>
             <ChevronRight className="w-4 h-4 mx-1" />
-            <span className="text-gray-900 dark:text-white">Announcements</span>
+            <span className="text-gray-900">Announcements</span>
           </div>
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight"
+            className="text-3xl font-semibold text-gray-900 tracking-tight"
           >
-            Global Announcement Broadcast
+            Announcement Broadcast Engine
           </motion.h1>
         </div>
       </div>
@@ -84,51 +85,51 @@ export default function AnnouncementsPage() {
           animate={{ opacity: 1, y: 0 }}
           className={`p-4 rounded-xl border flex items-center gap-3 text-sm font-medium ${
             feedback.type === "success"
-              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
-              : "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-800 dark:text-red-300"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-red-50 border-red-200 text-red-800"
           }`}
         >
           {feedback.type === "success" ? (
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
           ) : (
-            <AlertCircle className="w-5 h-5 shrink-0 text-red-600 dark:text-red-400" />
+            <AlertCircle className="w-5 h-5 shrink-0 text-red-600" />
           )}
           <span>{feedback.message}</span>
         </motion.div>
       )}
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-xl p-4 flex items-start space-x-3"
+        className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start space-x-3"
       >
-        <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
+        <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
         <div>
-          <h4 className="text-sm font-medium text-amber-900 dark:text-amber-200">Broadcast Guidelines</h4>
-          <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-            Active announcements are broadcasted immediately across all student, teacher, and library staff dashboards. Expired broadcasts are automatically purged.
+          <h4 className="text-sm font-medium text-amber-900">Targeted Broadcast Channels</h4>
+          <p className="text-xs text-amber-700 mt-1">
+            Choose whether to broadcast globally or direct your message to teachers, specific student classes, or library students.
           </p>
         </div>
       </motion.div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm overflow-hidden"
+        className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden"
       >
-        <div className="p-6 border-b border-gray-50 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/50 flex items-center space-x-2">
-          <Megaphone className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Create Announcement</h3>
+        <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex items-center space-x-2">
+          <Megaphone className="w-5 h-5 text-emerald-600" />
+          <h3 className="text-lg font-semibold text-gray-900">Compose Broadcast</h3>
         </div>
         <div className="p-6 space-y-6">
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Announcement Title</label>
-            <input 
-              type="text" 
-              placeholder="e.g. Center closed tomorrow due to heavy rain"
-              className="w-full px-4 py-2 border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+            <label className="block text-sm font-medium text-gray-700">Announcement Title</label>
+            <input
+              type="text"
+              placeholder="e.g. Schedule Change or Center Notice"
+              className="w-full px-4 py-2.5 border border-gray-200 bg-white text-gray-900 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all text-sm"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               disabled={isLoading}
@@ -136,34 +137,56 @@ export default function AnnouncementsPage() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Announcement Message</label>
-            <textarea 
+            <label className="block text-sm font-medium text-gray-700">Announcement Message</label>
+            <textarea
               rows={4}
               placeholder="Provide more details here..."
-              className="w-full px-4 py-2 border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 border border-gray-200 bg-white text-gray-900 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all resize-none text-sm"
               value={content}
               onChange={(e) => setContent(e.target.value)}
               disabled={isLoading}
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Expiry Duration</label>
-            <select
-              className="w-full px-4 py-2 border border-gray-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all bg-white dark:bg-slate-900 text-gray-900 dark:text-white"
-              value={expiryHours}
-              onChange={(e) => setExpiryHours(Number(e.target.value))}
-              disabled={isLoading}
-            >
-              <option value={1}>1 Hour</option>
-              <option value={12}>12 Hours</option>
-              <option value={24}>24 Hours (1 Day)</option>
-              <option value={72}>72 Hours (3 Days)</option>
-              <option value={168}>168 Hours (1 Week)</option>
-            </select>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-emerald-600" /> Target Audience
+              </label>
+              <select
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all bg-white text-gray-900 text-sm"
+                value={targetAudience}
+                onChange={(e) => setTargetAudience(e.target.value)}
+                disabled={isLoading}
+              >
+                <option value="ALL">All Users (Global Broadcast)</option>
+                <option value="TEACHER">Teachers Only</option>
+                <option value="STUDENT">All Academic Students</option>
+                <option value="LIBRARY">Library Students Only</option>
+                <option value="Class VI">Class VI Only</option>
+                <option value="Class IX">Class IX Only</option>
+                <option value="Class XI">Class XI Only</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Expiry Duration</label>
+              <select
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all bg-white text-gray-900 text-sm"
+                value={expiryHours}
+                onChange={(e) => setExpiryHours(Number(e.target.value))}
+                disabled={isLoading}
+              >
+                <option value={1}>1 Hour</option>
+                <option value={12}>12 Hours</option>
+                <option value={24}>24 Hours (1 Day)</option>
+                <option value={72}>72 Hours (3 Days)</option>
+                <option value={168}>168 Hours (1 Week)</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div className="p-6 border-t border-gray-50 dark:border-slate-800 bg-gray-50/30 dark:bg-slate-800/30 flex justify-end space-x-3">
+        <div className="p-6 border-t border-gray-100 bg-gray-50/50 flex justify-end space-x-3">
           <Button variant="primary" onClick={handlePublish} disabled={isLoading}>
             {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : "Publish Announcement"}
           </Button>
@@ -171,38 +194,47 @@ export default function AnnouncementsPage() {
       </motion.div>
 
       {/* Active Announcements */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
         className="space-y-4"
       >
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Active Announcements</h3>
+        <h3 className="text-lg font-semibold text-gray-900">Active Announcements</h3>
         {activeAnnouncements.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-sm bg-gray-50 dark:bg-slate-800/40 p-4 rounded-xl border border-gray-100 dark:border-slate-800">
-            No active announcements.
-          </p>
+          <div className="p-8 text-center text-sm text-gray-500 bg-white rounded-2xl border border-gray-100">
+            No active announcements found.
+          </div>
         ) : (
-          activeAnnouncements.map((a) => (
-            <div key={a.id} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <h4 className="font-semibold text-gray-900 dark:text-white">{a.title}</h4>
-                <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">{a.content}</p>
-                <div className="text-xs text-gray-400 dark:text-gray-500 mt-3 flex items-center space-x-4">
-                  <span>Posted: {new Date(a.createdAt).toLocaleString()}</span>
-                  {a.expiresAt && <span>Expires: {new Date(a.expiresAt).toLocaleString()}</span>}
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-700 border-red-200 dark:border-red-900"
-                onClick={() => handleDelete(a.id)}
+          <div className="space-y-3">
+            {activeAnnouncements.map((ann) => (
+              <div
+                key={ann.id}
+                className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-start justify-between gap-4"
               >
-                <Trash2 className="w-4 h-4 mr-1.5" />
-                Delete
-              </Button>
-            </div>
-          ))
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-semibold text-gray-900">{ann.title}</h4>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">
+                      {ann.targetAudience || "ALL"}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 leading-relaxed">{ann.content}</p>
+                  <p className="text-xs text-gray-400">
+                    Posted on {new Date(ann.createdAt).toLocaleDateString()} at{" "}
+                    {new Date(ann.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleDelete(ann.id)}
+                  className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors shrink-0"
+                  title="Delete Announcement"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
         )}
       </motion.div>
     </div>
