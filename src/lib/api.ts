@@ -27,6 +27,7 @@ export interface VerificationRequest {
   username: string;
   email: string;
   role: string;
+  requestedClass?: string;
   status: string;
 }
 
@@ -34,6 +35,7 @@ export interface Announcement {
   id: number;
   title: string;
   content: string;
+  targetAudience?: string;
   createdAt: string;
 }
 
@@ -41,6 +43,29 @@ export interface LibraryStats {
   streak: number;
   rank: number;
   weeklyStats: Array<{ name: string; hours: number }>;
+}
+
+export interface LibraryMemberAnalytics {
+  studentId: number;
+  name: string;
+  username: string;
+  rollNo?: string;
+  rank: number;
+  currentStreak: number;
+  longestStreak: number;
+  totalDaysAttended: number;
+  totalHoursStudied: number;
+  averageSessionDuration: string;
+  weeklyHours: Array<{ name: string; hours: number }>;
+  recentVisits: Array<{
+    id: number;
+    date: string;
+    entryTime: string;
+    exitTime: string;
+    durationMinutes: number;
+    hoursStudied: number;
+    attended: boolean;
+  }>;
 }
 
 export interface StudentProfile {
@@ -411,22 +436,6 @@ export const api = {
     }
   },
 
-  async changeStudentPassword(data: any) {
-    console.log("API Call: changeStudentPassword", data);
-    try {
-      return await fetch(`${getBaseUrl()}/auth/password/change`, {
-        method: "PUT",
-        headers: getHeaders(),
-        body: JSON.stringify({
-          currentPassword: data.currentPassword || data.oldPassword,
-          newPassword: data.newPassword,
-        }),
-      }).then(handleResponse);
-    } catch (err) {
-      throw err;
-    }
-  },
-
   /**
    * Get Student Attendance Calendar
    */
@@ -561,6 +570,75 @@ export const api = {
   },
 
   /**
+   * Get Current Library Session
+   */
+  async getCurrentLibrarySession() {
+    try {
+      return await fetch(`${getBaseUrl()}/library/session/current`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Enter Library Session
+   */
+  async enterLibrarySession() {
+    try {
+      return await fetch(`${getBaseUrl()}/library/session/enter`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Exit Library Session
+   */
+  async exitLibrarySession() {
+    try {
+      return await fetch(`${getBaseUrl()}/library/session/exit`, {
+        method: "POST",
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get Library Operating Hours
+   */
+  async getLibraryOperatingHours() {
+    try {
+      return await fetch(`${getBaseUrl()}/library/operating-hours`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Update Library Operating Hours (Admin only)
+   */
+  async updateLibraryOperatingHours(openTime: string, closeTime: string) {
+    try {
+      return await fetch(`${getBaseUrl()}/library/admin/operating-hours`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify({ openTime, closeTime }),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
    * Get library stats for the authenticated library student
    */
   async getLibraryStats(): Promise<LibraryStats> {
@@ -584,12 +662,25 @@ export const api = {
   },
 
   /**
+   * Get Admin Dashboard Analytics Graphs
+   */
+  async getAdminDashboardGraphs() {
+    return await fetch(`${getBaseUrl()}/admin/dashboard/graphs`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
    * Get Admin Teachers
    */
   async getAdminTeachers() {
     return await fetch(`${getBaseUrl()}/admin/teachers`, {
       headers: getHeaders(),
     }).then(handleResponse);
+  },
+
+  async getTeachers() {
+    return this.getAdminTeachers();
   },
   
   /**
@@ -614,6 +705,15 @@ export const api = {
   },
 
   /**
+   * Get Teacher Performance Analytics
+   */
+  async getTeacherAnalytics(id: number) {
+    return await fetch(`${getBaseUrl()}/admin/teachers/${id}/analytics`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
    * Get Admin Library Attendance Logs
    */
   async getAdminLibraryAttendance() {
@@ -627,6 +727,15 @@ export const api = {
    */
   async getLibraryLeaderboard() {
     return await fetch(`${getBaseUrl()}/library/leaderboard`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  /**
+   * Get Library Member Analytics
+   */
+  async getLibraryMemberAnalytics(id: number): Promise<LibraryMemberAnalytics> {
+    return await fetch(`${getBaseUrl()}/library/students/${id}/analytics`, {
       headers: getHeaders(),
     }).then(handleResponse);
   },
@@ -700,10 +809,28 @@ export const api = {
   /**
    * Get latest announcements (all authenticated roles)
    */
-  async getAnnouncements(): Promise<Announcement[]> {
-    console.log("API Call: getAnnouncements");
+  async getAnnouncements(role?: string, className?: string): Promise<Announcement[]> {
+    console.log("API Call: getAnnouncements", { role, className });
     try {
-      return await fetch(`${getBaseUrl()}/announcements`, {
+      const params = new URLSearchParams();
+      if (role) params.set("role", role);
+      if (className) params.set("className", className);
+      const query = params.toString() ? `?${params.toString()}` : "";
+      return await fetch(`${getBaseUrl()}/announcements${query}`, {
+        headers: getHeaders(),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
+   * Get Student Class Announcements / Class Off Declarations
+   */
+  async getStudentClassAnnouncements(): Promise<any[]> {
+    console.log("API Call: getStudentClassAnnouncements");
+    try {
+      return await fetch(`${getBaseUrl()}/student/class-announcements`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {
@@ -714,13 +841,13 @@ export const api = {
   /**
    * Create and broadcast an announcement (Admin only)
    */
-  async createAnnouncement(title: string, content: string, expiryHours?: number) {
+  async createAnnouncement(title: string, content: string, expiryHours?: number, targetAudience: string = "ALL") {
     console.log("API Call: createAnnouncement");
     try {
       return await fetch(`${getBaseUrl()}/admin/announcements`, {
         method: "POST",
         headers: getHeaders(),
-        body: JSON.stringify({ title, content, expiryHours }),
+        body: JSON.stringify({ title, content, expiryHours, targetAudience }),
       }).then(handleResponse);
     } catch (err) {
       throw err;
