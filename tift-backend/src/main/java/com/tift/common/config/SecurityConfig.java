@@ -60,7 +60,6 @@ public class SecurityConfig {
                 // Student dashboard routes
                 .requestMatchers("/api/v1/student/dashboard/stats").hasRole("STUDENT")
                 .requestMatchers("/api/v1/student/profile").hasAnyRole("STUDENT", "LIBRARY_STUDENT")
-                .requestMatchers("/api/v1/student/change-password").hasRole("STUDENT")
                 .requestMatchers("/api/v1/student/attendance/calendar").hasRole("STUDENT")
 
                 // Shared student directory (TEACHER and ADMIN)
@@ -72,17 +71,19 @@ public class SecurityConfig {
                 // Admin verification: base URL + wildcard
                 .requestMatchers("/api/v1/admin/verifications", "/api/v1/admin/verifications/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/teachers", "/api/v1/admin/teachers/**").hasRole("ADMIN")
-                .requestMatchers("/api/v1/admin/dashboard/stats").hasRole("ADMIN")
+                .requestMatchers("/api/v1/admin/dashboard/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/academic/library-students", "/api/v1/academic/library-students/**").hasAnyRole("ADMIN", "LIBRARY_STAFF")
                 .requestMatchers(HttpMethod.POST, "/api/v1/admin/announcements").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/admin/announcements/*").hasRole("ADMIN")
 
-                // Library staff routes
+                // Library staff and student routes
                 .requestMatchers("/api/v1/library/attendance/check").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT")
                 .requestMatchers("/api/v1/library/attendance/mark").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT")
+                .requestMatchers("/api/v1/library/session/**").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT")
+                .requestMatchers(HttpMethod.GET, "/api/v1/library/operating-hours").authenticated()
+                .requestMatchers("/api/v1/library/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/library/stats").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT")
-                .requestMatchers("/api/v1/library/admin/attendance").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/v1/library/leaderboard", "/api/v1/library/students").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/library/leaderboard", "/api/v1/library/students", "/api/v1/library/students/**").hasAnyRole("LIBRARY_STAFF", "LIBRARY_STUDENT", "ADMIN")
 
                 // Announcements: readable by all authenticated users
                 .requestMatchers(HttpMethod.GET, "/api/v1/announcements").authenticated()

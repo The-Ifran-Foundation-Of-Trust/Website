@@ -36,6 +36,7 @@ public class AuthService {
 
     public JwtResponse authenticate(LoginRequest credentials) {
         User user = userRepository.findByUsername(credentials.getUsername())
+                .or(() -> userRepository.findByEmail(credentials.getUsername()))
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
 
         if (!passwordEncoder.matches(credentials.getPassword(), user.getPassword())) {

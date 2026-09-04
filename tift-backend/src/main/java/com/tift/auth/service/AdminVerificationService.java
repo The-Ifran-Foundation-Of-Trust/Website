@@ -62,6 +62,15 @@ public class AdminVerificationService {
         // Directly copy the already-hashed password — NO re-hashing
         User newUser = new User(request.getUsername(), request.getPassword(), request.getRole());
         newUser.setEmail(request.getEmail());
+        if ("TEACHER".equalsIgnoreCase(request.getRole())) {
+            long teacherCount = userRepository.countByRole("TEACHER") + 1;
+            String rollCandidate = String.format("T-%02d", teacherCount);
+            while (userRepository.existsByRollNo(rollCandidate)) {
+                teacherCount++;
+                rollCandidate = String.format("T-%02d", teacherCount);
+            }
+            newUser.setRollNo(rollCandidate);
+        }
         userRepository.save(newUser);
 
         if ("STUDENT".equalsIgnoreCase(request.getRole()) || "ACADEMIC_STUDENT".equalsIgnoreCase(request.getRole())) {
@@ -72,9 +81,42 @@ public class AdminVerificationService {
                 student.setEmail(request.getEmail());
                 String targetClass = (assignedClass != null && !assignedClass.isBlank())
                         ? assignedClass
-                        : (request.getRequestedClass() != null && !request.getRequestedClass().isBlank() ? request.getRequestedClass() : "10-A");
+                        : (request.getRequestedClass() != null && !request.getRequestedClass().isBlank() ? request.getRequestedClass() : "Class VI");
                 student.setClassName(targetClass);
-                student.setRollNo("R-" + (studentRepository.count() + 101));
+
+                int classNum = 9;
+                if (targetClass.contains("VI") && !targetClass.contains("XI")) {
+                    classNum = 6;
+                } else if (targetClass.contains("IX")) {
+                    classNum = 9;
+                } else if (targetClass.contains("XI")) {
+                    classNum = 11;
+                }
+
+                long count = studentRepository.countByClassName(targetClass) + 1;
+                String rollCandidate = classNum + "-" + count;
+                while (studentRepository.existsByRollNo(rollCandidate)) {
+                    count++;
+                    rollCandidate = classNum + "-" + count;
+                }
+                student.setRollNo(rollCandidate);
+                studentRepository.save(student);
+            }
+        } else if ("LIBRARY_STUDENT".equalsIgnoreCase(request.getRole())) {
+            if (studentRepository.findByUsername(request.getUsername()).isEmpty()) {
+                StudentEntity student = new StudentEntity();
+                student.setName(request.getName());
+                student.setUsername(request.getUsername());
+                student.setEmail(request.getEmail());
+                student.setClassName("Library");
+
+                long count = studentRepository.countByClassName("Library") + 1;
+                String rollCandidate = String.format("LIB-%02d", count);
+                while (studentRepository.existsByRollNo(rollCandidate)) {
+                    count++;
+                    rollCandidate = String.format("LIB-%02d", count);
+                }
+                student.setRollNo(rollCandidate);
                 studentRepository.save(student);
             }
         }

@@ -47,7 +47,15 @@ public class EmailService {
         sendMail(toEmail, subject, text);
     }
 
+    public void sendGenericEmail(String toEmail, String subject, String body) {
+        sendMail(toEmail, subject, body);
+    }
+
     private void sendMail(String to, String subject, String body) {
+        if (to == null || to.isBlank()) {
+            log.warn("Attempted to send email to null or blank recipient. Skipping.");
+            return;
+        }
         if (mailSender == null) {
             log.info("[MOCK MAIL SENDER] To: {} | Subject: {} | Body: {}", to, subject, body);
             return;
