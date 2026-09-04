@@ -62,11 +62,6 @@ export function ChangePasswordPanel() {
     setSuccess(false);
 
     try {
-      const payload = {
-        currentPassword: passwords.current,
-        newPassword: passwords.new
-      };
-      
       const response = await api.changePassword(passwords.current, passwords.new);
       if (response && response.success === false) {
         throw new Error(response.message || "Failed to update password.");
@@ -118,6 +113,9 @@ export function ChangePasswordPanel() {
             disabled={loading || success}
             required
           />
+          <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1 mb-1">
+            Password must be at least 8 characters long
+          </p>
           
           {passwords.new && (
             <div className="space-y-1.5 px-1">

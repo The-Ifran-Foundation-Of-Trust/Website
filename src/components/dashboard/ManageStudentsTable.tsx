@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Edit2, Trash2, BarChart2, Search, Loader2 } from "lucide-react";
+import { Edit2, Trash2, BarChart2, Search, Loader2 } from "lucide-react";
 import { AnalyticsModal } from "./AnalyticsModal";
-import { AddStudentModal } from "./AddStudentModal";
 import { EditStudentModal } from "./EditStudentModal";
 import { DeleteStudentModal } from "./DeleteStudentModal";
 import { api, Student } from "@/lib/api";
@@ -13,34 +12,73 @@ export function ManageStudentsTable() {
   const [students, setStudents] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [assignedClasses, setAssignedClasses] = useState<string[]>(["Class VI", "Class IX", "Class XI"]);
+  const [selectedClass, setSelectedClass] = useState<string>("Class VI");
+
   const [selectedStudentForAnalytics, setSelectedStudentForAnalytics] = useState<Student | null>(null);
   const [selectedStudentForEdit, setSelectedStudentForEdit] = useState<Student | null>(null);
-  const [selectedStudentForDelete, setSelectedStudentForDelete] = useState<string | null>(null);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [selectedStudentForDelete, setSelectedStudentForDelete] = useState<{ id: number; name: string } | null>(null);
 
+  // Fetch Teacher's Assigned Classes on mount
   useEffect(() => {
-    const fetchStudents = async () => {
-      try {
-        const data = await api.getStudents();
-        setStudents(data);
-      } catch (err) {
-        console.error("Failed to load students", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchStudents();
+    api
+      .getTeacherProfile()
+      .then((profile) => {
+        if (profile && profile.assignedClasses && profile.assignedClasses.length > 0) {
+          setAssignedClasses(profile.assignedClasses);
+          setSelectedClass(profile.assignedClasses[0]);
+        }
+      })
+      .catch(console.error);
   }, []);
 
-  const filteredStudents = students.filter((student) => 
-    student.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    student.username.toLowerCase().includes(searchTerm.toLowerCase())
+  // Fetch Students Strictly for the Selected Class (Class-Isolated)
+  const fetchClassStudents = async (cls: string) => {
+    try {
+      setIsLoading(true);
+      const data = await api.getStudentsByClass(cls);
+      setStudents(data);
+    } catch (err) {
+      console.error("Failed to load class students", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedClass) {
+      fetchClassStudents(selectedClass);
+    }
+  }, [selectedClass]);
+
+  const filteredStudents = students.filter(
+    (student) =>
+      student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      student.username.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
     <div className="w-full flex flex-col h-full space-y-6">
-      {/* Top Controls */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+      {/* Class Selector Tab Bar & Search */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {/* Assigned Classes Selector Tabs */}
+        <div className="flex items-center space-x-1 p-1 bg-gray-100/80 rounded-2xl border border-gray-200/50">
+          {assignedClasses.map((cls) => (
+            <button
+              key={cls}
+              onClick={() => setSelectedClass(cls)}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                selectedClass === cls
+                  ? "bg-white text-emerald-600 shadow-sm"
+                  : "text-gray-500 hover:text-gray-900"
+              }`}
+            >
+              {cls}
+            </button>
+          ))}
+        </div>
+
+        {/* Search Input */}
         <div className="relative w-full sm:w-80">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Search className="h-4 w-4 text-gray-400" />
@@ -48,19 +86,11 @@ export function ManageStudentsTable() {
           <input
             type="text"
             className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 sm:text-sm shadow-sm"
-            placeholder="Search students to manage..."
+            placeholder={`Search ${selectedClass} students...`}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-
-        <button 
-          onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center justify-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-xl text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Add Student
-        </button>
       </div>
 
       {/* Table */}
@@ -70,11 +100,21 @@ export function ManageStudentsTable() {
           <table className="min-w-full divide-y divide-gray-100">
             <thead className="bg-gray-50/50">
               <tr>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Student</th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Username</th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Email</th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Class</th>
-                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  Student
+                </th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  Roll No
+                </th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  Email
+                </th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  Class
+                </th>
+                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-50">
@@ -82,13 +122,13 @@ export function ManageStudentsTable() {
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-sm text-gray-500">
                     <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-500 mb-2" />
-                    Loading students...
+                    Loading {selectedClass} roster...
                   </td>
                 </tr>
               ) : filteredStudents.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-sm text-gray-500">
-                    No students found.
+                    No students enrolled in {selectedClass} yet.
                   </td>
                 </tr>
               ) : (
@@ -96,43 +136,50 @@ export function ManageStudentsTable() {
                   <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       {index < 3 ? (
-                        <RankNameplate 
-                          rank={(index + 1) as 1 | 2 | 3} 
-                          name={student.name} 
-                          attendance={100 - index * 2} 
+                        <RankNameplate
+                          rank={(index + 1) as 1 | 2 | 3}
+                          name={student.name}
+                          attendance={100 - index * 2}
                         />
                       ) : (
-                        <div className="text-sm font-medium text-gray-900">{student.name}</div>
+                        <div className="flex items-center space-x-3">
+                          <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-xs">
+                            {student.name.charAt(0).toUpperCase()}
+                          </div>
+                          <span className="font-semibold text-sm text-gray-900">{student.name}</span>
+                        </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">@{student.username}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-600">
+                      {student.rollNo || "—"}
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{student.email}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="px-3 py-1 inline-flex text-xs leading-5 font-medium rounded-full bg-blue-50 text-blue-700">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
                         {student.class}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                      <button 
+                      <button
                         onClick={() => setSelectedStudentForAnalytics(student)}
-                        className="inline-flex items-center justify-center p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                        className="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
                         title="View Analytics"
                       >
-                        <BarChart2 className="h-4 w-4" />
+                        <BarChart2 className="w-4 h-4" />
                       </button>
-                      <button 
+                      <button
                         onClick={() => setSelectedStudentForEdit(student)}
-                        className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         title="Edit Student"
                       >
-                        <Edit2 className="h-4 w-4" />
+                        <Edit2 className="w-4 h-4" />
                       </button>
-                      <button 
-                        onClick={() => setSelectedStudentForDelete(student.name)}
-                        className="inline-flex items-center justify-center p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      <button
+                        onClick={() => setSelectedStudentForDelete({ id: student.id, name: student.name })}
+                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         title="Delete Student"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </td>
                   </tr>
@@ -142,56 +189,61 @@ export function ManageStudentsTable() {
           </table>
         </div>
 
-        {/* Mobile Card View */}
-        <div className="md:hidden flex flex-col p-4 space-y-4 bg-gray-50 flex-1 overflow-y-auto">
+        {/* Mobile Cards View */}
+        <div className="md:hidden divide-y divide-gray-100 p-4 space-y-4">
           {isLoading ? (
             <div className="py-12 text-center text-sm text-gray-500">
               <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-500 mb-2" />
-              Loading students...
+              Loading {selectedClass} roster...
             </div>
           ) : filteredStudents.length === 0 ? (
             <div className="py-12 text-center text-sm text-gray-500">
-              No students found.
+              No students enrolled in {selectedClass} yet.
             </div>
           ) : (
             filteredStudents.map((student, index) => (
-              <div key={student.id} className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md">
+              <div
+                key={student.id}
+                className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm flex flex-col transition-all hover:shadow-md"
+              >
                 <div className="mb-4">
                   {index < 3 ? (
                     <div className="transform scale-[0.85] origin-top-left -mb-4">
-                      <RankNameplate 
-                        rank={(index + 1) as 1 | 2 | 3} 
-                        name={student.name} 
-                        attendance={100 - index * 2} 
+                      <RankNameplate
+                        rank={(index + 1) as 1 | 2 | 3}
+                        name={student.name}
+                        attendance={100 - index * 2}
                       />
                     </div>
                   ) : (
                     <p className="font-bold text-gray-900 text-lg">{student.name}</p>
                   )}
                   <div className="flex items-center mt-1 text-sm text-gray-500 space-x-2">
-                    <span>@{student.username}</span>
+                    <span className="font-mono text-xs text-gray-400">{student.rollNo}</span>
                     <span>•</span>
-                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium">{student.class}</span>
+                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium">
+                      {student.class}
+                    </span>
                   </div>
                 </div>
-                
+
                 <div className="flex justify-between items-center pt-3 border-t border-gray-50">
                   <span className="text-xs text-gray-400 truncate max-w-[120px]">{student.email}</span>
                   <div className="flex space-x-1">
-                    <button 
+                    <button
                       onClick={() => setSelectedStudentForAnalytics(student)}
                       className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors bg-gray-50"
                     >
                       <BarChart2 className="w-4 h-4" />
                     </button>
-                    <button 
+                    <button
                       onClick={() => setSelectedStudentForEdit(student)}
                       className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors bg-gray-50"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
-                    <button 
-                      onClick={() => setSelectedStudentForDelete(student.name)}
+                    <button
+                      onClick={() => setSelectedStudentForDelete({ id: student.id, name: student.name })}
                       className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors bg-gray-50"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -204,31 +256,40 @@ export function ManageStudentsTable() {
         </div>
       </div>
 
-      <AnalyticsModal 
-        isOpen={!!selectedStudentForAnalytics} 
-        onClose={() => setSelectedStudentForAnalytics(null)} 
-        studentName={selectedStudentForAnalytics?.name || ""} 
+      <AnalyticsModal
+        isOpen={!!selectedStudentForAnalytics}
+        onClose={() => setSelectedStudentForAnalytics(null)}
+        studentName={selectedStudentForAnalytics?.name || ""}
         studentId={selectedStudentForAnalytics?.id}
       />
-      
-      <AddStudentModal 
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-      />
 
-      <EditStudentModal 
+      <EditStudentModal
         isOpen={!!selectedStudentForEdit}
-        onClose={() => setSelectedStudentForEdit(null)}
+        onClose={() => {
+          setSelectedStudentForEdit(null);
+          if (selectedClass) fetchClassStudents(selectedClass);
+        }}
         studentId={selectedStudentForEdit?.id || 0}
         studentName={selectedStudentForEdit?.name || ""}
+        studentUsername={selectedStudentForEdit?.username}
         studentEmail={selectedStudentForEdit?.email}
         studentClass={selectedStudentForEdit?.class}
       />
 
-      <DeleteStudentModal 
+      <DeleteStudentModal
         isOpen={!!selectedStudentForDelete}
         onClose={() => setSelectedStudentForDelete(null)}
-        studentName={selectedStudentForDelete || ""}
+        studentName={selectedStudentForDelete?.name || ""}
+        onConfirm={async () => {
+          if (selectedStudentForDelete?.id) {
+            try {
+              await api.deleteStudent(selectedStudentForDelete.id);
+              if (selectedClass) fetchClassStudents(selectedClass);
+            } catch (err) {
+              console.error("Failed to delete student:", err);
+            }
+          }
+        }}
       />
     </div>
   );

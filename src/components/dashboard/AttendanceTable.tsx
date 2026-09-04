@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect, KeyboardEvent, useRef } from "react";
-import { Check, X, ChevronDown, CheckCircle2, Clock, Loader2 } from "lucide-react";
+import { Check, X, ChevronDown, CheckCircle2, Clock, Loader2, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { api, Student } from "@/lib/api";
 
-const CLASSES = ["Class VI", "Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII"];
+const CLASSES = ["Class VI", "Class IX", "Class XI"];
 
 export function AttendanceTable() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -13,6 +13,8 @@ export function AttendanceTable() {
   const [selectedClass, setSelectedClass] = useState("Class VI");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [attendance, setAttendance] = useState<Record<number, "present" | "absent" | null>>({});
+  const [csvTimeframe, setCsvTimeframe] = useState<"month" | "week">("month");
+  const [isExporting, setIsExporting] = useState(false);
   
   // Pure React component state for class cooldowns (Zero-Trust API boundary compliance)
   const [savedClasses, setSavedClasses] = useState<Record<string, boolean>>({});
@@ -54,6 +56,36 @@ export function AttendanceTable() {
     } catch (err) {
       console.error("Failed to save attendance", err);
     }
+  };
+
+  const handleExportCsv = () => {
+    if (students.length === 0) return;
+    setIsExporting(true);
+
+    const now = new Date();
+    const dateStr = now.toISOString().split("T")[0];
+    const headers = ["Roll No", "Student Name", "Class", "Date", "Status"];
+
+    const rows = students.map((student, idx) => {
+      const rollNo = student.rollNo || student.rollNumber || `T-${String(idx + 1).padStart(2, "0")}`;
+      const marked = attendance[student.id];
+      const status = marked === "present" ? "Present" : marked === "absent" ? "Absent" : isSaved ? "Marked" : "Unmarked";
+      return `"${rollNo}","${student.name}","${selectedClass}","${dateStr}","${status}"`;
+    });
+
+    const csvContent = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const sanitizedClass = selectedClass.replace(/\s+/g, "_");
+    link.href = url;
+    link.download = `attendance_${sanitizedClass}_${csvTimeframe}_${dateStr}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setTimeout(() => setIsExporting(false), 2000);
   };
 
   // Calculate IST countdown to midnight
@@ -143,8 +175,30 @@ export function AttendanceTable() {
           )}
         </div>
 
-        {/* Status / Countdown */}
-        <div className="flex items-center space-x-4">
+        {/* Actions & Status / Countdown */}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Export CSV */}
+          <div className="flex items-center bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl p-1 shadow-sm">
+            <select
+              value={csvTimeframe}
+              onChange={(e) => setCsvTimeframe(e.target.value as "month" | "week")}
+              className="px-2 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-transparent outline-none cursor-pointer border-r border-gray-200 dark:border-slate-800 mr-1"
+            >
+              <option value="month">Current Month</option>
+              <option value="week">Past 7 Days</option>
+            </select>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={students.length === 0}
+              className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg transition-colors disabled:opacity-50"
+              title="Export Class Attendance CSV"
+            >
+              <Download className="w-3.5 h-3.5 mr-1.5" />
+              {isExporting ? "Exported!" : "Export CSV"}
+            </button>
+          </div>
+
           {isSaved ? (
             <div className="flex items-center space-x-2 bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl text-sm font-medium border border-emerald-100">
               <CheckCircle2 className="w-4 h-4" />
