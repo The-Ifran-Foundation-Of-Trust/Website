@@ -36,6 +36,12 @@ export function StudentSettingsModal({ isOpen, onClose }: StudentSettingsModalPr
       return;
     }
 
+    if (newPassword.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       await api.changePassword(currentPassword, newPassword);
       setSuccess(true);
@@ -114,6 +120,9 @@ export function StudentSettingsModal({ isOpen, onClose }: StudentSettingsModalPr
               required
               disabled={isLoading}
             />
+            <p className="text-xs text-slate-500 dark:text-slate-400 -mt-3 mb-1">
+              Password must be at least 8 characters long
+            </p>
 
             <Input
               id="confirmPassword"

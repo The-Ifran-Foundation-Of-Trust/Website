@@ -117,12 +117,8 @@ export function AddStudentModal({ isOpen, onClose, onSuccess }: AddStudentModalP
                 className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 text-sm"
               >
                 <option value="Class VI">Class VI</option>
-                <option value="Class VII">Class VII</option>
-                <option value="Class VIII">Class VIII</option>
                 <option value="Class IX">Class IX</option>
-                <option value="Class X">Class X</option>
                 <option value="Class XI">Class XI</option>
-                <option value="Class XII">Class XII</option>
               </select>
             </div>
 

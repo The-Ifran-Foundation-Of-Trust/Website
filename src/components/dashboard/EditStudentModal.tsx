@@ -12,12 +12,13 @@ interface EditStudentModalProps {
   onClose: () => void;
   studentId: number;
   studentName: string;
+  studentUsername?: string;
   studentEmail?: string;
   studentClass?: string;
   onSuccess?: () => void;
 }
 
-export function EditStudentModal({ isOpen, onClose, studentId, studentName, studentEmail, studentClass, onSuccess }: EditStudentModalProps) {
+export function EditStudentModal({ isOpen, onClose, studentId, studentName, studentUsername, studentEmail, studentClass, onSuccess }: EditStudentModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -29,13 +30,14 @@ export function EditStudentModal({ isOpen, onClose, studentId, studentName, stud
     setError("");
 
     const formData = new FormData(e.currentTarget);
-    const name = formData.get("name") as string || studentName;
-    const email = formData.get("email") as string || studentEmail || "";
-    const updatedClass = formData.get("class") as string || studentClass || "Class VI";
+    const name = (formData.get("name") as string) || studentName;
+    const email = (formData.get("email") as string) || studentEmail || "";
+    const updatedClass = (formData.get("class") as string) || studentClass || "Class VI";
 
     try {
       await api.updateStudent(studentId, {
         name,
+        username: studentUsername || studentName.toLowerCase().replace(/\s+/g, "_"),
         email,
         class: updatedClass,
       });
@@ -119,12 +121,8 @@ export function EditStudentModal({ isOpen, onClose, studentId, studentName, stud
                 className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 text-sm"
               >
                 <option value="Class VI">Class VI</option>
-                <option value="Class VII">Class VII</option>
-                <option value="Class VIII">Class VIII</option>
                 <option value="Class IX">Class IX</option>
-                <option value="Class X">Class X</option>
                 <option value="Class XI">Class XI</option>
-                <option value="Class XII">Class XII</option>
               </select>
             </div>
 
