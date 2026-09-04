@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Mail, Phone, Calendar, Shield, Edit2, Save, X, CheckCircle, AlertCircle, Camera } from "lucide-react";
+import { User, Mail, Shield, Edit2, Save, X, CheckCircle, AlertCircle, Camera } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -19,8 +19,6 @@ export default function TeacherProfilePage() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    phoneNumber: "+1 (555) 123-4567", // Mocked for now since backend doesn't support it yet
-    joinedDate: "August 2023", // Mocked for now
   });
 
   const fetchProfile = async () => {
@@ -31,8 +29,6 @@ export default function TeacherProfilePage() {
       setFormData({
         name: data.name || "",
         email: data.email || "",
-        phoneNumber: "+1 (555) 123-4567",
-        joinedDate: "August 2023",
       });
     } catch (err) {
       showToast("Failed to load profile data", "error");
@@ -84,8 +80,6 @@ export default function TeacherProfilePage() {
         <div className="bg-white dark:bg-[#0f172a] p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-8">
           <Skeleton className="h-6 w-1/4" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
           </div>
@@ -142,7 +136,7 @@ export default function TeacherProfilePage() {
             </span>
             <span className="hidden md:inline">•</span>
             <span className="flex items-center gap-1.5">
-              <Shield className="w-4 h-4" /> ID: #{profile?.id}
+              <Shield className="w-4 h-4" /> Roll No: {profile?.rollNo || ("T-" + String(profile?.id || 1).padStart(2, "0"))}
             </span>
           </div>
 
@@ -221,36 +215,6 @@ export default function TeacherProfilePage() {
                 {profile?.email}
               </div>
             )}
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-600 dark:text-slate-400 ml-1 flex justify-between">
-              Phone Number
-              {isEditing && <span className="text-xs text-indigo-500 font-normal opacity-80">Pending API</span>}
-            </label>
-            {isEditing ? (
-              <Input 
-                value={formData.phoneNumber} 
-                onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-                disabled
-                className="opacity-70 cursor-not-allowed"
-              />
-            ) : (
-              <div className="flex h-12 w-full items-center gap-2 rounded-xl border border-transparent bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-sm text-slate-900 dark:text-white">
-                <Phone className="w-4 h-4 text-slate-400" />
-                {formData.phoneNumber}
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-600 dark:text-slate-400 ml-1">
-              Joined Date
-            </label>
-            <div className="flex h-12 w-full items-center gap-2 rounded-xl border border-transparent bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
-              <Calendar className="w-4 h-4 opacity-50" />
-              {formData.joinedDate}
-            </div>
           </div>
         </div>
       </motion.div>
