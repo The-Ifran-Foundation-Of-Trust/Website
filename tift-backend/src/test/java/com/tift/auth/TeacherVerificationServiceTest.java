@@ -35,28 +35,71 @@ public class TeacherVerificationServiceTest {
 
     @Test
     void getTeacherVerifications_FiltersByTeacherClasses() {
-        TeacherProfileDto profile = new TeacherProfileDto(1, "Teacher 1", "t1", "t1@tift.edu", "TEACHER", List.of("10-A", "10-B"));
+        TeacherProfileDto profile = new TeacherProfileDto(1, "Teacher 1", "t1", "t1@tift.edu", "TEACHER", List.of("Class VI", "Class IX"));
         when(teacherManagementService.getTeacherProfile("t1")).thenReturn(profile);
 
-        RegistrationRequest req = new RegistrationRequest("Student 1", "s1", "s1@tift.edu", "pwd", "STUDENT", "10-A", "PENDING");
+        RegistrationRequest req = new RegistrationRequest("Student 1", "s1", "s1@tift.edu", "pwd", "STUDENT", "Class IX", "PENDING");
         req.setId(10);
-        when(registrationRequestRepository.findByStatusAndRequestedClassIn("PENDING", List.of("10-A", "10-B"))).thenReturn(List.of(req));
+        when(registrationRequestRepository.findByStatusAndRequestedClassIn("PENDING", List.of("Class VI", "Class IX"))).thenReturn(List.of(req));
 
         List<VerificationResponseDto> result = teacherVerificationService.getTeacherVerifications("t1");
 
         assertEquals(1, result.size());
         assertEquals("s1", result.get(0).getUsername());
-        assertEquals("10-A", result.get(0).getRequestedClass());
+        assertEquals("Class IX", result.get(0).getRequestedClass());
     }
 
     @Test
     void acceptRequest_DelegatesToAdminService() {
-        VerificationResponseDto expected = new VerificationResponseDto(10, "Student 1", "s1", "s1@tift.edu", "STUDENT", "10-A", "APPROVED");
-        when(adminVerificationService.approveRequest(10)).thenReturn(expected);
+        RegistrationRequest req = new RegistrationRequest("Student 1", "s1", "s1@tift.edu", "pwd", "STUDENT", "Class IX", "PENDING");
+        req.setId(10);
+        when(registrationRequestRepository.findById(10)).thenReturn(java.util.Optional.of(req));
+        TeacherProfileDto profile = new TeacherProfileDto(1, "Teacher 1", "t1", "t1@tift.edu", "TEACHER", List.of("Class VI", "Class IX"));
+        when(teacherManagementService.getTeacherProfile("t1")).thenReturn(profile);
+
+        VerificationResponseDto expected = new VerificationResponseDto(10, "Student 1", "s1", "s1@tift.edu", "STUDENT", "Class IX", "APPROVED");
+        when(adminVerificationService.approveRequest(10, "Class IX")).thenReturn(expected);
 
         VerificationResponseDto result = teacherVerificationService.acceptRequest(10, "t1");
 
         assertEquals("APPROVED", result.getStatus());
-        verify(adminVerificationService).approveRequest(10);
+        verify(adminVerificationService).approveRequest(10, "Class IX");
+    }
+
+    @Test
+    void acceptRequest_OutsideTeacherClasses_ThrowsException() {
+        RegistrationRequest req = new RegistrationRequest("Student 1", "s1", "s1@tift.edu", "pwd", "STUDENT", "Class XI", "PENDING");
+        req.setId(10);
+        when(registrationRequestRepository.findById(10)).thenReturn(java.util.Optional.of(req));
+        TeacherProfileDto profile = new TeacherProfileDto(1, "Teacher 1", "t1", "t1@tift.edu", "TEACHER", List.of("Class VI", "Class IX"));
+        when(teacherManagementService.getTeacherProfile("t1")).thenReturn(profile);
+
+        assertThrows(IllegalArgumentException.class, () -> teacherVerificationService.acceptRequest(10, "t1"));
+    }
+
+    @Test
+    void acceptRequest_NonStudentRole_ThrowsException() {
+        RegistrationRequest req = new RegistrationRequest("Other Teacher", "t2", "t2@tift.edu", "pwd", "TEACHER", "PENDING");
+        req.setId(11);
+        when(registrationRequestRepository.findById(11)).thenReturn(java.util.Optional.of(req));
+
+        assertThrows(IllegalArgumentException.class, () -> teacherVerificationService.acceptRequest(11, "t1"));
+    }
+
+    @Test
+    void rejectRequest_DelegatesToAdminService() {
+        RegistrationRequest req = new RegistrationRequest("Student 1", "s1", "s1@tift.edu", "pwd", "STUDENT", "Class IX", "PENDING");
+        req.setId(10);
+        when(registrationRequestRepository.findById(10)).thenReturn(java.util.Optional.of(req));
+        TeacherProfileDto profile = new TeacherProfileDto(1, "Teacher 1", "t1", "t1@tift.edu", "TEACHER", List.of("Class VI", "Class IX"));
+        when(teacherManagementService.getTeacherProfile("t1")).thenReturn(profile);
+
+        VerificationResponseDto expected = new VerificationResponseDto(10, "Student 1", "s1", "s1@tift.edu", "STUDENT", "Class IX", "REJECTED");
+        when(adminVerificationService.rejectRequest(10)).thenReturn(expected);
+
+        VerificationResponseDto result = teacherVerificationService.rejectRequest(10, "t1");
+
+        assertEquals("REJECTED", result.getStatus());
+        verify(adminVerificationService).rejectRequest(10);
     }
 }

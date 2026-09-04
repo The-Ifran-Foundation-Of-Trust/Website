@@ -75,8 +75,28 @@ public class AuthServiceTest {
     }
 
     @Test
+    void authenticate_SuccessWithEmail() {
+        LoginRequest emailRequest = new LoginRequest();
+        emailRequest.setUsername("testuser@tift.edu");
+        emailRequest.setPassword("rawPassword");
+        emailRequest.setRole("TEACHER");
+
+        when(userRepository.findByUsername("testuser@tift.edu")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("testuser@tift.edu")).thenReturn(Optional.of(mockUser));
+        when(passwordEncoder.matches("rawPassword", "encodedPassword")).thenReturn(true);
+        when(jwtTokenProvider.generateToken(eq("testuser"), anyList())).thenReturn("mock-jwt-token");
+
+        JwtResponse response = authService.authenticate(emailRequest);
+
+        assertNotNull(response);
+        assertEquals("mock-jwt-token", response.getToken());
+        verify(jwtTokenProvider).generateToken(eq("testuser"), anyList());
+    }
+
+    @Test
     void authenticate_UserNotFound() {
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("testuser")).thenReturn(Optional.empty());
 
         assertThrows(BadCredentialsException.class, () -> authService.authenticate(loginRequest));
     }

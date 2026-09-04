@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,6 +36,9 @@ class LibraryServiceTest {
     @Mock
     private LibraryVisitInserter libraryVisitInserter;
 
+    @Mock
+    private com.tift.library.repository.LibraryOperatingScheduleRepository scheduleRepository;
+
     @InjectMocks
     private LibraryService libraryService;
 
@@ -46,6 +50,8 @@ class LibraryServiceTest {
         mockStudent.setId(1);
         mockStudent.setUsername("testuser");
         mockStudent.setName("Test Student");
+        mockStudent.setClassName("Library");
+        mockStudent.setRollNo("LIB-01");
     }
 
     @Test
@@ -128,12 +134,14 @@ class LibraryServiceTest {
         visit.setStudent(mockStudent);
         visit.setVisitDate(LocalDate.now());
         visit.setHoursStudied(2.0);
+        visit.setAttended(true);
 
-        Object[] studentRow = new Object[]{1, "Test Student", "student1", "Class IX", "101"};
+        Object[] studentRow = new Object[]{1, "Test Student", "student1", "Library", "LIB-01"};
         Object[] statRow = new Object[]{1, 2.0, 1L};
         List<Object[]> rows = List.<Object[]>of(studentRow);
         when(studentRepository.findAllForLeaderboard()).thenReturn(rows);
         when(libraryVisitRepository.findLeaderboardStatsByDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.<Object[]>of(statRow));
+        when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of(visit));
 
         List<LibraryLeaderboardDto> leaderboard = libraryService.getLeaderboard();
 
@@ -141,5 +149,119 @@ class LibraryServiceTest {
         assertEquals(1, leaderboard.get(0).getRank());
         assertEquals(2.0, leaderboard.get(0).getHours());
         assertEquals("Test Student", leaderboard.get(0).getName());
+        assertEquals("LIB-01", leaderboard.get(0).getRollNo());
+    }
+
+    @Test
+    @DisplayName("getLeaderboard - sorts by streak descending primary and hours descending secondary")
+    void getLeaderboard_SortingOrder() {
+        StudentEntity studentA = new StudentEntity();
+        studentA.setId(1);
+        studentA.setName("Student A");
+        studentA.setUsername("studentA");
+
+        StudentEntity studentB = new StudentEntity();
+        studentB.setId(2);
+        studentB.setName("Student B");
+        studentB.setUsername("studentB");
+
+        Object[] rowA = new Object[]{1, "Student A", "studentA", "Library", "LIB-01"};
+        Object[] rowB = new Object[]{2, "Student B", "studentB", "Library", "LIB-02"};
+        when(studentRepository.findAllForLeaderboard()).thenReturn(List.<Object[]>of(rowA, rowB));
+
+        // Student A has 10 hours, Student B has 30 hours
+        Object[] statA = new Object[]{1, 10.0, 5L};
+        Object[] statB = new Object[]{2, 30.0, 2L};
+        when(libraryVisitRepository.findLeaderboardStatsByDateBetween(any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of(statA, statB));
+
+        // Create visits giving Student A a 5-day streak, Student B a 1-day streak
+        LocalDate today = LocalDate.now();
+        List<LibraryVisit> visits = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            LibraryVisit v = new LibraryVisit();
+            v.setStudent(studentA);
+            v.setVisitDate(today.minusDays(i));
+            v.setHoursStudied(2.0);
+            v.setAttended(true);
+            visits.add(v);
+        }
+        LibraryVisit vb = new LibraryVisit();
+        vb.setStudent(studentB);
+        vb.setVisitDate(today);
+        vb.setHoursStudied(30.0);
+        vb.setAttended(true);
+        visits.add(vb);
+
+        when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(visits);
+
+        List<LibraryLeaderboardDto> leaderboard = libraryService.getLeaderboard();
+
+        // Student A has higher streak (5 > 1), so Student A must rank #1 despite lower hours
+        assertEquals(2, leaderboard.size());
+        assertEquals("Student A", leaderboard.get(0).getName());
+        assertEquals(1, leaderboard.get(0).getRank());
+        assertEquals("Student B", leaderboard.get(1).getName());
+        assertEquals(2, leaderboard.get(1).getRank());
+    }
+
+    @Test
+    @DisplayName("getMemberAnalytics - computes streaks, metrics, and recent visit breakdown")
+    void getMemberAnalytics_Success() {
+        when(studentRepository.findById(1)).thenReturn(Optional.of(mockStudent));
+
+        LocalDate today = LocalDate.now();
+        LibraryVisit v1 = new LibraryVisit();
+        v1.setId(101);
+        v1.setStudent(mockStudent);
+        v1.setVisitDate(today);
+        v1.setHoursStudied(1.5);
+        v1.setDurationMinutes(90);
+        v1.setAttended(true);
+        v1.setCreatedAt(today.atTime(9, 0));
+        v1.setCheckOutTime(today.atTime(10, 30));
+
+        when(libraryVisitRepository.findByStudentIdOrderByVisitDateDesc(1)).thenReturn(List.of(v1));
+        when(studentRepository.findAllForLeaderboard()).thenReturn(List.<Object[]>of(new Object[]{1, "Test Student", "testuser", "Library", "LIB-01"}));
+        when(libraryVisitRepository.findLeaderboardStatsByDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of());
+        when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of(v1));
+
+        com.tift.library.dto.LibraryMemberAnalyticsDto dto = libraryService.getMemberAnalytics(1);
+
+        assertNotNull(dto);
+        assertEquals(1, dto.getStudentId());
+        assertEquals("Test Student", dto.getName());
+        assertEquals(1, dto.getCurrentStreak());
+        assertEquals(1, dto.getTotalDaysAttended());
+        assertEquals(1.5, dto.getTotalHoursStudied());
+        assertEquals(1, dto.getRecentVisits().size());
+        assertTrue(dto.getRecentVisits().get(0).isAttended());
+    }
+
+    @Test
+    @DisplayName("enterSession and exitSession - lifecycle with 30 min continuous threshold")
+    void sessionLifecycle_Success() {
+        when(studentRepository.findByUsername("testuser")).thenReturn(Optional.of(mockStudent));
+        when(scheduleRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.of(new com.tift.library.entity.LibraryOperatingSchedule("00:00", "23:59")));
+        when(libraryVisitRepository.findFirstByStudentIdAndCheckOutTimeIsNullOrderByCreatedAtDesc(1))
+                .thenReturn(Optional.empty());
+        when(libraryVisitRepository.save(any(LibraryVisit.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Map<String, Object> enterResult = libraryService.enterSession("testuser");
+        assertTrue((Boolean) enterResult.get("active"));
+
+        // Setup active visit for exit (simulate 45 minutes of continuous study)
+        LibraryVisit activeVisit = new LibraryVisit();
+        activeVisit.setStudent(mockStudent);
+        activeVisit.setVisitDate(LocalDate.now());
+        activeVisit.setCreatedAt(java.time.LocalDateTime.now().minusMinutes(45));
+        when(libraryVisitRepository.findFirstByStudentIdAndCheckOutTimeIsNullOrderByCreatedAtDesc(1))
+                .thenReturn(Optional.of(activeVisit));
+
+        Map<String, Object> exitResult = libraryService.exitSession("testuser");
+        assertFalse((Boolean) exitResult.get("active"));
+        assertTrue((Boolean) exitResult.get("attended"));
+        assertTrue((Integer) exitResult.get("durationMinutes") >= 45);
     }
 }
