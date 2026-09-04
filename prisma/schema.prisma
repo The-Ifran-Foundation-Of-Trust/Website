@@ -13,8 +13,10 @@ model User {
   username  String   @unique
   password  String
   role      String
-  email     String?
-  active    Boolean  @default(true)
+  email           String?
+  rollNo          String?
+  assignedClasses String?
+  active          Boolean  @default(true)
   createdAt DateTime @default(now())
 
   @@index([username], name: "User_username_idx")
@@ -84,12 +86,15 @@ model VerificationRequest {
 }
 
 model LibraryVisit {
-  id           Int      @id @default(autoincrement())
-  studentId    Int
-  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  visitDate    DateTime @db.Date
-  hoursStudied Float
-  createdAt    DateTime @default(now())
+  id              Int       @id @default(autoincrement())
+  studentId       Int
+  student         Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  visitDate       DateTime  @db.Date
+  hoursStudied    Float
+  checkOutTime    DateTime?
+  durationMinutes Int?
+  attended        Boolean   @default(false)
+  createdAt       DateTime  @default(now())
 
   // Compound index for student library stats and visits history
   @@index([studentId, visitDate], name: "idx_library_visit_student_date")
@@ -98,11 +103,12 @@ model LibraryVisit {
 }
 
 model Announcement {
-  id        Int       @id @default(autoincrement())
-  title     String
-  content   String
-  expiresAt DateTime?
-  createdAt DateTime  @default(now())
+  id             Int       @id @default(autoincrement())
+  title          String
+  content        String
+  targetAudience String?
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
 
   // Descending index for sorting news feeds
   @@index([createdAt(sort: Desc)], name: "idx_announcement_created_at")
@@ -138,4 +144,12 @@ model PasswordResetToken {
   used      Boolean  @default(false)
 
   @@map("password_resets")
+}
+
+model LibraryOperatingSchedule {
+  id        Int    @id @default(autoincrement())
+  openTime  String
+  closeTime String
+
+  @@map("library_operating_schedules")
 }

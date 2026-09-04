@@ -10,4 +10,5 @@ TRUNCATE TABLE "User";
 TRUNCATE TABLE class_cancellations;
 TRUNCATE TABLE otp_verifications;
 TRUNCATE TABLE password_resets;
+TRUNCATE TABLE library_operating_schedules;
 SET REFERENTIAL_INTEGRITY TRUE;
