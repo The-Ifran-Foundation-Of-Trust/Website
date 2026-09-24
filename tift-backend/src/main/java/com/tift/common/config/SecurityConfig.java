@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/auth/forgot-password").permitAll()
                 .requestMatchers("/api/v1/auth/reset-password").permitAll()
                 .requestMatchers("/api/v1/auth/password/change").authenticated()
+                .requestMatchers("/api/v1/auth/profile").authenticated()
 
                 // Teacher routes: base URL + wildcard both required to avoid trailing-slash bypass
                 .requestMatchers("/api/v1/teacher/profile").hasRole("TEACHER")

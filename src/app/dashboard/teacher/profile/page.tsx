@@ -48,19 +48,25 @@ export default function TeacherProfilePage() {
 
   const handleSave = async () => {
     setSaving(true);
-    // Simulate API call for saving (since PUT /teacher/profile doesn't exist yet)
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    // Update local profile state to match the "saved" data
-    setProfile((prev: any) => ({
-      ...prev,
-      name: formData.name,
-      email: formData.email,
-    }));
+    try {
+      await api.updateProfile({
+        name: formData.name,
+        email: formData.email,
+      });
 
-    setSaving(false);
-    setIsEditing(false);
-    showToast("Profile updated successfully!", "success");
+      setProfile((prev: any) => ({
+        ...prev,
+        name: formData.name,
+        email: formData.email,
+      }));
+
+      setIsEditing(false);
+      showToast("Profile updated successfully!", "success");
+    } catch (err: any) {
+      showToast(err.message || "Failed to update profile", "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) {

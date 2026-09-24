@@ -19,19 +19,22 @@ public class AuthService {
     private final com.tift.auth.repository.OtpVerificationRepository otpVerificationRepository;
     private final com.tift.auth.repository.PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailService emailService;
+    private final com.tift.academic.repository.StudentRepository studentRepository;
 
     public AuthService(JwtTokenProvider jwtTokenProvider,
                        PasswordEncoder passwordEncoder,
                        UserRepository userRepository,
                        com.tift.auth.repository.OtpVerificationRepository otpVerificationRepository,
                        com.tift.auth.repository.PasswordResetTokenRepository passwordResetTokenRepository,
-                       EmailService emailService) {
+                       EmailService emailService,
+                       com.tift.academic.repository.StudentRepository studentRepository) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.otpVerificationRepository = otpVerificationRepository;
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.emailService = emailService;
+        this.studentRepository = studentRepository;
     }
 
     public JwtResponse authenticate(LoginRequest credentials) {
@@ -158,5 +161,33 @@ public class AuthService {
 
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void updateProfile(String username, com.tift.auth.dto.UpdateProfileDto dto) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("User not found: " + username));
+
+        if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+            java.util.Optional<User> existingUser = userRepository.findByEmail(dto.getEmail());
+            if (existingUser.isPresent() && !existingUser.get().getId().equals(user.getId())) {
+                throw new IllegalArgumentException("Email is already registered with another account");
+            }
+            user.setEmail(dto.getEmail());
+        }
+
+        userRepository.save(user);
+
+        java.util.Optional<com.tift.academic.entity.StudentEntity> studentOpt = studentRepository.findByUsername(username);
+        if (studentOpt.isPresent()) {
+            com.tift.academic.entity.StudentEntity student = studentOpt.get();
+            if (dto.getName() != null && !dto.getName().isBlank()) {
+                student.setName(dto.getName());
+            }
+            if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+                student.setEmail(dto.getEmail());
+            }
+            studentRepository.save(student);
+        }
     }
 }

@@ -437,6 +437,22 @@ export const api = {
   },
 
   /**
+   * Update User Profile (Name and Email)
+   */
+  async updateProfile(data: { name?: string; email?: string }) {
+    console.log("API Call: updateProfile", data);
+    try {
+      return await fetch(`${getBaseUrl()}/auth/profile`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      }).then(handleResponse);
+    } catch (err) {
+      throw err;
+    }
+  },
+
+  /**
    * Get Student Attendance Calendar
    */
   async getStudentAttendanceCalendar(period: "week" | "month") {
@@ -778,13 +794,21 @@ export const api = {
   /**
    * Approve a verification request (Admin)
    */
-  async approveVerification(id: number, assignedClass?: string) {
+  async approveVerification(id: number, assignedClass?: string | string[]) {
     console.log("API Call: approveVerification", id, assignedClass);
     try {
+      const payload: Record<string, any> = {};
+      if (Array.isArray(assignedClass)) {
+        payload.assignedClasses = assignedClass;
+        payload.class = assignedClass[0] || "";
+      } else if (assignedClass) {
+        payload.assignedClasses = [assignedClass];
+        payload.class = assignedClass;
+      }
       return await fetch(`${getBaseUrl()}/admin/verifications/${id}/approve`, {
         method: "POST",
         headers: getHeaders(),
-        body: assignedClass ? JSON.stringify({ class: assignedClass }) : undefined,
+        body: Object.keys(payload).length > 0 ? JSON.stringify(payload) : undefined,
       }).then(handleResponse);
     } catch (err) {
       throw err;

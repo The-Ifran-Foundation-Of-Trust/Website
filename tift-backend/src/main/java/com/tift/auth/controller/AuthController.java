@@ -82,4 +82,15 @@ public class AuthController {
         authService.changePassword(principal.getName(), dto.getCurrentPassword(), dto.getNewPassword());
         return ResponseEntity.ok(Map.of("success", true, "message", "Password changed successfully."));
     }
+
+    @PutMapping("/profile")
+    public ResponseEntity<Map<String, Object>> updateProfile(
+            @Valid @RequestBody com.tift.auth.dto.UpdateProfileDto dto,
+            java.security.Principal principal) {
+        if (principal == null || principal.getName() == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Unauthenticated user."));
+        }
+        authService.updateProfile(principal.getName(), dto);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Profile updated successfully."));
+    }
 }

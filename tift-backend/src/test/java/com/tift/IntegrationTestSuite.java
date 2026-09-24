@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -530,6 +531,34 @@ public class IntegrationTestSuite {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("lib_student_1"))
                 .andExpect(jsonPath("$.class").value("Library Member"));
+    }
+
+    @Test
+    @DisplayName("PUT /api/v1/auth/profile - Updates Authenticated Profile")
+    @org.springframework.security.test.context.support.WithMockUser(username = "profile_user_1", roles = {"STUDENT"})
+    void updateProfile_Success() throws Exception {
+        com.tift.auth.entity.User user = new com.tift.auth.entity.User("profile_user_1", passwordEncoder.encode("Pass123!"), "STUDENT", "profile1@tift.edu");
+        userRepository.save(user);
+
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setName("Original Name");
+        student.setUsername("profile_user_1");
+        student.setEmail("profile1@tift.edu");
+        student.setClassName("Class IX");
+        studentRepository.save(student);
+
+        mockMvc.perform(put("/api/v1/auth/profile")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Updated Name\",\"email\":\"updated1@tift.edu\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        com.tift.auth.entity.User updatedUser = userRepository.findByUsername("profile_user_1").orElseThrow();
+        assertEquals("updated1@tift.edu", updatedUser.getEmail());
+
+        com.tift.academic.entity.StudentEntity updatedStudent = studentRepository.findByUsername("profile_user_1").orElseThrow();
+        assertEquals("Updated Name", updatedStudent.getName());
+        assertEquals("updated1@tift.edu", updatedStudent.getEmail());
     }
 
     @Test
