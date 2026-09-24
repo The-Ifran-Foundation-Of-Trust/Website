@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +30,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class StudentService {
+
+    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
 
     private final StudentRepository studentRepository;
     private final AttendanceRecordRepository attendanceRecordRepository;
@@ -134,7 +137,7 @@ public class StudentService {
         StudentEntity student = studentRepository.findByUsername(username)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found: " + username));
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
         LocalDate monthStart = today.withDayOfMonth(1);
         List<AttendanceRecordEntity> monthRecords =
                 attendanceRecordRepository.findByStudentIdAndDateBetween(student.getId(), monthStart, today);
@@ -177,7 +180,7 @@ public class StudentService {
 
         StudentEntity student = studentOpt.get();
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
 
         // Build last 5 months of attendance history using a single query range
         LocalDate fiveMonthsAgoStart = YearMonth.from(today).minusMonths(4).atDay(1);
@@ -288,11 +291,11 @@ public class StudentService {
 
     @Transactional(readOnly = true)
     public com.tift.academic.dto.AdminDashboardStatsDto getAdminDashboardStats() {
-        long totalTeachers = userRepository.countByRole("TEACHER");
-        long totalStudents = studentRepository.count();
+        long totalTeachers = userRepository.countByRoleAndActiveTrue("TEACHER");
+        long totalStudents = studentRepository.countByClassNameIn(List.of("Class VI", "Class IX", "Class XI"));
         long libraryStudents = userRepository.countByRole("LIBRARY_STAFF") + userRepository.countByRole("LIBRARY_STUDENT");
 
-        List<AttendanceRecordEntity> todayRecords = attendanceRecordRepository.findByDate(LocalDate.now());
+        List<AttendanceRecordEntity> todayRecords = attendanceRecordRepository.findByDate(LocalDate.now(IST_ZONE));
         double pct = 0.0;
         if (!todayRecords.isEmpty()) {
             long presentCount = todayRecords.stream()
@@ -300,7 +303,7 @@ public class StudentService {
                     .count();
             pct = Math.round((presentCount * 100.0 / todayRecords.size()) * 10.0) / 10.0;
         } else {
-            pct = 92.0; // default indicator when no attendance marked today yet
+            pct = 0.0; // default indicator when no attendance marked today yet
         }
 
         return new com.tift.academic.dto.AdminDashboardStatsDto(totalTeachers, totalStudents, libraryStudents, pct);
@@ -308,7 +311,7 @@ public class StudentService {
 
     @Transactional(readOnly = true)
     public com.tift.academic.dto.AdminDashboardGraphsDto getAdminDashboardGraphs() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
         LocalDate startDate = today.minusDays(6);
         List<AttendanceRecordEntity> records = attendanceRecordRepository.findByDateBetween(startDate, today);
 

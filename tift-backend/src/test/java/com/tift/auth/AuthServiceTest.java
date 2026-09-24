@@ -42,6 +42,9 @@ public class AuthServiceTest {
     @Mock
     private com.tift.auth.service.EmailService emailService;
 
+    @Mock
+    private com.tift.academic.repository.StudentRepository studentRepository;
+
     @InjectMocks
     private AuthService authService;
 
@@ -184,5 +187,41 @@ public class AuthServiceTest {
         when(passwordEncoder.matches("rawPassword", "encodedPassword")).thenReturn(true);
 
         assertThrows(BadCredentialsException.class, () -> authService.authenticate(loginRequest));
+    }
+
+    @Test
+    void updateProfile_Success_UpdatesUserAndStudent() {
+        mockUser.setId(1);
+        mockUser.setEmail("old@tift.edu");
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(mockUser));
+        when(userRepository.findByEmail("new@tift.edu")).thenReturn(Optional.empty());
+
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setName("Old Name");
+        student.setEmail("old@tift.edu");
+        when(studentRepository.findByUsername("testuser")).thenReturn(Optional.of(student));
+
+        com.tift.auth.dto.UpdateProfileDto dto = new com.tift.auth.dto.UpdateProfileDto("New Name", "new@tift.edu");
+        authService.updateProfile("testuser", dto);
+
+        assertEquals("new@tift.edu", mockUser.getEmail());
+        assertEquals("New Name", student.getName());
+        assertEquals("new@tift.edu", student.getEmail());
+        verify(userRepository).save(mockUser);
+        verify(studentRepository).save(student);
+    }
+
+    @Test
+    void updateProfile_EmailConflict_ThrowsIllegalArgumentException() {
+        mockUser.setId(1);
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(mockUser));
+
+        User otherUser = new User();
+        otherUser.setId(2);
+        otherUser.setEmail("conflict@tift.edu");
+        when(userRepository.findByEmail("conflict@tift.edu")).thenReturn(Optional.of(otherUser));
+
+        com.tift.auth.dto.UpdateProfileDto dto = new com.tift.auth.dto.UpdateProfileDto("Test", "conflict@tift.edu");
+        assertThrows(IllegalArgumentException.class, () -> authService.updateProfile("testuser", dto));
     }
 }

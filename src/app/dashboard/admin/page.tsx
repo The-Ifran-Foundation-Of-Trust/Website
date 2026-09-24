@@ -114,7 +114,7 @@ export default function AdminDashboardPage() {
       bg: "bg-blue-50",
     },
     {
-      title: "Total Students",
+      title: "Class Students",
       value: statsData ? statsData.totalStudents : "...",
       icon: GraduationCap,
       color: "text-emerald-600",

@@ -79,8 +79,8 @@ public class StudentServiceTest {
 
     @Test
     void getAdminDashboardStats_Success() {
-        when(userRepository.countByRole("TEACHER")).thenReturn(5L);
-        when(studentRepository.count()).thenReturn(100L);
+        when(userRepository.countByRoleAndActiveTrue("TEACHER")).thenReturn(5L);
+        when(studentRepository.countByClassNameIn(java.util.List.of("Class VI", "Class IX", "Class XI"))).thenReturn(100L);
         when(userRepository.countByRole("LIBRARY_STAFF")).thenReturn(2L);
         when(userRepository.countByRole("LIBRARY_STUDENT")).thenReturn(10L);
         when(attendanceRecordRepository.findByDate(any())).thenReturn(java.util.List.of());
@@ -91,6 +91,7 @@ public class StudentServiceTest {
         assertEquals(5L, stats.getTotalTeachers());
         assertEquals(100L, stats.getTotalStudents());
         assertEquals(12L, stats.getLibraryStudents());
+        assertEquals(0.0, stats.getAttendanceTodayPercentage());
     }
 
     @Test

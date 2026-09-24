@@ -19,6 +19,7 @@ public interface StudentRepository extends JpaRepository<StudentEntity, Integer>
     List<StudentEntity> findByClassName(String className);
 
     long countByClassName(String className);
+    long countByClassNameIn(List<String> classNames);
 
     boolean existsByRollNo(String rollNo);
 

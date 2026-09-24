@@ -228,8 +228,8 @@ class StudentServiceTest {
     @Test
     @DisplayName("getAdminDashboardStats - returns stats")
     void getAdminDashboardStats_Success() {
-        when(userRepository.countByRole("TEACHER")).thenReturn(10L);
-        when(studentRepository.count()).thenReturn(100L);
+        when(userRepository.countByRoleAndActiveTrue("TEACHER")).thenReturn(10L);
+        when(studentRepository.countByClassNameIn(List.of("Class VI", "Class IX", "Class XI"))).thenReturn(100L);
         when(userRepository.countByRole("LIBRARY_STAFF")).thenReturn(1L);
         when(userRepository.countByRole("LIBRARY_STUDENT")).thenReturn(5L);
         when(attendanceRecordRepository.findByDate(any())).thenReturn(List.of());
@@ -240,5 +240,6 @@ class StudentServiceTest {
         assertEquals(10L, stats.getTotalTeachers());
         assertEquals(100L, stats.getTotalStudents());
         assertEquals(6L, stats.getLibraryStudents());
+        assertEquals(0.0, stats.getAttendanceTodayPercentage());
     }
 }
