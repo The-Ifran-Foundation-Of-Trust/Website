@@ -254,8 +254,8 @@ class LibraryServiceTest {
         // Setup active visit for exit (simulate 45 minutes of continuous study)
         LibraryVisit activeVisit = new LibraryVisit();
         activeVisit.setStudent(mockStudent);
-        activeVisit.setVisitDate(LocalDate.now());
-        activeVisit.setCreatedAt(java.time.LocalDateTime.now().minusMinutes(45));
+        activeVisit.setVisitDate(LocalDate.now(LibraryService.IST_ZONE));
+        activeVisit.setCreatedAt(java.time.LocalDateTime.now(LibraryService.IST_ZONE).minusMinutes(45));
         when(libraryVisitRepository.findFirstByStudentIdAndCheckOutTimeIsNullOrderByCreatedAtDesc(1))
                 .thenReturn(Optional.of(activeVisit));
 
@@ -263,5 +263,55 @@ class LibraryServiceTest {
         assertFalse((Boolean) exitResult.get("active"));
         assertTrue((Boolean) exitResult.get("attended"));
         assertTrue((Integer) exitResult.get("durationMinutes") >= 45);
+    }
+
+    @Test
+    @DisplayName("isWithinOperatingHours - correctly evaluates daytime, overnight, and 24-hour schedules")
+    void isWithinOperatingHours_Evaluation() {
+        java.time.LocalTime openDay = java.time.LocalTime.of(8, 0);
+        java.time.LocalTime closeDay = java.time.LocalTime.of(20, 0);
+
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(12, 0), openDay, closeDay));
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(8, 0), openDay, closeDay));
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(20, 0), openDay, closeDay));
+        assertFalse(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(7, 59), openDay, closeDay));
+        assertFalse(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(20, 1), openDay, closeDay));
+
+        // Overnight schedule: 22:00 to 08:00
+        java.time.LocalTime openNight = java.time.LocalTime.of(22, 0);
+        java.time.LocalTime closeNight = java.time.LocalTime.of(8, 0);
+
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(23, 11), openNight, closeNight));
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(22, 0), openNight, closeNight));
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(0, 0), openNight, closeNight));
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(4, 30), openNight, closeNight));
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(8, 0), openNight, closeNight));
+        assertFalse(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(8, 1), openNight, closeNight));
+        assertFalse(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(21, 59), openNight, closeNight));
+        assertFalse(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(15, 0), openNight, closeNight));
+
+        // 24-hour operation (equal open and close)
+        java.time.LocalTime allDay = java.time.LocalTime.of(0, 0);
+        assertTrue(LibraryService.isWithinOperatingHours(java.time.LocalTime.of(15, 0), allDay, allDay));
+    }
+
+    @Test
+    @DisplayName("enterSession - throws IllegalStateException when outside operating hours")
+    void enterSession_OutsideHours_ThrowsIllegalStateException() {
+        when(studentRepository.findByUsername("testuser")).thenReturn(Optional.of(mockStudent));
+        when(libraryVisitRepository.findFirstByStudentIdAndCheckOutTimeIsNullOrderByCreatedAtDesc(1))
+                .thenReturn(Optional.empty());
+        // Set an impossible 1-minute window that is definitely not now
+        java.time.LocalTime currentIst = java.time.LocalTime.now(LibraryService.IST_ZONE);
+        java.time.LocalTime closedOpen = currentIst.minusHours(4);
+        java.time.LocalTime closedClose = currentIst.minusHours(2);
+        when(scheduleRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.of(
+                new com.tift.library.entity.LibraryOperatingSchedule(closedOpen.toString().substring(0, 5), closedClose.toString().substring(0, 5))
+        ));
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> {
+            libraryService.enterSession("testuser");
+        });
+        assertTrue(ex.getMessage().contains("Library is closed"));
     }
 }

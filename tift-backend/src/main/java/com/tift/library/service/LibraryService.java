@@ -16,6 +16,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +28,21 @@ import java.util.stream.Collectors;
 
 @Service
 public class LibraryService {
+
+    public static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
+
+    public static boolean isWithinOperatingHours(LocalTime nowTime, LocalTime open, LocalTime close) {
+        if (open.equals(close)) {
+            return true; // 24-hour operation
+        }
+        if (open.isBefore(close)) {
+            // Daytime schedule (e.g. 08:00 to 20:00)
+            return !nowTime.isBefore(open) && !nowTime.isAfter(close);
+        } else {
+            // Overnight schedule (e.g. 22:00 to 08:00)
+            return !nowTime.isBefore(open) || !nowTime.isAfter(close);
+        }
+    }
 
     private final LibraryVisitRepository libraryVisitRepository;
     private final StudentRepository studentRepository;
@@ -71,7 +87,7 @@ public class LibraryService {
             return Map.of("active", false);
         }
         LibraryVisit visit = activeOpt.get();
-        long elapsedSec = java.time.Duration.between(visit.getCreatedAt(), LocalDateTime.now()).getSeconds();
+        long elapsedSec = java.time.Duration.between(visit.getCreatedAt(), LocalDateTime.now(IST_ZONE)).getSeconds();
         return Map.of(
                 "active", true,
                 "visitId", visit.getId() != null ? visit.getId() : 0,
@@ -102,20 +118,20 @@ public class LibraryService {
         try {
             LocalTime open = LocalTime.parse(sched.get("openTime").toString());
             LocalTime close = LocalTime.parse(sched.get("closeTime").toString());
-            LocalTime nowTime = LocalTime.now();
-            if (nowTime.isBefore(open) || nowTime.isAfter(close)) {
+            LocalTime nowTime = LocalTime.now(IST_ZONE);
+            if (!isWithinOperatingHours(nowTime, open, close)) {
                 throw new IllegalStateException("Library is closed. Operating hours are " + open + " to " + close);
             }
         } catch (java.time.format.DateTimeParseException ignored) {}
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
         LibraryVisit visit = new LibraryVisit();
         visit.setStudent(student);
         visit.setVisitDate(today);
         visit.setHoursStudied(0.0);
         visit.setDurationMinutes(0);
         visit.setAttended(false);
-        visit.setCreatedAt(LocalDateTime.now());
+        visit.setCreatedAt(LocalDateTime.now(IST_ZONE));
         visit.setCheckOutTime(null);
 
         LibraryVisit saved = libraryVisitRepository.save(visit);
@@ -138,16 +154,32 @@ public class LibraryService {
         }
 
         LibraryVisit visit = activeOpt.get();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(IST_ZONE);
 
         // Operating hours capping
         Map<String, Object> sched = getOperatingSchedule();
         LocalDateTime effectiveExit = now;
         try {
+            LocalTime open = LocalTime.parse(sched.get("openTime").toString());
             LocalTime close = LocalTime.parse(sched.get("closeTime").toString());
-            LocalDateTime todayClose = LocalDate.now().atTime(close);
-            if (now.isAfter(todayClose)) {
-                effectiveExit = todayClose;
+            if (!open.equals(close)) {
+                LocalDateTime closeDateTime;
+                if (open.isBefore(close)) {
+                    // Daytime schedule (e.g. 08:00 to 20:00)
+                    closeDateTime = visit.getCreatedAt().toLocalDate().atTime(close);
+                } else {
+                    // Overnight schedule (e.g. 22:00 to 08:00)
+                    // If checked in before midnight (>= open), close is next day at close time
+                    // If checked in after midnight (< close), close is same day at close time
+                    if (!visit.getCreatedAt().toLocalTime().isBefore(open)) {
+                        closeDateTime = visit.getCreatedAt().toLocalDate().plusDays(1).atTime(close);
+                    } else {
+                        closeDateTime = visit.getCreatedAt().toLocalDate().atTime(close);
+                    }
+                }
+                if (now.isAfter(closeDateTime)) {
+                    effectiveExit = closeDateTime;
+                }
             }
         } catch (Exception ignored) {}
 
@@ -182,7 +214,7 @@ public class LibraryService {
     public Map<String, Object> checkTodayAttendance(String username) {
         StudentEntity student = resolveStudent(username);
         boolean marked = libraryVisitRepository
-                .findByStudentIdAndVisitDate(student.getId(), LocalDate.now())
+                .findByStudentIdAndVisitDate(student.getId(), LocalDate.now(IST_ZONE))
                 .isPresent();
         return Map.of("marked", marked);
     }
@@ -195,7 +227,7 @@ public class LibraryService {
     @Transactional
     public Map<String, Object> markAttendance(String username) {
         StudentEntity student = resolveStudent(username);
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
 
         Optional<LibraryVisit> existing = libraryVisitRepository
                 .findByStudentIdAndVisitDate(student.getId(), today);
@@ -226,7 +258,7 @@ public class LibraryService {
     @Transactional(readOnly = true)
     public LibraryStatsDto getStats(String username) {
         StudentEntity student = resolveStudent(username);
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
 
         List<LibraryVisit> allVisits = libraryVisitRepository
                 .findByStudentIdOrderByVisitDateDesc(student.getId());
@@ -277,7 +309,7 @@ public class LibraryService {
     @Transactional(readOnly = true)
     public List<com.tift.library.dto.LibraryLeaderboardDto> getLeaderboard() {
         List<Object[]> rows = studentRepository.findAllForLeaderboard();
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
         LocalDate monthStart = today.withDayOfMonth(1);
 
         List<Object[]> statsList = libraryVisitRepository.findLeaderboardStatsByDateBetween(monthStart, today);
@@ -356,7 +388,7 @@ public class LibraryService {
             throw new EntityNotFoundException("Library student not found with ID: " + studentId);
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
         List<LibraryVisit> allVisits = libraryVisitRepository.findByStudentIdOrderByVisitDateDesc(student.getId());
 
         // Compute current streak and longest streak over all time
@@ -454,7 +486,7 @@ public class LibraryService {
 
     @Transactional(readOnly = true)
     public com.tift.library.dto.AdminLibraryAttendanceDto getAdminGlobalAttendance() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
         LocalDate weekStart = today.minusDays(6);
 
         List<LibraryVisit> weekVisits = libraryVisitRepository.findByVisitDateBetween(weekStart, today);
