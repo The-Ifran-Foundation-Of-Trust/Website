@@ -3,11 +3,12 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { api } from "@/lib/api";
+import { api, Announcement } from "@/lib/api";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { AlertOctagon, X, CheckCircle, AlertCircle, Clock, Loader2 } from "lucide-react";
+import { AlertOctagon, X, CheckCircle, AlertCircle, Clock, Loader2, Megaphone } from "lucide-react";
+import { TeacherAnnouncementsModal } from "@/components/dashboard/TeacherAnnouncementsModal";
 
 export default function TeacherDashboard() {
   const [totalStudents, setTotalStudents] = useState<number | null>(null);
@@ -18,6 +19,11 @@ export default function TeacherDashboard() {
   );
   const [assignedClasses, setAssignedClasses] = useState<string[]>(["Class VI", "Class IX", "Class XI"]);
   const [mounted, setMounted] = useState(false);
+
+  // Announcements State
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [showAnnouncementsModal, setShowAnnouncementsModal] = useState(false);
+  const [announcementsLoading, setAnnouncementsLoading] = useState(false);
 
   // Declare Class Off State
   const [showClassOffModal, setShowClassOffModal] = useState(false);
@@ -52,6 +58,14 @@ export default function TeacherDashboard() {
     api.getStudents().then((students) => setTotalStudents(students.length)).catch(console.error);
     api.getTeacherDashboardStats().then(setStats).catch(console.error);
     api.getTeacherDashboardGraph().then(setGraphData).catch(console.error);
+
+    // Fetch Announcements for Teacher
+    setAnnouncementsLoading(true);
+    api
+      .getAnnouncements("TEACHER")
+      .then((data) => setAnnouncements(data || []))
+      .catch(console.error)
+      .finally(() => setAnnouncementsLoading(false));
   }, []);
 
   const date = new Date().toLocaleDateString("en-US", {
@@ -251,6 +265,16 @@ export default function TeacherDashboard() {
           document.body
         )}
 
+      {/* Viewport Centered Teacher Announcements Modal */}
+      {mounted && (
+        <TeacherAnnouncementsModal
+          isOpen={showAnnouncementsModal}
+          onClose={() => setShowAnnouncementsModal(false)}
+          announcements={announcements}
+          isLoading={announcementsLoading}
+        />
+      )}
+
       {/* Teacher Top Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
@@ -259,7 +283,20 @@ export default function TeacherDashboard() {
           <p className="text-gray-500">{date}</p>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }}>
+        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="flex flex-wrap items-center gap-3">
+          <Button
+            onClick={() => setShowAnnouncementsModal(true)}
+            className="bg-white border-2 border-emerald-100 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-200 shadow-sm rounded-xl py-6 px-6 font-semibold transition-all flex items-center gap-2"
+          >
+            <Megaphone className="w-5 h-5 text-emerald-600" />
+            <span>Announcements</span>
+            {announcements.length > 0 && (
+              <span className="ml-1 px-2 py-0.5 text-xs font-bold bg-emerald-600 text-white rounded-full">
+                {announcements.length}
+              </span>
+            )}
+          </Button>
+
           <Button
             onClick={() => setShowClassOffModal(true)}
             disabled={cooldownRemaining !== null && cooldownRemaining > 0}
