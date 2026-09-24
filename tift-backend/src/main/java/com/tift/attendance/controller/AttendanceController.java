@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -15,6 +16,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/v1")
 public class AttendanceController {
+
+    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
 
     private final AttendanceService attendanceService;
 
@@ -34,7 +37,7 @@ public class AttendanceController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestBody Map<String, String> statusMap) {
 
-        LocalDate attendanceDate = (date != null) ? date : LocalDate.now();
+        LocalDate attendanceDate = (date != null) ? date : LocalDate.now(IST_ZONE);
 
         Map<Integer, String> studentStatusMap = statusMap.entrySet().stream()
                 .collect(Collectors.toMap(e -> Integer.parseInt(e.getKey()), Map.Entry::getValue));
@@ -55,10 +58,11 @@ public class AttendanceController {
             Authentication authentication) {
 
         String username = authentication.getName();
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST_ZONE);
         LocalDate startDate = period.equals("week") ? today.minusDays(6) : today.withDayOfMonth(1);
+        LocalDate endDate = period.equals("week") ? today : today.withDayOfMonth(today.lengthOfMonth());
 
-        return ResponseEntity.ok(attendanceService.getCalendarDtoForStudent(username, startDate, today));
+        return ResponseEntity.ok(attendanceService.getCalendarDtoForStudent(username, startDate, endDate));
     }
 
     /**

@@ -10,7 +10,9 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,6 +24,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class AttendanceService {
+
+    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
 
     private final AttendanceRecordRepository attendanceRecordRepository;
     private final StudentRepository studentRepository;
@@ -90,13 +94,37 @@ public class AttendanceService {
         StudentEntity student = studentRepository.findByUsername(username)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Student not found: " + username));
 
-        return attendanceRecordRepository.findByStudentIdAndDateBetween(student.getId(), startDate, endDate)
+        Map<LocalDate, String> recordsByDate = attendanceRecordRepository.findByStudentIdAndDateBetween(student.getId(), startDate, endDate)
                 .stream()
-                .map(r -> Map.<String, Object>of(
-                        "day", r.getDate().getDayOfMonth(),
-                        "status", r.getStatus().toLowerCase()
-                ))
-                .collect(Collectors.toList());
+                .collect(Collectors.toMap(
+                        AttendanceRecordEntity::getDate,
+                        r -> r.getStatus().toLowerCase(),
+                        (existing, replacement) -> existing
+                ));
+
+        LocalDate today = LocalDate.now(IST_ZONE);
+        List<Map<String, Object>> result = new ArrayList<>();
+        LocalDate cur = startDate;
+        while (!cur.isAfter(endDate)) {
+            String status;
+            if (recordsByDate.containsKey(cur)) {
+                status = recordsByDate.get(cur);
+            } else if (cur.getDayOfWeek() == DayOfWeek.FRIDAY) {
+                status = "holiday";
+            } else if (cur.isAfter(today)) {
+                status = "future";
+            } else {
+                status = "unmarked";
+            }
+
+            result.add(Map.of(
+                    "day", cur.getDayOfMonth(),
+                    "date", cur.toString(),
+                    "status", status
+            ));
+            cur = cur.plusDays(1);
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)

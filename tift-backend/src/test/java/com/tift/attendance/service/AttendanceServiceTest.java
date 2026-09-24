@@ -161,5 +161,7 @@ class AttendanceServiceTest {
 
         assertNotNull(calendar);
         assertFalse(calendar.isEmpty());
+        assertEquals(today.getDayOfMonth(), calendar.size());
+        assertEquals("present", calendar.get(calendar.size() - 1).get("status"));
     }
 }
