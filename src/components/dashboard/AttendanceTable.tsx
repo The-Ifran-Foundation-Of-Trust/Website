@@ -10,6 +10,7 @@ const CLASSES = ["Class VI", "Class IX", "Class XI"];
 export function AttendanceTable() {
   const [students, setStudents] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [availableClasses, setAvailableClasses] = useState<string[]>(CLASSES);
   const [selectedClass, setSelectedClass] = useState("Class VI");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [attendance, setAttendance] = useState<Record<number, "present" | "absent" | null>>({});
@@ -22,6 +23,21 @@ export function AttendanceTable() {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const isSaved = savedClasses[selectedClass] || false;
+
+  useEffect(() => {
+    const fetchTeacherClasses = async () => {
+      try {
+        const profile = await api.getTeacherProfile();
+        if (profile?.assignedClasses && profile.assignedClasses.length > 0) {
+          setAvailableClasses(profile.assignedClasses);
+          setSelectedClass(profile.assignedClasses[0]);
+        }
+      } catch (err) {
+        console.error("Failed to load teacher assigned classes", err);
+      }
+    };
+    fetchTeacherClasses();
+  }, []);
 
   useEffect(() => {
     const fetchClassStudents = async () => {
@@ -63,6 +79,8 @@ export function AttendanceTable() {
     setIsExporting(true);
 
     const now = new Date();
+    const monthName = now.toLocaleDateString("en-US", { month: "long" });
+    const weekNum = Math.ceil(now.getDate() / 7);
     const dateStr = now.toISOString().split("T")[0];
     const headers = ["Roll No", "Student Name", "Class", "Date", "Status"];
 
@@ -70,7 +88,7 @@ export function AttendanceTable() {
       const rollNo = student.rollNo || student.rollNumber || `T-${String(idx + 1).padStart(2, "0")}`;
       const marked = attendance[student.id];
       const status = marked === "present" ? "Present" : marked === "absent" ? "Absent" : isSaved ? "Marked" : "Unmarked";
-      return `"${rollNo}","${student.name}","${selectedClass}","${dateStr}","${status}"`;
+      return `="${rollNo}","${student.name}","${selectedClass}","${dateStr}","${status}"`;
     });
 
     const csvContent = [headers.join(","), ...rows].join("\n");
@@ -79,7 +97,9 @@ export function AttendanceTable() {
     const link = document.createElement("a");
     const sanitizedClass = selectedClass.replace(/\s+/g, "_");
     link.href = url;
-    link.download = `attendance_${sanitizedClass}_${csvTimeframe}_${dateStr}.csv`;
+    link.download = csvTimeframe === "month"
+      ? `attendance_${sanitizedClass}_month_${monthName}.csv`
+      : `attendance_${sanitizedClass}_weekly_Week${weekNum}_${monthName}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -152,7 +172,7 @@ export function AttendanceTable() {
               aria-label="Class Options"
               className="absolute z-10 mt-1 w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-lg max-h-60 rounded-xl py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm"
             >
-              {CLASSES.map((c) => (
+              {availableClasses.map((c) => (
                 <div
                   key={c}
                   role="option"

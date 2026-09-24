@@ -37,12 +37,21 @@ describe("StudentStatsPage Attendance Statement & CSV Export", () => {
     });
   });
 
-  it("triggers CSV statement export on click", async () => {
+  it("triggers CSV statement export on click with standardized filename", async () => {
     // Mock URL.createObjectURL and appendChild/click
+    let capturedFilename = "";
     const createObjectURLMock = vi.fn(() => "blob:http://localhost/dummy");
     const revokeObjectURLMock = vi.fn();
     window.URL.createObjectURL = createObjectURLMock;
     window.URL.revokeObjectURL = revokeObjectURLMock;
+
+    const originalAppendChild = document.body.appendChild.bind(document.body);
+    vi.spyOn(document.body, "appendChild").mockImplementation((node: Node) => {
+      if (node instanceof HTMLAnchorElement) {
+        capturedFilename = node.download;
+      }
+      return originalAppendChild(node);
+    });
 
     render(<StudentStatsPage />);
 
@@ -54,8 +63,21 @@ describe("StudentStatsPage Attendance Statement & CSV Export", () => {
     fireEvent.click(downloadBtn);
 
     expect(createObjectURLMock).toHaveBeenCalledTimes(1);
+    expect(capturedFilename).toMatch(/^attendance_Aarav_Sharma_month_[A-Za-z]+\.csv$/);
     await waitFor(() => {
       expect(screen.getByText("Downloaded!")).toBeDefined();
+    });
+  });
+
+  it("renders a dense calendar grid with full month days instead of sparse records", async () => {
+    render(<StudentStatsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("1")).toBeDefined();
+      expect(screen.getByText("2")).toBeDefined();
+      expect(screen.getByText("4")).toBeDefined();
+      // Even though Day 20 was not in sparse API records, dense generation creates it
+      expect(screen.getByText("20")).toBeDefined();
     });
   });
 });

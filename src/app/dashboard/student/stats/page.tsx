@@ -13,6 +13,14 @@ export default function StudentStatsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
+  const now = new Date();
+  const currentMonthName = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const currentYear = now.getFullYear();
+  const currentMonthIndex = now.getMonth();
+
+  // Dynamic first day offset (Monday-first: Mon=0, Tue=1, ..., Sun=6)
+  const firstDayWeekday = (new Date(currentYear, currentMonthIndex, 1).getDay() + 6) % 7;
+
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
@@ -21,7 +29,41 @@ export default function StudentStatsPage() {
           api.getStudentAttendanceCalendar(period),
           api.getStudentInfo()
         ]);
-        setCalendarData(calData || []);
+
+        if (period === "month") {
+          const recordMap = new Map<number, string>();
+          if (Array.isArray(calData)) {
+            calData.forEach((item: any) => {
+              if (item && typeof item.day === "number") {
+                recordMap.set(item.day, item.status ? item.status.toLowerCase() : "unmarked");
+              }
+            });
+          }
+
+          const daysInMonth = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
+          const todayDate = now.getDate();
+          const denseMonthData = [];
+
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dayDate = new Date(currentYear, currentMonthIndex, d);
+            const dayOfWeek = dayDate.getDay(); // 0 = Sun, 5 = Fri
+            let status = recordMap.get(d);
+            if (!status) {
+              if (dayOfWeek === 5) {
+                status = "holiday";
+              } else if (d > todayDate) {
+                status = "future";
+              } else {
+                status = "unmarked";
+              }
+            }
+            denseMonthData.push({ day: d, status });
+          }
+          setCalendarData(denseMonthData);
+        } else {
+          setCalendarData(calData || []);
+        }
+
         setStudentInfo(infoData);
       } catch (err) {
         console.error("Failed to load attendance calendar:", err);
@@ -32,21 +74,20 @@ export default function StudentStatsPage() {
     fetchData();
   }, [period]);
 
-  const now = new Date();
-  const currentMonthName = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const currentYear = now.getFullYear();
-  const currentMonthIndex = now.getMonth();
-
-  // Dynamic first day offset (Monday-first: Mon=0, Tue=1, ..., Sun=6)
-  const firstDayWeekday = (new Date(currentYear, currentMonthIndex, 1).getDay() + 6) % 7;
-
   const handleDownloadCsv = () => {
     let recordsToExport = [...calendarData];
     if (csvTimeframe === "week") {
       recordsToExport = recordsToExport.slice(-7);
     }
 
-    const headers = ["Date", "Day", "Status"];
+    const monthName = now.toLocaleDateString("en-US", { month: "long" });
+    const weekNum = Math.ceil(now.getDate() / 7);
+    const sanitizedStudent = (studentInfo?.name || "Student").replace(/\s+/g, "_");
+    const rollNo = (studentInfo as any)?.rollNo || (studentInfo as any)?.rollNumber || "";
+    const escapedRollNo = rollNo ? `="${rollNo}"` : `""`;
+    const studentName = studentInfo?.name || "Student";
+
+    const headers = ["Roll No", "Student Name", "Date", "Day", "Status"];
     const rows = recordsToExport.map((item) => {
       const dateStr = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(item.day).padStart(2, "0")}`;
       const dayDate = new Date(currentYear, currentMonthIndex, item.day);
@@ -58,17 +99,20 @@ export default function StudentStatsPage() {
           ? "Absent"
           : item.status === "holiday"
           ? "Holiday"
-          : "Not Marked / Future";
-      return `"${dateStr}","${dayName}","${statusLabel}"`;
+          : item.status === "future"
+          ? "Future"
+          : "Not Marked";
+      return `${escapedRollNo},"${studentName}","${dateStr}","${dayName}","${statusLabel}"`;
     });
 
     const csvContent = [headers.join(","), ...rows].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    const sanitizedStudent = (studentInfo?.name || "student").replace(/\s+/g, "_").toLowerCase();
     link.href = url;
-    link.download = `attendance_${sanitizedStudent}_${csvTimeframe}_${now.toISOString().split("T")[0]}.csv`;
+    link.download = csvTimeframe === "month"
+      ? `attendance_${sanitizedStudent}_month_${monthName}.csv`
+      : `attendance_${sanitizedStudent}_weekly_Week${weekNum}_${monthName}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -205,6 +249,7 @@ export default function StudentStatsPage() {
                     ${data.status === "absent" ? "bg-red-50/80 border-red-200 text-red-700" : ""}
                     ${data.status === "future" ? "bg-white border-gray-100 text-gray-300" : ""}
                     ${data.status === "holiday" ? "bg-indigo-50/50 border-indigo-100 text-indigo-700" : ""}
+                    ${data.status === "unmarked" ? "bg-gray-50/60 border-gray-100 text-gray-400" : ""}
                   `}
                 >
                   <span
