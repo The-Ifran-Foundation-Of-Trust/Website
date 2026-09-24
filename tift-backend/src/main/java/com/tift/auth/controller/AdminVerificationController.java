@@ -36,12 +36,22 @@ public class AdminVerificationController {
     @PostMapping("/{id}/approve")
     public ResponseEntity<Map<String, Object>> approveVerification(
             @PathVariable Integer id,
-            @RequestBody(required = false) Map<String, String> body) {
+            @RequestBody(required = false) Map<String, Object> body) {
         String assignedClass = null;
+        List<String> assignedClasses = null;
         if (body != null) {
-            assignedClass = body.getOrDefault("assignedClass", body.get("class"));
+            if (body.get("assignedClasses") instanceof List<?> list) {
+                assignedClasses = list.stream().map(Object::toString).toList();
+            } else if (body.get("assignedClasses") instanceof String str && !str.isBlank()) {
+                assignedClasses = java.util.Arrays.stream(str.split(",")).map(String::trim).toList();
+            }
+
+            Object classObj = body.getOrDefault("assignedClass", body.get("class"));
+            if (classObj != null) {
+                assignedClass = classObj.toString();
+            }
         }
-        VerificationResponseDto dto = adminVerificationService.approveRequest(id, assignedClass);
+        VerificationResponseDto dto = adminVerificationService.approveRequest(id, assignedClass, assignedClasses);
         return ResponseEntity.ok(Map.of(
                 "success", true,
                 "message", "Verification request approved. Account created.",

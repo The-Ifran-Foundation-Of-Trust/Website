@@ -48,11 +48,16 @@ public class AdminVerificationService {
      */
     @Transactional
     public VerificationResponseDto approveRequest(Integer id) {
-        return approveRequest(id, null);
+        return approveRequest(id, null, null);
     }
 
     @Transactional
     public VerificationResponseDto approveRequest(Integer id, String assignedClass) {
+        return approveRequest(id, assignedClass, null);
+    }
+
+    @Transactional
+    public VerificationResponseDto approveRequest(Integer id, String assignedClass, List<String> assignedClasses) {
         RegistrationRequest request = registrationRequestRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Verification request not found: " + id));
 
@@ -63,13 +68,23 @@ public class AdminVerificationService {
         User newUser = new User(request.getUsername(), request.getPassword(), request.getRole());
         newUser.setEmail(request.getEmail());
         if ("TEACHER".equalsIgnoreCase(request.getRole())) {
-            long teacherCount = userRepository.countByRole("TEACHER") + 1;
+            int teacherCount = 1;
             String rollCandidate = String.format("T-%02d", teacherCount);
-            while (userRepository.existsByRollNo(rollCandidate)) {
+            while (userRepository.existsByRollNoAndActiveTrue(rollCandidate)) {
                 teacherCount++;
                 rollCandidate = String.format("T-%02d", teacherCount);
             }
             newUser.setRollNo(rollCandidate);
+
+            String classesToAssign;
+            if (assignedClasses != null && !assignedClasses.isEmpty()) {
+                classesToAssign = String.join(", ", assignedClasses);
+            } else if (assignedClass != null && !assignedClass.isBlank()) {
+                classesToAssign = assignedClass;
+            } else {
+                classesToAssign = "Class VI, Class IX, Class XI";
+            }
+            newUser.setAssignedClasses(classesToAssign);
         }
         userRepository.save(newUser);
 

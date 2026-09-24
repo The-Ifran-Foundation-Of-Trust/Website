@@ -11,6 +11,7 @@ export default function VerificationPage() {
   const [activeTab, setActiveTab] = useState<"ALL" | "TEACHER" | "STUDENT" | "LIBRARY_STUDENT">("ALL");
   const [approvingReq, setApprovingReq] = useState<VerificationRequest | null>(null);
   const [selectedClass, setSelectedClass] = useState("");
+  const [selectedTeacherClasses, setSelectedTeacherClasses] = useState<string[]>([]);
 
   useEffect(() => {
     api.getPendingVerifications()
@@ -21,15 +22,21 @@ export default function VerificationPage() {
 
   const handleApprove = async () => {
     if (!approvingReq) return;
-    if ((approvingReq.role === "TEACHER" || approvingReq.role === "STUDENT") && !selectedClass) {
+    if (approvingReq.role === "TEACHER" && selectedTeacherClasses.length === 0) {
+      alert("Please select at least one class to assign");
+      return;
+    }
+    if (approvingReq.role === "STUDENT" && !selectedClass) {
       alert("Please select a class first");
       return;
     }
     try {
-      await api.approveVerification(approvingReq.id, selectedClass);
+      const assigned = approvingReq.role === "TEACHER" ? selectedTeacherClasses : selectedClass;
+      await api.approveVerification(approvingReq.id, assigned);
       setRequests(prev => prev.filter(r => r.id !== approvingReq.id));
       setApprovingReq(null);
       setSelectedClass("");
+      setSelectedTeacherClasses([]);
     } catch (e) {
       console.error(e);
       alert("Failed to approve");
@@ -37,12 +44,9 @@ export default function VerificationPage() {
   };
 
   const openApproveModal = (req: VerificationRequest) => {
-    if (req.role === "TEACHER" || req.role === "STUDENT") {
-      setApprovingReq(req);
-    } else {
-      // Library Staff doesn't need a class
-      setApprovingReq(req);
-    }
+    setApprovingReq(req);
+    setSelectedClass(req.requestedClass || "Class VI");
+    setSelectedTeacherClasses(req.requestedClass ? [req.requestedClass] : ["Class VI"]);
   };
 
   const filteredRequests = requests.filter(req => activeTab === "ALL" || req.role === activeTab);
@@ -181,7 +185,43 @@ export default function VerificationPage() {
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Approve {approvingReq.role === "TEACHER" ? "Teacher" : approvingReq.role === "STUDENT" ? "Student" : "Staff"}</h3>
                 <p className="text-sm text-gray-500 mb-6">You are approving <strong>{approvingReq.name}</strong>.</p>
                 
-                {(approvingReq.role === "TEACHER" || approvingReq.role === "STUDENT") && (
+                {approvingReq.role === "TEACHER" && (
+                  <div className="space-y-3 mb-6">
+                    <label className="block text-sm font-medium text-gray-700">Assign Classes <span className="text-red-500">*</span></label>
+                    <p className="text-xs text-gray-500">Select one or more classes to assign:</p>
+                    <div className="space-y-2">
+                      {["Class VI", "Class IX", "Class XI"].map((cls) => {
+                        const isChecked = selectedTeacherClasses.includes(cls);
+                        return (
+                          <label
+                            key={cls}
+                            className={`flex items-center space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                              isChecked
+                                ? "border-emerald-500 bg-emerald-50 text-emerald-900"
+                                : "border-gray-200 hover:bg-gray-50 text-gray-700"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedTeacherClasses((prev) => [...prev, cls]);
+                                } else {
+                                  setSelectedTeacherClasses((prev) => prev.filter((c) => c !== cls));
+                                }
+                              }}
+                              className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300"
+                            />
+                            <span className="text-sm font-medium">{cls}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {approvingReq.role === "STUDENT" && (
                   <div className="space-y-2 mb-6">
                     <label className="block text-sm font-medium text-gray-700">Assign Class <span className="text-red-500">*</span></label>
                     <select 
@@ -201,7 +241,10 @@ export default function VerificationPage() {
                   <button onClick={() => setApprovingReq(null)} className="flex-1 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 font-medium">Cancel</button>
                   <button 
                     onClick={handleApprove} 
-                    disabled={(approvingReq.role === "TEACHER" || approvingReq.role === "STUDENT") && !selectedClass}
+                    disabled={
+                      (approvingReq.role === "TEACHER" && selectedTeacherClasses.length === 0) ||
+                      (approvingReq.role === "STUDENT" && !selectedClass)
+                    }
                     className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Confirm & Approve

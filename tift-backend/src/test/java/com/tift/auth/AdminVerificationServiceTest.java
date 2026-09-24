@@ -87,9 +87,24 @@ public class AdminVerificationServiceTest {
         RegistrationRequest r = new RegistrationRequest("Teacher One", "t1", "t1@tift.edu", "hashedPwd", "TEACHER", "PENDING");
         r.setId(5);
         when(registrationRequestRepository.findById(5)).thenReturn(Optional.of(r));
-        when(userRepository.countByRole("TEACHER")).thenReturn(0L);
+        when(userRepository.existsByRollNoAndActiveTrue("T-01")).thenReturn(false);
 
         VerificationResponseDto result = adminVerificationService.approveRequest(5, null);
+
+        assertNotNull(result);
+        assertEquals("APPROVED", r.getStatus());
+        verify(userRepository).save(argThat((User u) -> "T-01".equals(u.getRollNo()) && "TEACHER".equals(u.getRole())));
+    }
+
+    @Test
+    void approveRequest_TeacherRoll_AssignsT01WhenInactiveTeachersExist() {
+        RegistrationRequest r = new RegistrationRequest("Teacher Two", "t2", "t2@tift.edu", "hashedPwd", "TEACHER", "PENDING");
+        r.setId(6);
+        when(registrationRequestRepository.findById(6)).thenReturn(Optional.of(r));
+        // Inactive teachers had T-01 and T-02, but active checks return false for T-01
+        when(userRepository.existsByRollNoAndActiveTrue("T-01")).thenReturn(false);
+
+        VerificationResponseDto result = adminVerificationService.approveRequest(6, null);
 
         assertNotNull(result);
         assertEquals("APPROVED", r.getStatus());
@@ -142,13 +157,26 @@ public class AdminVerificationServiceTest {
         RegistrationRequest r = new RegistrationRequest("Teacher Two", "t2", "t2@tift.edu", "pwd", "TEACHER", "PENDING");
         r.setId(9);
         when(registrationRequestRepository.findById(9)).thenReturn(Optional.of(r));
-        when(userRepository.countByRole("TEACHER")).thenReturn(0L);
-        when(userRepository.existsByRollNo("T-01")).thenReturn(true);
-        when(userRepository.existsByRollNo("T-02")).thenReturn(false);
+        when(userRepository.existsByRollNoAndActiveTrue("T-01")).thenReturn(true);
+        when(userRepository.existsByRollNoAndActiveTrue("T-02")).thenReturn(false);
 
         VerificationResponseDto result = adminVerificationService.approveRequest(9, null);
         assertNotNull(result);
         verify(userRepository).save(argThat((User u) -> "T-02".equals(u.getRollNo())));
+    }
+
+    @Test
+    void approveRequest_TeacherRole_AssignsSpecifiedMultipleClasses() {
+        RegistrationRequest r = new RegistrationRequest("Teacher Three", "t3", "t3@tift.edu", "hashedPwd", "TEACHER", "PENDING");
+        r.setId(10);
+        when(registrationRequestRepository.findById(10)).thenReturn(Optional.of(r));
+        when(userRepository.existsByRollNoAndActiveTrue("T-01")).thenReturn(false);
+
+        VerificationResponseDto result = adminVerificationService.approveRequest(10, null, java.util.List.of("Class VI", "Class XI"));
+
+        assertNotNull(result);
+        assertEquals("APPROVED", r.getStatus());
+        verify(userRepository).save(argThat((User u) -> "Class VI, Class XI".equals(u.getAssignedClasses()) && "T-01".equals(u.getRollNo())));
     }
 
     @Test
