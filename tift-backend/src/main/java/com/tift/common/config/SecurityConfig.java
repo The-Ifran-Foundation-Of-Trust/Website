@@ -57,6 +57,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/classes/*/attendance").hasRole("TEACHER")
                 .requestMatchers("/api/v1/teacher/dashboard/**").hasRole("TEACHER")
                 .requestMatchers(HttpMethod.GET, "/api/v1/students/*/analytics").hasAnyRole("TEACHER", "ADMIN")
+                .requestMatchers("/api/v1/attendance/export/class").hasAnyRole("TEACHER", "ADMIN")
+                .requestMatchers("/api/v1/attendance/export/student").hasAnyRole("STUDENT", "ADMIN")
 
                 // Student dashboard routes
                 .requestMatchers("/api/v1/student/dashboard/stats").hasRole("STUDENT")
