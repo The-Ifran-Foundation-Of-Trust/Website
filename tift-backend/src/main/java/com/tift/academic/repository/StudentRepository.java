@@ -17,6 +17,7 @@ public interface StudentRepository extends JpaRepository<StudentEntity, Integer>
     List<StudentEntity> findByClassNameWithAttendance(@Param("className") String className);
 
     List<StudentEntity> findByClassName(String className);
+    List<StudentEntity> findByClassNameOrderByRollNoAsc(String className);
 
     long countByClassName(String className);
     long countByClassNameIn(List<String> classNames);

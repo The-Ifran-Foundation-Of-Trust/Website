@@ -18,4 +18,6 @@ public interface ClassCancellationRepository extends JpaRepository<ClassCancella
     List<ClassCancellation> findByCancellationDate(LocalDate cancellationDate);
 
     List<ClassCancellation> findByClassNameOrderByCancellationDateDesc(String className);
+
+    List<ClassCancellation> findByClassNameAndCancellationDateBetween(String className, LocalDate startDate, LocalDate endDate);
 }

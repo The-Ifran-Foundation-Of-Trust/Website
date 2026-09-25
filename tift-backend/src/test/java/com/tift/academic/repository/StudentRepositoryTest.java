@@ -117,4 +117,37 @@ class StudentRepositoryTest {
                 .anyMatch(row -> "academic_vi_user".equals(row[2]));
         assertFalse(academicPresent, "Academic students must be excluded from library leaderboard query");
     }
+
+    @Test
+    @DisplayName("findByClassNameOrderByRollNoAsc - Orders students by roll number ascending")
+    void findByClassNameOrderByRollNoAsc_Success() {
+        StudentEntity s2 = new StudentEntity();
+        s2.setName("Second Student");
+        s2.setUsername("user_2");
+        s2.setEmail("user2@tift.edu");
+        s2.setClassName("Class VI");
+        s2.setRollNo("6-02");
+        studentRepository.save(s2);
+
+        StudentEntity s1 = new StudentEntity();
+        s1.setName("First Student");
+        s1.setUsername("user_1");
+        s1.setEmail("user1@tift.edu");
+        s1.setClassName("Class VI");
+        s1.setRollNo("6-01");
+        studentRepository.save(s1);
+
+        List<StudentEntity> ordered = studentRepository.findByClassNameOrderByRollNoAsc("Class VI");
+        assertNotNull(ordered);
+        assertTrue(ordered.size() >= 2);
+
+        // Find index of s1 and s2
+        int idx1 = -1, idx2 = -1;
+        for (int i = 0; i < ordered.size(); i++) {
+            if ("6-01".equals(ordered.get(i).getRollNo())) idx1 = i;
+            if ("6-02".equals(ordered.get(i).getRollNo())) idx2 = i;
+        }
+        assertTrue(idx1 >= 0 && idx2 >= 0);
+        assertTrue(idx1 < idx2, "6-01 must appear before 6-02");
+    }
 }
