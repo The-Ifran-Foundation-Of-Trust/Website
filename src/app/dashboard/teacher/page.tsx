@@ -55,8 +55,15 @@ export default function TeacherDashboard() {
       .catch(console.error);
 
     // Fetch Dashboard Stats & Attendance Graph (Scoped by Teacher)
-    api.getStudents().then((students) => setTotalStudents(students.length)).catch(console.error);
-    api.getTeacherDashboardStats().then(setStats).catch(console.error);
+    api
+      .getTeacherDashboardStats()
+      .then((data) => {
+        setStats(data);
+        if (data && typeof data.totalStudents === "number") {
+          setTotalStudents(data.totalStudents);
+        }
+      })
+      .catch(console.error);
     api.getTeacherDashboardGraph().then(setGraphData).catch(console.error);
 
     // Fetch Announcements for Teacher

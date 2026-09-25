@@ -153,8 +153,9 @@ public class AttendanceService {
 
         int total = present + absent;
         double pct = (total > 0) ? Math.round(((double) present / total) * 100.0 * 10.0) / 10.0 : 0.0;
+        int totalStudents = assignedClasses.isEmpty() ? 0 : (int) studentRepository.countByClassNameIn(assignedClasses);
 
-        return new com.tift.attendance.dto.TeacherDashboardStatsDto(present, absent, pct);
+        return new com.tift.attendance.dto.TeacherDashboardStatsDto(totalStudents, present, absent, pct);
     }
 
     @Transactional(readOnly = true)

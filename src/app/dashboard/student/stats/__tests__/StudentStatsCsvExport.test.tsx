@@ -87,4 +87,20 @@ describe("StudentStatsPage Attendance Statement & CSV Export", () => {
       expect(screen.getByText("20")).toBeDefined();
     });
   });
+
+  it("renders calendar with navigation chevrons, weekday pills, and scenario styling", async () => {
+    render(<StudentStatsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTitle("Previous Month")).toBeDefined();
+      expect(screen.getByTitle("Next Month")).toBeDefined();
+      // Weekday pill headers
+      expect(screen.getAllByText("M").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("F").length).toBeGreaterThan(0);
+      // Status badges
+      expect(screen.getAllByText("Present").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Absent").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Holiday").length).toBeGreaterThan(0);
+    });
+  });
 });

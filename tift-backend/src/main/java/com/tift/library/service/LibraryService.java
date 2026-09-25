@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -264,10 +265,11 @@ public class LibraryService {
                 .findByStudentIdOrderByVisitDateDesc(student.getId());
 
         Set<LocalDate> visitedDates = allVisits.stream()
+                .filter(v -> Boolean.TRUE.equals(v.getAttended()) || (v.getHoursStudied() != null && v.getHoursStudied() >= 0.5) || (v.getDurationMinutes() != null && v.getDurationMinutes() >= 30))
                 .map(LibraryVisit::getVisitDate)
                 .collect(Collectors.toSet());
 
-        // Streak: consecutive visits ending today (or yesterday if today not yet marked)
+        // Streak: consecutive qualifying visits ending today (or yesterday if today not yet marked)
         int streak = 0;
         LocalDate d = today;
         if (!visitedDates.contains(d) && visitedDates.contains(d.minusDays(1))) {
@@ -278,15 +280,17 @@ public class LibraryService {
             d = d.minusDays(1);
         }
 
-        // Rank: count students whose monthly visit count exceeds this student's count
+        // Rank: count students whose monthly qualifying visit count exceeds this student's count
         LocalDate monthStart = today.withDayOfMonth(1);
         long myMonthlyCount = allVisits.stream()
                 .filter(v -> !v.getVisitDate().isBefore(monthStart) && !v.getVisitDate().isAfter(today))
+                .filter(v -> Boolean.TRUE.equals(v.getAttended()) || (v.getHoursStudied() != null && v.getHoursStudied() >= 0.5) || (v.getDurationMinutes() != null && v.getDurationMinutes() >= 30))
                 .count();
 
         // Fetch ALL visits across the full current month for all students (not just one day)
         List<LibraryVisit> allMonthVisits = libraryVisitRepository.findByVisitDateBetween(monthStart, today);
         Map<Integer, Long> studentCounts = allMonthVisits.stream()
+                .filter(v -> Boolean.TRUE.equals(v.getAttended()) || (v.getHoursStudied() != null && v.getHoursStudied() >= 0.5) || (v.getDurationMinutes() != null && v.getDurationMinutes() >= 30))
                 .collect(Collectors.groupingBy(v -> v.getStudent().getId(), Collectors.counting()));
         int rank = (int) studentCounts.values().stream().filter(c -> c > myMonthlyCount).count() + 1;
 
@@ -501,14 +505,39 @@ public class LibraryService {
             weeklyData.add(new com.tift.library.dto.AdminLibraryAttendanceDto.WeeklyDataItem(dayName, dayCount));
         }
 
-        List<com.tift.library.dto.AdminLibraryAttendanceDto.LiveActivityItem> liveActivity = new ArrayList<>();
-        int idCounter = 1;
+        // Helper record for live activity events
+        record ActivityEvent(LocalDateTime dt, String studentName, String username, String action) {}
+
+        List<ActivityEvent> events = new ArrayList<>();
         for (LibraryVisit v : weekVisits) {
             String studentName = v.getStudent() != null ? v.getStudent().getName() : "Student";
+            String username = v.getStudent() != null ? v.getStudent().getUsername() : null;
+
+            if (v.getCreatedAt() != null) {
+                events.add(new ActivityEvent(v.getCreatedAt(), studentName, username, "entered"));
+            }
+            if (v.getCheckOutTime() != null) {
+                events.add(new ActivityEvent(v.getCheckOutTime(), studentName, username, "exited"));
+            }
+        }
+
+        // Sort chronologically descending (newest activity first)
+        events.sort((a, b) -> b.dt().compareTo(a.dt()));
+
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH);
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.ENGLISH);
+        DateTimeFormatter fullFormatter = DateTimeFormatter.ofPattern("hh:mm a, dd-MM-yyyy", Locale.ENGLISH);
+
+        List<com.tift.library.dto.AdminLibraryAttendanceDto.LiveActivityItem> liveActivity = new ArrayList<>();
+        int idCounter = 1;
+        for (ActivityEvent e : events) {
+            String timeStr = e.dt().format(timeFormatter);
+            String dateStr = e.dt().format(dateFormatter);
+            String timestampStr = e.dt().format(fullFormatter);
             liveActivity.add(new com.tift.library.dto.AdminLibraryAttendanceDto.LiveActivityItem(
-                    idCounter++, studentName, "entered", "09:30 AM", v.getVisitDate().toString()
+                    idCounter++, e.studentName(), e.username(), e.action(), timeStr, dateStr, timestampStr
             ));
-            if (liveActivity.size() >= 10) break;
+            if (liveActivity.size() >= 20) break;
         }
 
         return new com.tift.library.dto.AdminLibraryAttendanceDto(todayVisitsCount, weeklyVisitsCount, liveActivity, weeklyData);

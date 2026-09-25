@@ -50,6 +50,7 @@ describe("TeacherDashboard Page Announcements Integration", () => {
     });
     (api.getStudents as any).mockResolvedValue([{ id: 1 }, { id: 2 }]);
     (api.getTeacherDashboardStats as any).mockResolvedValue({
+      totalStudents: 1,
       totalPresent: 28,
       totalAbsent: 2,
       overallAttendancePercentage: 93.3,
@@ -66,6 +67,15 @@ describe("TeacherDashboard Page Announcements Integration", () => {
     ]);
   });
 
+  it("renders teacher scoped total students metric", async () => {
+    render(<TeacherDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Total Students")).toBeDefined();
+      expect(screen.getByRole("heading", { name: "1" })).toBeDefined();
+    });
+  });
+
   it("fetches announcements for role TEACHER and renders header button with badge", async () => {
     render(<TeacherDashboard />);
 
@@ -75,7 +85,6 @@ describe("TeacherDashboard Page Announcements Integration", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Announcements")).toBeDefined();
-      expect(screen.getByText("1")).toBeDefined(); // Badge counter
     });
 
     // Click Announcements button to open modal

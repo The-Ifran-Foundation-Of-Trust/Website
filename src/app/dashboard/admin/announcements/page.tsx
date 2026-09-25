@@ -17,7 +17,7 @@ export default function AnnouncementsPage() {
 
   const fetchAnnouncements = async () => {
     try {
-      const data = await api.getAnnouncements();
+      const data = await api.getAnnouncements("ADMIN");
       setActiveAnnouncements(data || []);
     } catch (err) {
       console.error("Failed to fetch announcements:", err);
@@ -215,8 +215,28 @@ export default function AnnouncementsPage() {
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <h4 className="font-semibold text-gray-900">{ann.title}</h4>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">
-                      {ann.targetAudience || "ALL"}
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                        (ann.targetAudience || "ALL").toUpperCase() === "ALL"
+                          ? "bg-blue-50 text-blue-700 border-blue-200"
+                          : ["TEACHER", "TEACHERS"].includes((ann.targetAudience || "").toUpperCase())
+                          ? "bg-amber-50 text-amber-700 border-amber-200"
+                          : ["LIBRARY", "LIBRARY_STUDENT"].includes((ann.targetAudience || "").toUpperCase())
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : ["STUDENT", "STUDENTS"].includes((ann.targetAudience || "").toUpperCase())
+                          ? "bg-purple-50 text-purple-700 border-purple-200"
+                          : "bg-indigo-50 text-indigo-700 border-indigo-200"
+                      }`}
+                    >
+                      {(ann.targetAudience || "ALL").toUpperCase() === "ALL"
+                        ? "Global"
+                        : ["TEACHER", "TEACHERS"].includes((ann.targetAudience || "").toUpperCase())
+                        ? "Teachers"
+                        : ["LIBRARY", "LIBRARY_STUDENT"].includes((ann.targetAudience || "").toUpperCase())
+                        ? "Library Members"
+                        : ["STUDENT", "STUDENTS"].includes((ann.targetAudience || "").toUpperCase())
+                        ? "All Students"
+                        : ann.targetAudience}
                     </span>
                   </div>
                   <p className="text-sm text-gray-600 leading-relaxed">{ann.content}</p>

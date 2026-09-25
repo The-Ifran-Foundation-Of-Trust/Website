@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Clock, Users, ArrowRight, TrendingUp, Save, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { ChevronRight, Clock, Users, ArrowRight, TrendingUp, Save, CheckCircle2, AlertCircle, Loader2, LogIn, LogOut } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api";
@@ -222,26 +222,46 @@ export default function LibraryAttendancePage() {
                 No recent activity recorded today.
               </div>
             ) : (
-              data.liveActivity.map((activity: any) => (
-                <div
-                  key={activity.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100/50 transition-colors"
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-bold">
-                      {activity.user.charAt(0)}
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-semibold text-gray-900">{activity.user}</h4>
-                      <p className="text-[10px] text-gray-500 capitalize">{activity.action} lounge</p>
+              data.liveActivity.map((activity: any) => {
+                const isEntered = activity.action === "entered";
+                return (
+                  <div
+                    key={activity.id}
+                    className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all ${
+                      isEntered
+                        ? "bg-emerald-500/[0.07] border-emerald-500/20 hover:bg-emerald-500/[0.12]"
+                        : "bg-rose-500/[0.07] border-rose-500/20 hover:bg-rose-500/[0.12]"
+                    }`}
+                  >
+                    <div className="flex items-center space-x-3 min-w-0">
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                          isEntered
+                            ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.35)]"
+                            : "bg-rose-500/15 border-rose-500/30 text-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.35)]"
+                        }`}
+                      >
+                        {isEntered ? <LogIn className="w-4 h-4" /> : <LogOut className="w-4 h-4" />}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-gray-900 truncate">
+                          {activity.user}{activity.username ? ` (@${activity.username})` : ""}:
+                        </h4>
+                        <p
+                          className={`text-[11px] font-semibold mt-0.5 ${
+                            isEntered ? "text-emerald-600" : "text-rose-600"
+                          }`}
+                        >
+                          {isEntered ? "Entered: " : "Exited: "}
+                          <span className="font-normal text-gray-700">
+                            {activity.timestamp || `${activity.time}, ${activity.date}`}
+                          </span>
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <span className="text-[10px] font-semibold text-gray-600 block">{activity.time}</span>
-                    <span className="text-[9px] text-gray-400">{activity.date}</span>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </motion.div>

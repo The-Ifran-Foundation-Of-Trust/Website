@@ -107,10 +107,16 @@ class LibraryServiceTest {
         LibraryVisit visit1 = new LibraryVisit();
         visit1.setStudent(mockStudent);
         visit1.setVisitDate(today);
+        visit1.setAttended(true);
+        visit1.setHoursStudied(1.0);
+        visit1.setDurationMinutes(60);
 
         LibraryVisit visit2 = new LibraryVisit();
         visit2.setStudent(mockStudent);
         visit2.setVisitDate(today.minusDays(1));
+        visit2.setAttended(true);
+        visit2.setHoursStudied(1.0);
+        visit2.setDurationMinutes(60);
 
         List<LibraryVisit> monthVisits = List.of(visit1, visit2).stream()
                 .filter(v -> !v.getVisitDate().isBefore(today.withDayOfMonth(1)))
@@ -125,6 +131,27 @@ class LibraryServiceTest {
         assertEquals(2, stats.getStreak());
         assertEquals(1, stats.getRank()); // Only this student has visits
         assertEquals(7, stats.getWeeklyStats().size());
+    }
+
+    @Test
+    @DisplayName("getStats - sub-30-minute non-qualifying visit does not grant streak")
+    void getStats_Sub30MinuteVisit_ZeroStreak() {
+        LocalDate today = LocalDate.now();
+        LibraryVisit sub30Visit = new LibraryVisit();
+        sub30Visit.setStudent(mockStudent);
+        sub30Visit.setVisitDate(today);
+        sub30Visit.setAttended(false);
+        sub30Visit.setHoursStudied(0.1);
+        sub30Visit.setDurationMinutes(7);
+
+        when(studentRepository.findByUsername("testuser")).thenReturn(Optional.of(mockStudent));
+        when(libraryVisitRepository.findByStudentIdOrderByVisitDateDesc(1)).thenReturn(List.of(sub30Visit));
+        when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of(sub30Visit));
+
+        LibraryStatsDto stats = libraryService.getStats("testuser");
+
+        assertEquals(0, stats.getStreak(), "Streak must be 0 for a 7-minute non-qualifying visit");
+        assertEquals(1, stats.getRank());
     }
 
     @Test
@@ -313,5 +340,67 @@ class LibraryServiceTest {
             libraryService.enterSession("testuser");
         });
         assertTrue(ex.getMessage().contains("Library is closed"));
+    }
+
+    @Test
+    @DisplayName("getAdminGlobalAttendance - generates chronological enter and exit events with full details")
+    void getAdminGlobalAttendance_EnterAndExitEvents_ChronologicalSort() {
+        LocalDate today = LocalDate.now(LibraryService.IST_ZONE);
+
+        StudentEntity alice = new StudentEntity();
+        alice.setId(10);
+        alice.setName("Alice Sharma");
+        alice.setUsername("alice_sharma");
+
+        LibraryVisit visit1 = new LibraryVisit();
+        visit1.setId(101);
+        visit1.setStudent(alice);
+        visit1.setVisitDate(today);
+        java.time.LocalDateTime enter1 = today.atTime(3, 35);
+        java.time.LocalDateTime exit1 = today.atTime(3, 42);
+        visit1.setCreatedAt(enter1);
+        visit1.setCheckOutTime(exit1);
+
+        StudentEntity bob = new StudentEntity();
+        bob.setId(20);
+        bob.setName("Bob Verma");
+        bob.setUsername("bob_verma");
+
+        LibraryVisit visit2 = new LibraryVisit();
+        visit2.setId(102);
+        visit2.setStudent(bob);
+        visit2.setVisitDate(today);
+        java.time.LocalDateTime enter2 = today.atTime(4, 0);
+        visit2.setCreatedAt(enter2);
+        visit2.setCheckOutTime(null);
+
+        when(libraryVisitRepository.findByVisitDateBetween(any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of(visit1, visit2));
+
+        com.tift.library.dto.AdminLibraryAttendanceDto result = libraryService.getAdminGlobalAttendance();
+
+        assertNotNull(result);
+        assertEquals(3, result.getLiveActivity().size());
+
+        // Event 1: Bob entered at 04:00 AM (latest event)
+        var item1 = result.getLiveActivity().get(0);
+        assertEquals("Bob Verma", item1.getUser());
+        assertEquals("bob_verma", item1.getUsername());
+        assertEquals("entered", item1.getAction());
+        assertEquals("04:00 AM", item1.getTime());
+
+        // Event 2: Alice exited at 03:42 AM
+        var item2 = result.getLiveActivity().get(1);
+        assertEquals("Alice Sharma", item2.getUser());
+        assertEquals("alice_sharma", item2.getUsername());
+        assertEquals("exited", item2.getAction());
+        assertEquals("03:42 AM", item2.getTime());
+
+        // Event 3: Alice entered at 03:35 AM
+        var item3 = result.getLiveActivity().get(2);
+        assertEquals("Alice Sharma", item3.getUser());
+        assertEquals("alice_sharma", item3.getUsername());
+        assertEquals("entered", item3.getAction());
+        assertEquals("03:35 AM", item3.getTime());
     }
 }

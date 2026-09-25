@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Image as ImageIcon, Loader2, Download, Calendar as CalendarIcon, CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Loader2, Download, Calendar as CalendarIcon, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "@/lib/api";
 
 export default function StudentStatsPage() {
@@ -12,11 +11,15 @@ export default function StudentStatsPage() {
   const [studentInfo, setStudentInfo] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [viewDate, setViewDate] = useState<Date>(new Date());
 
   const now = new Date();
-  const currentMonthName = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const currentYear = now.getFullYear();
-  const currentMonthIndex = now.getMonth();
+  const currentYear = viewDate.getFullYear();
+  const currentMonthIndex = viewDate.getMonth();
+  const currentMonthName = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+  const isCurrentMonth = viewDate.getFullYear() === now.getFullYear() && viewDate.getMonth() === now.getMonth();
+  const todayDate = now.getDate();
 
   // Dynamic first day offset (Monday-first: Mon=0, Tue=1, ..., Sun=6)
   const firstDayWeekday = (new Date(currentYear, currentMonthIndex, 1).getDay() + 6) % 7;
@@ -41,7 +44,6 @@ export default function StudentStatsPage() {
           }
 
           const daysInMonth = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
-          const todayDate = now.getDate();
           const denseMonthData = [];
 
           for (let d = 1; d <= daysInMonth; d++) {
@@ -51,7 +53,9 @@ export default function StudentStatsPage() {
             if (!status) {
               if (dayOfWeek === 5) {
                 status = "holiday";
-              } else if (d > todayDate) {
+              } else if (isCurrentMonth && d > todayDate) {
+                status = "future";
+              } else if (!isCurrentMonth && viewDate > now) {
                 status = "future";
               } else {
                 status = "unmarked";
@@ -72,7 +76,7 @@ export default function StudentStatsPage() {
       }
     };
     fetchData();
-  }, [period]);
+  }, [period, viewDate]);
 
   const handleDownloadCsv = async () => {
     try {
@@ -85,7 +89,7 @@ export default function StudentStatsPage() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 fade-in h-full flex flex-col pb-12">
+    <div className="w-full max-w-6xl mx-auto space-y-8 fade-in flex flex-col pb-12">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 shrink-0">
         <div>
@@ -154,97 +158,128 @@ export default function StudentStatsPage() {
       </div>
 
       {/* Main Content - Calendar Statement Card */}
-      <div className="relative flex-1 bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[520px]">
-        {/* Report Header */}
-        <div className="relative z-10 px-8 py-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center bg-gray-50/50">
-          <div>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wider mb-1">
-              Official Roster
-            </span>
-            <h2 className="text-xl font-bold text-gray-900">{currentMonthName}</h2>
+      <div className="relative w-full bg-white/80 dark:bg-gray-900/60 backdrop-blur-xl rounded-3xl shadow-xl border border-gray-100 dark:border-white/10 flex flex-col transition-all">
+        {/* Report Header with Navigation */}
+        <div className="px-6 md:px-8 py-5 border-b border-gray-100 dark:border-white/10 flex flex-col md:flex-row justify-between items-center bg-gray-50/50 dark:bg-white/[0.02] gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}
+              className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 shadow-sm hover:shadow flex items-center justify-center text-gray-800 dark:text-gray-200 border border-gray-200/80 dark:border-white/10 transition-all hover:scale-105"
+              title="Previous Month"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 uppercase tracking-wider mb-0.5">
+                Official Roster
+              </span>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">{currentMonthName}</h2>
+            </div>
+            <button
+              onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))}
+              className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 shadow-sm hover:shadow flex items-center justify-center text-gray-800 dark:text-gray-200 border border-gray-200/80 dark:border-white/10 transition-all hover:scale-105"
+              title="Next Month"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
-          <div className="mt-4 md:mt-0 flex gap-6 text-right">
+
+          <div className="flex gap-6 text-right items-center">
             <div>
               <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Student</p>
-              <p className="text-gray-900 font-semibold text-sm">{studentInfo?.name || "Student"}</p>
+              <p className="text-gray-900 dark:text-gray-100 font-semibold text-sm">{studentInfo?.name || "Student"}</p>
             </div>
             <div>
               <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Class</p>
-              <p className="text-gray-900 font-semibold text-sm">{studentInfo?.class || "Roster"}</p>
+              <p className="text-gray-900 dark:text-gray-100 font-semibold text-sm">{studentInfo?.class || "Roster"}</p>
             </div>
             <div>
               <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Attendance Rate</p>
-              <p className="text-emerald-600 font-bold text-sm">{studentInfo?.attendancePercentage ?? 0}%</p>
+              <p className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">{studentInfo?.attendancePercentage ?? 0}%</p>
             </div>
           </div>
         </div>
 
-        {/* Calendar Grid */}
-        <div className="relative z-10 flex-1 p-4 md:p-8">
+        {/* Calendar Grid Container with smooth custom scrollbar */}
+        <div className="relative z-10 p-4 md:p-8 overflow-y-auto max-h-[620px] custom-scrollbar">
           {isLoading ? (
             <div className="w-full h-64 flex items-center justify-center">
               <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
             </div>
           ) : (
-            <div className="grid grid-cols-7 gap-2 md:gap-3">
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
-                <div key={day} className="text-center text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-widest mb-1 truncate">
-                  {day}
-                </div>
-              ))}
-
-              {/* Mathematically exact weekday padding for Monday-first calendar */}
-              {period === "month" &&
-                Array.from({ length: firstDayWeekday }).map((_, i) => (
+            <div>
+              {/* Weekday pill headers per reference design */}
+              <div className="grid grid-cols-7 gap-2 md:gap-3 mb-3">
+                {["M", "T", "W", "T", "F", "S", "S"].map((day, idx) => (
                   <div
-                    key={`offset-${i}`}
-                    className="aspect-square rounded-xl border border-dashed border-gray-100 bg-gray-50/30"
-                  />
-                ))}
-
-              {calendarData.map((data, index) => (
-                <div
-                  key={`day-${index}`}
-                  className={`
-                    aspect-square rounded-xl flex flex-col items-center justify-center border transition-all hover:scale-105 cursor-default p-1
-                    ${data.status === "present" ? "bg-emerald-50/80 border-emerald-200 text-emerald-700" : ""}
-                    ${data.status === "absent" ? "bg-red-50/80 border-red-200 text-red-700" : ""}
-                    ${data.status === "future" ? "bg-white border-gray-100 text-gray-300" : ""}
-                    ${data.status === "holiday" ? "bg-indigo-50/50 border-indigo-100 text-indigo-700" : ""}
-                    ${data.status === "unmarked" ? "bg-gray-50/60 border-gray-100 text-gray-400" : ""}
-                  `}
-                >
-                  <span
-                    className={`text-sm md:text-base font-bold ${
-                      data.status === "present"
-                        ? "text-emerald-700"
-                        : data.status === "absent"
-                        ? "text-red-600"
-                        : data.status === "holiday"
-                        ? "text-indigo-600"
-                        : "text-gray-400"
-                    }`}
+                    key={`weekday-${idx}`}
+                    className="aspect-square max-w-[48px] mx-auto w-full rounded-xl bg-white dark:bg-white/10 text-gray-900 dark:text-white font-extrabold shadow-sm flex items-center justify-center text-xs md:text-sm border border-gray-200/60 dark:border-white/10"
                   >
-                    {data.day}
-                  </span>
+                    {day}
+                  </div>
+                ))}
+              </div>
 
-                  {data.status === "holiday" && (
-                    <span className="hidden sm:block text-[9px] font-bold text-indigo-500 uppercase tracking-wider mt-0.5">
-                      Holiday
-                    </span>
-                  )}
-                  {data.status === "present" && (
-                    <span className="hidden sm:block text-[9px] font-bold text-emerald-600 uppercase tracking-wider mt-0.5">
-                      Present
-                    </span>
-                  )}
-                  {data.status === "absent" && (
-                    <span className="hidden sm:block text-[9px] font-bold text-red-500 uppercase tracking-wider mt-0.5">
-                      Absent
-                    </span>
-                  )}
-                </div>
-              ))}
+              {/* Days grid */}
+              <div className="grid grid-cols-7 gap-2 md:gap-3">
+                {/* Mathematically exact weekday padding for Monday-first calendar */}
+                {period === "month" &&
+                  Array.from({ length: firstDayWeekday }).map((_, i) => (
+                    <div
+                      key={`offset-${i}`}
+                      className="aspect-square max-w-[68px] mx-auto w-full rounded-2xl border border-dashed border-gray-200/50 dark:border-white/5 bg-transparent"
+                    />
+                  ))}
+
+                {calendarData.map((data, index) => {
+                  const isToday = isCurrentMonth && data.day === todayDate;
+
+                  let statusClasses = "";
+                  let textClasses = "";
+                  let badgeLabel = "";
+
+                  if (data.status === "present") {
+                    statusClasses = "bg-emerald-500/20 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.25)]";
+                    textClasses = "text-emerald-600 dark:text-emerald-400 font-bold";
+                    badgeLabel = "Present";
+                  } else if (data.status === "absent") {
+                    statusClasses = "bg-rose-500/20 border-rose-500/40 text-rose-600 dark:text-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.35)]";
+                    textClasses = "text-rose-600 dark:text-rose-400 font-bold";
+                    badgeLabel = "Absent";
+                  } else if (data.status === "holiday") {
+                    statusClasses = "bg-sky-500/20 border-sky-500/40 text-sky-600 dark:text-sky-400 shadow-[0_0_10px_rgba(14,165,233,0.25)]";
+                    textClasses = "text-sky-600 dark:text-sky-400 font-bold";
+                    badgeLabel = "Holiday";
+                  } else if (data.status === "unmarked") {
+                    statusClasses = "bg-white/10 dark:bg-white/5 border-white/20 dark:border-white/10 backdrop-blur-md text-gray-500 dark:text-gray-400 font-medium";
+                    textClasses = "text-gray-500 dark:text-gray-400 font-medium";
+                  } else {
+                    // future
+                    statusClasses = "bg-transparent border-transparent hover:bg-white/5 text-gray-400/60 dark:text-gray-500/50 font-normal";
+                    textClasses = "text-gray-400/60 dark:text-gray-500/50 font-normal";
+                  }
+
+                  const todayBorder = isToday
+                    ? "ring-2 ring-black border-black/80 dark:ring-black dark:border-black/90 shadow-lg bg-black/10 dark:bg-black/40"
+                    : "";
+
+                  return (
+                    <div
+                      key={`day-${index}`}
+                      className={`aspect-square max-w-[68px] mx-auto w-full rounded-2xl flex flex-col items-center justify-center border transition-all hover:scale-105 cursor-default p-1 relative ${statusClasses} ${todayBorder}`}
+                    >
+                      <span className={`text-sm md:text-base ${textClasses}`}>
+                        {data.day}
+                      </span>
+                      {badgeLabel && (
+                        <span className="hidden sm:block text-[8px] font-bold uppercase tracking-wider mt-0.5 opacity-90">
+                          {badgeLabel}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

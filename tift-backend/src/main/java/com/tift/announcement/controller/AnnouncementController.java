@@ -27,8 +27,21 @@ public class AnnouncementController {
     @GetMapping("/announcements")
     public ResponseEntity<List<AnnouncementDto>> getAnnouncements(
             @RequestParam(required = false) String role,
-            @RequestParam(required = false) String className) {
-        return ResponseEntity.ok(announcementService.getAnnouncementsForAudience(role, className));
+            @RequestParam(required = false) String className,
+            org.springframework.security.core.Authentication authentication) {
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        String effectiveRole;
+        if (isAdmin) {
+            effectiveRole = "ADMIN";
+        } else {
+            if ("ADMIN".equalsIgnoreCase(role)) {
+                effectiveRole = null;
+            } else {
+                effectiveRole = role;
+            }
+        }
+        return ResponseEntity.ok(announcementService.getAnnouncementsForAudience(effectiveRole, className));
     }
 
     /**

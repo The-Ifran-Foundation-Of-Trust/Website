@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Trash2, ChevronRight, BarChart2, Loader2, AlertCircle } from "lucide-react";
 import { api, Student } from "@/lib/api";
-import { AnalyticsModal } from "@/components/dashboard/AnalyticsModal";
+import { LibraryMemberAnalyticsModal } from "@/components/dashboard/LibraryMemberAnalyticsModal";
 import { DeleteStudentModal } from "@/components/dashboard/DeleteStudentModal";
 
 export default function ManageLibraryStudentsPage() {
@@ -236,9 +236,9 @@ export default function ManageLibraryStudentsPage() {
         />
       )}
 
-      {/* Real Analytics Modal */}
+      {/* Library Member Analytics Modal */}
       {analyzingStudent && (
-        <AnalyticsModal
+        <LibraryMemberAnalyticsModal
           isOpen={!!analyzingStudent}
           onClose={() => setAnalyzingStudent(null)}
           studentName={analyzingStudent.name}

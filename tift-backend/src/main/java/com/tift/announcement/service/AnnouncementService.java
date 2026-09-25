@@ -16,6 +16,8 @@ public class AnnouncementService {
     private final AnnouncementRepository announcementRepository;
     private final com.tift.auth.service.MassEmailSlowQueueService massEmailSlowQueueService;
 
+    private static final java.time.ZoneId IST_ZONE = java.time.ZoneId.of("Asia/Kolkata");
+
     public AnnouncementService(AnnouncementRepository announcementRepository,
                                @org.springframework.beans.factory.annotation.Autowired(required = false) com.tift.auth.service.MassEmailSlowQueueService massEmailSlowQueueService) {
         this.announcementRepository = announcementRepository;
@@ -29,16 +31,22 @@ public class AnnouncementService {
 
     @Transactional(readOnly = true)
     public List<AnnouncementDto> getAnnouncementsForAudience(String role, String className) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(IST_ZONE);
+        boolean isAdmin = "ADMIN".equalsIgnoreCase(role);
         return announcementRepository.findActiveAnnouncements(now).stream()
                 .filter(a -> {
+                    if (isAdmin) return true;
                     String aud = a.getTargetAudience();
                     if (aud == null || aud.isBlank() || "ALL".equalsIgnoreCase(aud)) return true;
-                    if (role != null && (aud.equalsIgnoreCase(role) || aud.equalsIgnoreCase(role + "S"))) return true;
+                    if (role != null) {
+                        if (aud.equalsIgnoreCase(role) || aud.equalsIgnoreCase(role + "S")) return true;
+                        if (("LIBRARY".equalsIgnoreCase(role) || "LIBRARY_STUDENT".equalsIgnoreCase(role)) &&
+                            ("LIBRARY".equalsIgnoreCase(aud) || "LIBRARY_STUDENT".equalsIgnoreCase(aud))) return true;
+                    }
                     if (className != null && aud.equalsIgnoreCase(className)) return true;
                     return false;
                 })
-                .limit(10)
+                .limit(isAdmin ? 50 : 10)
                 .map(this::toDto)
                 .collect(Collectors.toList());
     }
@@ -64,7 +72,7 @@ public class AnnouncementService {
 
         Announcement announcement = new Announcement(title, content);
         if (expiryHours != null && expiryHours > 0) {
-            announcement.setExpiresAt(LocalDateTime.now().plusHours(expiryHours));
+            announcement.setExpiresAt(LocalDateTime.now(IST_ZONE).plusHours(expiryHours));
         }
         announcement.setTargetAudience(targetAudience != null && !targetAudience.isBlank() ? targetAudience : "ALL");
 
