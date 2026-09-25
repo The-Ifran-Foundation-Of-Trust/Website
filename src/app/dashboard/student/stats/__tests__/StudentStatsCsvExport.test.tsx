@@ -7,6 +7,7 @@ vi.mock("@/lib/api", () => ({
   api: {
     getStudentAttendanceCalendar: vi.fn(),
     getStudentInfo: vi.fn(),
+    downloadStudentAttendanceCsv: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
@@ -37,34 +38,40 @@ describe("StudentStatsPage Attendance Statement & CSV Export", () => {
     });
   });
 
-  it("triggers CSV statement export on click with standardized filename", async () => {
-    // Mock URL.createObjectURL and appendChild/click
-    let capturedFilename = "";
-    const createObjectURLMock = vi.fn(() => "blob:http://localhost/dummy");
-    const revokeObjectURLMock = vi.fn();
-    window.URL.createObjectURL = createObjectURLMock;
-    window.URL.revokeObjectURL = revokeObjectURLMock;
-
-    const originalAppendChild = document.body.appendChild.bind(document.body);
-    vi.spyOn(document.body, "appendChild").mockImplementation((node: Node) => {
-      if (node instanceof HTMLAnchorElement) {
-        capturedFilename = node.download;
-      }
-      return originalAppendChild(node);
-    });
-
+  it("triggers CSV statement export on click and delegates to api.downloadStudentAttendanceCsv", async () => {
     render(<StudentStatsPage />);
 
     await waitFor(() => {
       expect(screen.getByText("Download CSV")).toBeDefined();
     });
 
+    // Check "Current Week" option is in the select dropdown
+    expect(screen.getByText("Current Week")).toBeDefined();
+
     const downloadBtn = screen.getByText("Download CSV");
     fireEvent.click(downloadBtn);
 
-    expect(createObjectURLMock).toHaveBeenCalledTimes(1);
-    expect(capturedFilename).toMatch(/^attendance_Aarav_Sharma_month_[A-Za-z]+\.csv$/);
     await waitFor(() => {
+      expect(api.downloadStudentAttendanceCsv).toHaveBeenCalledWith("month");
+      expect(screen.getByText("Downloaded!")).toBeDefined();
+    });
+  });
+
+  it("downloads student CSV for Current Week when timeframe is changed", async () => {
+    render(<StudentStatsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Download CSV")).toBeDefined();
+    });
+
+    const select = screen.getByDisplayValue("Current Month");
+    fireEvent.change(select, { target: { value: "week" } });
+
+    const downloadBtn = screen.getByText("Download CSV");
+    fireEvent.click(downloadBtn);
+
+    await waitFor(() => {
+      expect(api.downloadStudentAttendanceCsv).toHaveBeenCalledWith("week");
       expect(screen.getByText("Downloaded!")).toBeDefined();
     });
   });

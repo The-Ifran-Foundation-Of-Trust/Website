@@ -12,6 +12,7 @@ vi.mock("@/lib/api", () => ({
     ]),
     saveAttendance: vi.fn().mockResolvedValue({ success: true }),
     getAttendanceReport: vi.fn().mockResolvedValue([]),
+    downloadClassAttendanceCsv: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
@@ -47,20 +48,7 @@ describe("AttendanceTable Component", () => {
     expect(screen.queryByRole("option", { name: "Class VI" })).toBeNull();
   });
 
-  it("exports CSV with standardized filename and Excel-escaped roll numbers", async () => {
-    let capturedFilename = "";
-    const createObjectURLMock = vi.fn(() => "blob:http://localhost/dummy");
-    window.URL.createObjectURL = createObjectURLMock;
-    window.URL.revokeObjectURL = vi.fn();
-
-    const originalAppendChild = document.body.appendChild.bind(document.body);
-    vi.spyOn(document.body, "appendChild").mockImplementation((node: Node) => {
-      if (node instanceof HTMLAnchorElement) {
-        capturedFilename = node.download;
-      }
-      return originalAppendChild(node);
-    });
-
+  it("exports CSV by delegating to api.downloadClassAttendanceCsv with selected class and timeframe", async () => {
     (api.getTeacherProfile as any).mockResolvedValue({
       name: "Assigned Teacher",
       username: "teacher_test",
@@ -74,10 +62,39 @@ describe("AttendanceTable Component", () => {
       expect(screen.getByText("Export CSV")).toBeDefined();
     });
 
+    // Verify "Current Week" option exists in timeframe selector
+    expect(screen.getByText("Current Week")).toBeDefined();
+
     const exportBtn = screen.getByText("Export CSV");
     fireEvent.click(exportBtn);
 
-    expect(createObjectURLMock).toHaveBeenCalledTimes(1);
-    expect(capturedFilename).toMatch(/^attendance_Class_IX_month_[A-Za-z]+\.csv$/);
+    await waitFor(() => {
+      expect(api.downloadClassAttendanceCsv).toHaveBeenCalledWith("Class IX", "month");
+    });
+  });
+
+  it("exports CSV for Current Week when timeframe dropdown is selected", async () => {
+    (api.getTeacherProfile as any).mockResolvedValue({
+      name: "Assigned Teacher",
+      username: "teacher_test",
+      role: "TEACHER",
+      assignedClasses: ["Class IX"],
+    });
+
+    render(<AttendanceTable />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Export CSV")).toBeDefined();
+    });
+
+    const select = screen.getByDisplayValue("Current Month");
+    fireEvent.change(select, { target: { value: "week" } });
+
+    const exportBtn = screen.getByText("Export CSV");
+    fireEvent.click(exportBtn);
+
+    await waitFor(() => {
+      expect(api.downloadClassAttendanceCsv).toHaveBeenCalledWith("Class IX", "week");
+    });
   });
 });

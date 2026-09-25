@@ -557,6 +557,138 @@ export const api = {
   },
 
   /**
+   * Download Class Attendance CSV statement (Teacher / Admin)
+   */
+  async downloadClassAttendanceCsv(
+    className: string,
+    timeframe: "month" | "week" = "month",
+    year?: number,
+    month?: number
+  ): Promise<void> {
+    const params = new URLSearchParams({
+      className,
+      timeframe,
+    });
+    if (year !== undefined && year !== null) {
+      params.append("year", String(year));
+    }
+    if (month !== undefined && month !== null) {
+      params.append("month", String(month));
+    }
+
+    const token = typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
+    const headers: Record<string, string> = {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    const res = await fetch(`${getBaseUrl()}/attendance/export/class?${params.toString()}`, {
+      method: "GET",
+      headers,
+    });
+
+    if (res.status === 401) {
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("token");
+        window.location.href = "/";
+      }
+      throw new Error("Unauthorized");
+    }
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Failed to download class attendance CSV (${res.status})`);
+    }
+
+    const disposition = res.headers.get("content-disposition");
+    let filename = `attendance_${className.replace(/\s+/g, "_")}_${timeframe}.csv`;
+    if (disposition && disposition.includes("filename=")) {
+      const match = disposition.match(/filename=["']?([^"';]+)["']?/);
+      if (match && match[1]) {
+        filename = match[1].trim();
+      }
+    }
+
+    const blob = await res.blob();
+    if (typeof window !== "undefined") {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    }
+  },
+
+  /**
+   * Download Student Attendance CSV statement (Student / Admin)
+   */
+  async downloadStudentAttendanceCsv(
+    timeframe: "month" | "week" = "month",
+    year?: number,
+    month?: number,
+    username?: string
+  ): Promise<void> {
+    const params = new URLSearchParams({
+      timeframe,
+    });
+    if (year !== undefined && year !== null) {
+      params.append("year", String(year));
+    }
+    if (month !== undefined && month !== null) {
+      params.append("month", String(month));
+    }
+    if (username) {
+      params.append("username", username);
+    }
+
+    const token = typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
+    const headers: Record<string, string> = {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    const res = await fetch(`${getBaseUrl()}/attendance/export/student?${params.toString()}`, {
+      method: "GET",
+      headers,
+    });
+
+    if (res.status === 401) {
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("token");
+        window.location.href = "/";
+      }
+      throw new Error("Unauthorized");
+    }
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Failed to download student attendance CSV (${res.status})`);
+    }
+
+    const disposition = res.headers.get("content-disposition");
+    let filename = `attendance_student_${timeframe}.csv`;
+    if (disposition && disposition.includes("filename=")) {
+      const match = disposition.match(/filename=["']?([^"';]+)["']?/);
+      if (match && match[1]) {
+        filename = match[1].trim();
+      }
+    }
+
+    const blob = await res.blob();
+    if (typeof window !== "undefined") {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    }
+  },
+
+  /**
    * Check if library attendance is marked for today
    */
   async checkLibraryAttendance() {

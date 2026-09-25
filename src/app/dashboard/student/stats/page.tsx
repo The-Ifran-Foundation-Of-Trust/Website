@@ -74,52 +74,14 @@ export default function StudentStatsPage() {
     fetchData();
   }, [period]);
 
-  const handleDownloadCsv = () => {
-    let recordsToExport = [...calendarData];
-    if (csvTimeframe === "week") {
-      recordsToExport = recordsToExport.slice(-7);
+  const handleDownloadCsv = async () => {
+    try {
+      await api.downloadStudentAttendanceCsv(csvTimeframe);
+      setDownloadSuccess(true);
+      setTimeout(() => setDownloadSuccess(false), 3000);
+    } catch (err) {
+      console.error("Failed to download student attendance CSV:", err);
     }
-
-    const monthName = now.toLocaleDateString("en-US", { month: "long" });
-    const weekNum = Math.ceil(now.getDate() / 7);
-    const sanitizedStudent = (studentInfo?.name || "Student").replace(/\s+/g, "_");
-    const rollNo = (studentInfo as any)?.rollNo || (studentInfo as any)?.rollNumber || "";
-    const escapedRollNo = rollNo ? `="${rollNo}"` : `""`;
-    const studentName = studentInfo?.name || "Student";
-
-    const headers = ["Roll No", "Student Name", "Date", "Day", "Status"];
-    const rows = recordsToExport.map((item) => {
-      const dateStr = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(item.day).padStart(2, "0")}`;
-      const dayDate = new Date(currentYear, currentMonthIndex, item.day);
-      const dayName = isNaN(dayDate.getTime()) ? "" : dayDate.toLocaleDateString("en-US", { weekday: "long" });
-      const statusLabel =
-        item.status === "present"
-          ? "Present"
-          : item.status === "absent"
-          ? "Absent"
-          : item.status === "holiday"
-          ? "Holiday"
-          : item.status === "future"
-          ? "Future"
-          : "Not Marked";
-      return `${escapedRollNo},"${studentName}","${dateStr}","${dayName}","${statusLabel}"`;
-    });
-
-    const csvContent = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = csvTimeframe === "month"
-      ? `attendance_${sanitizedStudent}_month_${monthName}.csv`
-      : `attendance_${sanitizedStudent}_weekly_Week${weekNum}_${monthName}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    setDownloadSuccess(true);
-    setTimeout(() => setDownloadSuccess(false), 3000);
   };
 
   return (
@@ -148,7 +110,7 @@ export default function StudentStatsPage() {
               className="px-2 py-1.5 text-xs font-semibold text-gray-700 bg-transparent outline-none cursor-pointer border-r border-gray-200 mr-1"
             >
               <option value="month">Current Month</option>
-              <option value="week">Past 7 Days</option>
+              <option value="week">Current Week</option>
             </select>
             <button
               onClick={handleDownloadCsv}

@@ -74,38 +74,16 @@ export function AttendanceTable() {
     }
   };
 
-  const handleExportCsv = () => {
+  const handleExportCsv = async () => {
     if (students.length === 0) return;
     setIsExporting(true);
-
-    const now = new Date();
-    const monthName = now.toLocaleDateString("en-US", { month: "long" });
-    const weekNum = Math.ceil(now.getDate() / 7);
-    const dateStr = now.toISOString().split("T")[0];
-    const headers = ["Roll No", "Student Name", "Class", "Date", "Status"];
-
-    const rows = students.map((student, idx) => {
-      const rollNo = student.rollNo || student.rollNumber || `T-${String(idx + 1).padStart(2, "0")}`;
-      const marked = attendance[student.id];
-      const status = marked === "present" ? "Present" : marked === "absent" ? "Absent" : isSaved ? "Marked" : "Unmarked";
-      return `="${rollNo}","${student.name}","${selectedClass}","${dateStr}","${status}"`;
-    });
-
-    const csvContent = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    const sanitizedClass = selectedClass.replace(/\s+/g, "_");
-    link.href = url;
-    link.download = csvTimeframe === "month"
-      ? `attendance_${sanitizedClass}_month_${monthName}.csv`
-      : `attendance_${sanitizedClass}_weekly_Week${weekNum}_${monthName}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    setTimeout(() => setIsExporting(false), 2000);
+    try {
+      await api.downloadClassAttendanceCsv(selectedClass, csvTimeframe);
+    } catch (err) {
+      console.error("Failed to export class attendance CSV", err);
+    } finally {
+      setTimeout(() => setIsExporting(false), 2000);
+    }
   };
 
   // Calculate IST countdown to midnight
@@ -205,7 +183,7 @@ export function AttendanceTable() {
               className="px-2 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-transparent outline-none cursor-pointer border-r border-gray-200 dark:border-slate-800 mr-1"
             >
               <option value="month">Current Month</option>
-              <option value="week">Past 7 Days</option>
+              <option value="week">Current Week</option>
             </select>
             <button
               type="button"
