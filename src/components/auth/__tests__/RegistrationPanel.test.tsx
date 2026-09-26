@@ -14,16 +14,13 @@ vi.mock("@/lib/api", () => ({
   },
 }));
 
-// Mock OTPModal to immediately invoke onVerify when requested
-vi.mock("../OTPModal", () => ({
-  OTPModal: ({ isOpen, onVerify }: any) => {
-    if (!isOpen) return null;
-    return (
-      <div data-testid="otp-modal">
-        <button onClick={() => onVerify("123456")}>Confirm OTP</button>
-      </div>
-    );
-  },
+// Mock InlineOtpVerification to immediately invoke onVerify when requested
+vi.mock("../InlineOtpVerification", () => ({
+  InlineOtpVerification: ({ onVerify }: any) => (
+    <div data-testid="otp-modal">
+      <button onClick={() => onVerify("123456")}>Confirm OTP</button>
+    </div>
+  ),
 }));
 
 describe("RegistrationPanel role routing", () => {

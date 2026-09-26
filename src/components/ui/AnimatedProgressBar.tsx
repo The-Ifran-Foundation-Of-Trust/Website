@@ -19,6 +19,7 @@ export function AnimatedProgressBar({
     // Check prefers-reduced-motion
     if (
       typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       setWidth(Math.min(Math.max(value, 0), 100));

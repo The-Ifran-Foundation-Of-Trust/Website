@@ -82,9 +82,12 @@ export function AnimatedNumber({
     return <span className={className}>{value}</span>;
   }
 
+  const hasDecimals = numericValue % 1 !== 0;
+  const effectiveDecimals = decimals > 0 ? decimals : (hasDecimals ? 1 : 0);
+
   const formatted =
-    decimals > 0
-      ? displayValue.toFixed(decimals)
+    effectiveDecimals > 0
+      ? displayValue.toFixed(effectiveDecimals)
       : Math.round(displayValue).toString();
 
   return (

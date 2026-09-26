@@ -12,15 +12,12 @@ vi.mock("@/lib/api", () => ({
   },
 }));
 
-vi.mock("../OTPModal", () => ({
-  OTPModal: ({ isOpen, onVerify }: any) => {
-    if (!isOpen) return null;
-    return (
-      <div data-testid="otp-modal">
-        <button onClick={() => onVerify("123456")}>Confirm OTP</button>
-      </div>
-    );
-  },
+vi.mock("../InlineOtpVerification", () => ({
+  InlineOtpVerification: ({ onVerify }: any) => (
+    <div data-testid="otp-modal">
+      <button onClick={() => onVerify("123456")}>Confirm OTP</button>
+    </div>
+  ),
 }));
 
 describe("StudentRegistrationPanel requestedClass", () => {

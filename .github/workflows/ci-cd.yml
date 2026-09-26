@@ -2,9 +2,11 @@ name: TIFT CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, master, backend, aftab ]
   pull_request:
-    branches: [ main, master, backend, aftab ]
+
+permissions:
+  contents: read
+  checks: write
 
 jobs:
   security-scan:

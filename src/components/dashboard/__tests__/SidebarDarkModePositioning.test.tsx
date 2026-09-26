@@ -15,6 +15,8 @@ vi.mock("@/lib/api", () => ({
   api: {
     clearToken: vi.fn(),
     getStudentProfile: vi.fn().mockResolvedValue({ name: "Alice", class: "Class IX" }),
+    getPendingVerifications: vi.fn().mockResolvedValue([]),
+    getTeacherVerifications: vi.fn().mockResolvedValue([]),
   },
 }));
 
