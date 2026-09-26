@@ -28,6 +28,7 @@ import {
 } from "recharts";
 import { useState, useEffect } from "react";
 import { api, LibraryStats, Announcement } from "@/lib/api";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 
 export default function LibraryDashboardPage() {
   const [activeSession, setActiveSession] = useState<any>(null);
@@ -169,10 +170,22 @@ export default function LibraryDashboardPage() {
         className="flex flex-col md:flex-row md:items-end justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Library Reading Lounge</h1>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
+          <motion.h1
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight"
+          >
+            Library Reading Lounge
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08 }}
+            className="text-sm text-gray-500 dark:text-slate-400 mt-1"
+          >
             Track your continuous study sessions, view weekly analytics, and climb the leaderboard.
-          </p>
+          </motion.p>
         </div>
 
         {operatingHours && (
@@ -211,7 +224,7 @@ export default function LibraryDashboardPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="reveal p-8 bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6"
+        className="p-8 bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6"
       >
         <div className="space-y-2 text-center md:text-left">
           <div className="flex items-center justify-center md:justify-start gap-2">
@@ -270,7 +283,7 @@ export default function LibraryDashboardPage() {
       </motion.div>
 
       {/* KPI Cards: Streak & Rank */}
-      <div className="reveal grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -284,7 +297,9 @@ export default function LibraryDashboardPage() {
               Active Streak
             </p>
             <div className="flex items-baseline space-x-2">
-              <span className="text-3xl font-bold text-gray-900 dark:text-white">{stats?.streak || 0}</span>
+              <span className="text-3xl font-bold text-gray-900 dark:text-white font-mono">
+                <AnimatedNumber value={stats?.streak || 0} />
+              </span>
               <span className="text-xs font-medium text-gray-400 dark:text-slate-500">consecutive days</span>
             </div>
             <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">Requires 30+ min study sessions</p>
@@ -305,7 +320,9 @@ export default function LibraryDashboardPage() {
               Global Leaderboard Rank
             </p>
             <div className="flex items-baseline space-x-2">
-              <span className="text-3xl font-bold text-gray-900 dark:text-white">#{stats?.rank || 1}</span>
+              <span className="text-3xl font-bold text-gray-900 dark:text-white font-mono">
+                <AnimatedNumber prefix="#" value={stats?.rank || 1} />
+              </span>
               <span className="text-xs font-medium text-gray-400 dark:text-slate-500">among peers</span>
             </div>
             <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">Sorted by streak and total hours</p>
@@ -314,7 +331,7 @@ export default function LibraryDashboardPage() {
       </div>
 
       {/* Dual Graphs: Hours Studied & Attendance Trend */}
-      <div className="reveal grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Graph 1: Weekly Hours Studied */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -346,11 +363,21 @@ export default function LibraryDashboardPage() {
                 <Tooltip
                   contentStyle={{
                     borderRadius: "1rem",
-                    border: "1px solid #e2e8f0",
+                    border: "1px solid rgba(226, 232, 240, 0.8)",
+                    backgroundColor: "#ffffff",
                     boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
                   }}
                 />
-                <Area type="monotone" dataKey="hours" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorHours)" />
+                <Area
+                  type="monotone"
+                  dataKey="hours"
+                  stroke="#3b82f6"
+                  strokeWidth={3}
+                  fillOpacity={1}
+                  fill="url(#colorHours)"
+                  isAnimationActive={true}
+                  animationDuration={650}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -365,11 +392,11 @@ export default function LibraryDashboardPage() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-emerald-600" />
+              <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 Attendance Qualification Trend
               </h3>
-              <p className="text-xs text-gray-400">Sessions qualifying (≥ 30 min continuous)</p>
+              <p className="text-xs text-gray-400 dark:text-slate-500">Sessions qualifying (≥ 30 min continuous)</p>
             </div>
           </div>
           <div className="h-60 w-full pt-2">
@@ -381,18 +408,26 @@ export default function LibraryDashboardPage() {
                 }))}
                 margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-slate-100 dark:text-slate-800/80" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: "#94a3b8", fontSize: 11 }} ticks={[0, 1]} />
                 <Tooltip
                   formatter={(value: any) => (value === 1 ? ["Qualified", "Attendance"] : ["Unqualified", "Attendance"])}
                   contentStyle={{
                     borderRadius: "1rem",
-                    border: "1px solid #e2e8f0",
+                    border: "1px solid rgba(226, 232, 240, 0.8)",
+                    backgroundColor: "#ffffff",
                     boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
                   }}
                 />
-                <Bar dataKey="attended" fill="#10b981" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar
+                  dataKey="attended"
+                  fill="#10b981"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={36}
+                  isAnimationActive={true}
+                  animationDuration={650}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -29,7 +29,7 @@ export function AdminSidebar() {
       portalSubtitle="Enterprise Management"
       navItems={ADMIN_NAV_ITEMS}
       defaultUser={{
-        name: typeof window !== "undefined" ? sessionStorage.getItem("username") || "System Admin" : "System Admin",
+        name: "System Admin",
         role: "Administrator",
       }}
     />

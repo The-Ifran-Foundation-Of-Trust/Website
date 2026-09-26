@@ -43,6 +43,7 @@ export function AuthCard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const isFlipped = view !== "options";
+  const isRegistration = view.startsWith("register");
 
   const handleSelect = useCallback((role: "teacher" | "student" | "library" | "admin") => {
     setDirection(1);
@@ -103,12 +104,12 @@ export function AuthCard() {
           }}
           style={{ transformStyle: "preserve-3d" }}
         >
-          <div className="flex flex-col md:flex-row w-full min-h-[580px] md:h-[580px]">
+          <div className={`flex flex-col md:flex-row w-full ${isRegistration ? "min-h-[620px] md:h-[620px]" : "min-h-[580px] md:h-[580px]"}`}>
             {/* Left/Form Side */}
             <motion.div
               layout
               transition={panelTransition}
-              className="w-full md:w-1/2 flex flex-col justify-center relative bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-3xl border-r border-slate-100 dark:border-slate-800/80 min-h-[580px] md:min-h-0 transition-colors duration-300"
+              className={`w-full md:w-1/2 flex flex-col ${isRegistration ? "justify-start overflow-y-auto custom-scrollbar" : "justify-center overflow-hidden"} relative bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-3xl border-r border-slate-100 dark:border-slate-800/80 min-h-[580px] md:min-h-0 transition-colors duration-300`}
               style={{ order: isFlipped ? 2 : 1 }}
             >
               <AnimatePresence mode="wait" custom={direction}>
@@ -213,7 +214,7 @@ export function AuthCard() {
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="w-full h-full"
+                    className="w-full"
                   >
                     <StudentRegistrationPanel 
                       onBack={() => { setDirection(-1); setView("student"); }} 
@@ -230,7 +231,7 @@ export function AuthCard() {
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="w-full h-full"
+                    className="w-full"
                   >
                     <RegistrationPanel 
                       role="teacher"
@@ -248,7 +249,7 @@ export function AuthCard() {
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="w-full h-full"
+                    className="w-full"
                   >
                     <RegistrationPanel 
                       role="library"

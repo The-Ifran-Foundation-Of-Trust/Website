@@ -24,6 +24,7 @@ import {
   Legend,
 } from "recharts";
 import { api, StudentAnalytics } from "@/lib/api";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 
 interface AnalyticsModalProps {
   isOpen: boolean;
@@ -227,7 +228,7 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
                         </span>
                       </div>
                       <div className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                        {analytics.attendancePercentage}%
+                        <AnimatedNumber value={analytics.attendancePercentage} suffix="%" />
                       </div>
                     </div>
                     <div className="text-xs text-emerald-700/90 dark:text-emerald-400/90 mt-3 font-medium flex items-center gap-1">
@@ -250,7 +251,7 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
                         )}
                       </div>
                       <div className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                        {analytics.currentStreak}{" "}
+                        <AnimatedNumber value={analytics.currentStreak} />{" "}
                         <span className="text-lg font-semibold text-gray-500 dark:text-slate-400">
                           Day{analytics.currentStreak === 1 ? "" : "s"}
                         </span>
@@ -274,7 +275,7 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
                         </span>
                       </div>
                       <div className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                        {attendedCount}{" "}
+                        <AnimatedNumber value={attendedCount} />{" "}
                         <span className="text-lg font-normal text-gray-400 dark:text-slate-500">
                           / {totalSessions}
                         </span>
@@ -290,22 +291,26 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3 rounded-xl bg-gray-50 dark:bg-slate-900/60 border border-gray-100 dark:border-slate-800 flex flex-col">
                     <span className="text-[11px] text-gray-500 dark:text-slate-400 font-medium">Present Days</span>
-                    <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">{attendedCount}</span>
+                    <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                      <AnimatedNumber value={attendedCount} />
+                    </span>
                   </div>
                   <div className="p-3 rounded-xl bg-gray-50 dark:bg-slate-900/60 border border-gray-100 dark:border-slate-800 flex flex-col">
                     <span className="text-[11px] text-gray-500 dark:text-slate-400 font-medium">Absent Days</span>
-                    <span className="text-base font-bold text-rose-600 dark:text-rose-400">{absentCount}</span>
+                    <span className="text-base font-bold text-rose-600 dark:text-rose-400">
+                      <AnimatedNumber value={absentCount} />
+                    </span>
                   </div>
                   <div className="p-3 rounded-xl bg-gray-50 dark:bg-slate-900/60 border border-gray-100 dark:border-slate-800 flex flex-col">
                     <span className="text-[11px] text-gray-500 dark:text-slate-400 font-medium">Longest Streak</span>
                     <span className="text-base font-bold text-gray-900 dark:text-white">
-                      {analytics.longestStreak ?? analytics.currentStreak} Days
+                      <AnimatedNumber value={analytics.longestStreak ?? analytics.currentStreak} suffix=" Days" />
                     </span>
                   </div>
                   <div className="p-3 rounded-xl bg-gray-50 dark:bg-slate-900/60 border border-gray-100 dark:border-slate-800 flex flex-col">
                     <span className="text-[11px] text-gray-500 dark:text-slate-400 font-medium">Overall Rate</span>
                     <span className="text-base font-bold text-gray-900 dark:text-white">
-                      {analytics.attendancePercentage}%
+                      <AnimatedNumber value={analytics.attendancePercentage} suffix="%" />
                     </span>
                   </div>
                 </div>
@@ -402,6 +407,9 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
                             fill="#10b981"
                             radius={[4, 4, 0, 0]}
                             maxBarSize={36}
+                            isAnimationActive={true}
+                            animationDuration={650}
+                            animationEasing="ease-out"
                           />
                           <Bar
                             dataKey="absent"
@@ -409,6 +417,9 @@ export function AnalyticsModal({ isOpen, onClose, studentName, studentId }: Anal
                             fill="#f43f5e"
                             radius={[4, 4, 0, 0]}
                             maxBarSize={36}
+                            isAnimationActive={true}
+                            animationDuration={650}
+                            animationEasing="ease-out"
                           />
                         </BarChart>
                       </ResponsiveContainer>

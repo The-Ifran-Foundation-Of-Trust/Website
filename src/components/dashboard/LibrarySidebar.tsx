@@ -23,7 +23,7 @@ export function LibrarySidebar() {
       portalSubtitle="Student Reading Hub"
       navItems={LIBRARY_NAV_ITEMS}
       defaultUser={{
-        name: typeof window !== "undefined" ? sessionStorage.getItem("username") || "Library Student" : "Library Student",
+        name: "Library Student",
         role: "Library Member",
       }}
     />

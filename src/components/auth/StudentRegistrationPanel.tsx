@@ -176,44 +176,39 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
   }
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14">
-
-      {/* Back button */}
+    <div className="relative w-full flex flex-col justify-start px-6 sm:px-10 py-6 pb-8">
+      {/* Header with integrated Back Button */}
       <motion.div
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="absolute top-6 left-6"
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.05 }}
+        className="flex items-center gap-3 mb-4 shrink-0"
       >
         <Button
           variant="ghost"
           size="icon"
           onClick={onBack}
-          className="rounded-full"
+          className="rounded-full shrink-0 text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white"
           aria-label="Go back to login"
           disabled={isLoading}
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-      >
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white mb-2 mt-14 md:mt-6">
-          New Registration
-        </h1>
-        <p className="text-gray-500 dark:text-slate-400 mb-8 text-sm">
-          Submit an application to join the institute.
-        </p>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Student Registration
+          </h1>
+          <p className="text-gray-500 dark:text-slate-400 text-xs">
+            Submit an application to join the academic cohort.
+          </p>
+        </div>
       </motion.div>
 
       <motion.form
-        initial={{ opacity: 0, y: 15 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="space-y-4"
+        transition={{ delay: 0.12 }}
+        className="space-y-3.5 flex-1"
         onSubmit={handleSubmit}
       >
         {error && (

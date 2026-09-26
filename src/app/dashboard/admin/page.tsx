@@ -29,6 +29,7 @@ import {
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { api, VerificationRequest } from "@/lib/api";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 
 interface DailyTrend {
   date: string;
@@ -188,7 +189,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => (
           <motion.div
             key={stat.title}
@@ -205,7 +206,7 @@ export default function AdminDashboardPage() {
                 {stat.title}
               </p>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mt-0.5 tracking-tight">
-                {stat.value}
+                <AnimatedNumber value={stat.value} />
               </h3>
               <p className="text-[11px] text-gray-400 dark:text-slate-500 truncate mt-0.5">
                 {stat.subtitle}
@@ -216,7 +217,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Charts Grid */}
-      <div className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 7-Day Attendance Trend Area Chart */}
         <div className="lg:col-span-2 bg-white dark:bg-[#0b1120] p-6 rounded-3xl border border-gray-100 dark:border-slate-800/80 shadow-sm flex flex-col justify-between">
           <div>
@@ -326,6 +327,9 @@ export default function AdminDashboardPage() {
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#presentGradAdmin)"
+                    isAnimationActive={true}
+                    animationDuration={650}
+                    animationEasing="ease-out"
                     activeDot={{ r: 5, fill: "#10b981", stroke: "#ffffff", strokeWidth: 2, cursor: "pointer" }}
                   />
                   <Area
@@ -336,6 +340,9 @@ export default function AdminDashboardPage() {
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#absentGradAdmin)"
+                    isAnimationActive={true}
+                    animationDuration={650}
+                    animationEasing="ease-out"
                     activeDot={{ r: 4, fill: "#f43f5e", stroke: "#ffffff", strokeWidth: 1.5, cursor: "pointer" }}
                   />
                 </AreaChart>
@@ -414,6 +421,9 @@ export default function AdminDashboardPage() {
                     name="Enrolled"
                     fill="#10b981"
                     radius={[6, 6, 0, 0]}
+                    isAnimationActive={true}
+                    animationDuration={650}
+                    animationEasing="ease-out"
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -440,7 +450,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Live Recent Pending Applications Feed */}
-      <div className="reveal bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800/80 shadow-sm p-6 space-y-4">
+      <div className="bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800/80 shadow-sm p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-900/50 flex items-center justify-center flex-shrink-0">

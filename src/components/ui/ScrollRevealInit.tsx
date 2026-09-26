@@ -1,20 +1,28 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export function ScrollRevealInit() {
+  const pathname = usePathname();
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     // Check for reduced motion preference
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      // If reduced motion is preferred or observer not supported, reveal everything immediately
       document.querySelectorAll(".reveal").forEach((el) => {
         el.classList.add("is-visible");
       });
       return;
     }
+
+    const isInViewport = (el: Element) => {
+      const rect = el.getBoundingClientRect();
+      const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+      return rect.top < windowHeight + 40 && rect.bottom > -40;
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -28,8 +36,8 @@ export function ScrollRevealInit() {
         });
       },
       {
-        threshold: 0.12,
-        rootMargin: "0px 0px -30px 0px",
+        threshold: 0.05,
+        rootMargin: "0px 0px 40px 0px",
       }
     );
 
@@ -37,6 +45,9 @@ export function ScrollRevealInit() {
       const elements = document.querySelectorAll(".reveal:not([data-reveal-observed])");
       elements.forEach((el) => {
         el.setAttribute("data-reveal-observed", "true");
+        if (isInViewport(el)) {
+          el.classList.add("is-visible");
+        }
         observer.observe(el);
       });
     };
@@ -54,7 +65,7 @@ export function ScrollRevealInit() {
       observer.disconnect();
       mutationObserver.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

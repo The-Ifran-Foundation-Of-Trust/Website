@@ -25,7 +25,7 @@ export function Sidebar() {
       portalSubtitle="Faculty Portal"
       navItems={TEACHER_NAV_ITEMS}
       defaultUser={{
-        name: typeof window !== "undefined" ? sessionStorage.getItem("username") || "Teacher" : "Teacher",
+        name: "Teacher",
         role: "Faculty Member",
       }}
     />

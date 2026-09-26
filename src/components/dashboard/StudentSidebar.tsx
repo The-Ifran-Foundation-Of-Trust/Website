@@ -39,7 +39,7 @@ export function StudentSidebar() {
       portalSubtitle="Academic Center"
       navItems={STUDENT_NAV_ITEMS}
       defaultUser={{
-        name: typeof window !== "undefined" ? sessionStorage.getItem("username") || "Student User" : "Student User",
+        name: "Student User",
         role: "Enrolled Student",
       }}
       onFetchProfile={fetchStudentProfile}

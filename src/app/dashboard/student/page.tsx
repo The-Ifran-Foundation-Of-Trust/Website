@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Calendar, Flame, AlertCircle, Loader2, Megaphone, Clock, AlertOctagon, Info } from "lucide-react";
 import { HoverCard } from "@/components/ui/HoverCard";
 import { api, Announcement } from "@/lib/api";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 
 const COLORS = {
   attended: "#10b981", // Emerald 500
@@ -76,19 +77,27 @@ export default function StudentDashboardPage() {
   return (
     <div className="w-full max-w-6xl mx-auto space-y-8 pb-12">
       {/* Welcome Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+      <div>
+        <motion.h1
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight"
+        >
           Good Day, <span className="text-emerald-600 dark:text-emerald-400">{stats.name ? stats.name.split(" ")[0] : "Student"}</span>
-        </h1>
-        <p className="text-gray-500 dark:text-slate-400 mt-1 font-medium">{currentDate}</p>
-      </motion.div>
+        </motion.h1>
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.08 }}
+          className="text-gray-500 dark:text-slate-400 mt-1 font-medium"
+        >
+          {currentDate}
+        </motion.p>
+      </div>
 
       {/* KPI Cards */}
-      <div className="reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <HoverCard className="rounded-3xl p-6 shadow-sm bg-white dark:bg-[#0b1120] border border-gray-100 dark:border-slate-800 flex flex-col justify-center h-full">
             <div className="flex items-center space-x-4 mb-2">
@@ -97,7 +106,9 @@ export default function StudentDashboardPage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-500 dark:text-slate-400">Classes Attended</p>
-                <h3 className="text-3xl font-bold text-gray-900 dark:text-white">{stats.monthlyClassesAttended}</h3>
+                <h3 className="text-3xl font-bold text-gray-900 dark:text-white font-mono">
+                  <AnimatedNumber value={stats.monthlyClassesAttended ?? 0} />
+                </h3>
               </div>
             </div>
             <p className="text-xs text-gray-400 dark:text-slate-500 mt-2">Enrolled in {stats.class || "Academic Roster"}</p>
@@ -112,8 +123,8 @@ export default function StudentDashboardPage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-500 dark:text-slate-400">Current Streak</p>
-                <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
-                  {stats.currentStreak} <span className="text-sm font-medium text-gray-400 dark:text-slate-500">days</span>
+                <h3 className="text-3xl font-bold text-gray-900 dark:text-white font-mono">
+                  <AnimatedNumber value={stats.currentStreak ?? 0} /> <span className="text-sm font-medium text-gray-400 dark:text-slate-500 font-sans">days</span>
                 </h3>
               </div>
             </div>
@@ -143,7 +154,7 @@ export default function StudentDashboardPage() {
       </div>
 
       {/* Donut Chart: Attended vs Absent Strictly */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="reveal">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
         <HoverCard className="rounded-3xl p-8 shadow-sm bg-white dark:bg-[#0b1120] border border-gray-100 dark:border-slate-800">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="w-full md:w-1/2">
@@ -154,14 +165,18 @@ export default function StudentDashboardPage() {
                 <div className="flex items-center">
                   <div className="w-4 h-4 rounded-full bg-emerald-500 mr-3" />
                   <div>
-                    <p className="font-semibold text-gray-900 dark:text-white text-sm">Attended ({pieData[0].value})</p>
+                    <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                      Attended (<AnimatedNumber value={pieData[0].value} />)
+                    </p>
                     <p className="text-xs text-gray-400 dark:text-slate-500">Total sessions present</p>
                   </div>
                 </div>
                 <div className="flex items-center">
                   <div className="w-4 h-4 rounded-full bg-red-500 mr-3" />
                   <div>
-                    <p className="font-semibold text-gray-900 dark:text-white text-sm">Absent ({pieData[1].value})</p>
+                    <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                      Absent (<AnimatedNumber value={pieData[1].value} />)
+                    </p>
                     <p className="text-xs text-gray-400 dark:text-slate-500">Total sessions missed</p>
                   </div>
                 </div>
@@ -182,6 +197,8 @@ export default function StudentDashboardPage() {
                       outerRadius={95}
                       paddingAngle={4}
                       dataKey="value"
+                      isAnimationActive={true}
+                      animationDuration={650}
                     >
                       {pieData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
@@ -190,7 +207,8 @@ export default function StudentDashboardPage() {
                     <Tooltip
                       contentStyle={{
                         borderRadius: "1rem",
-                        border: "1px solid #e2e8f0",
+                        border: "1px solid rgba(226, 232, 240, 0.8)",
+                        backgroundColor: "#ffffff",
                         boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
                       }}
                     />
@@ -203,7 +221,7 @@ export default function StudentDashboardPage() {
       </motion.div>
 
       {/* Class Announcements & Class Off Feed */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="reveal">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
         <HoverCard className="rounded-3xl p-8 shadow-sm bg-white dark:bg-[#0b1120] border border-gray-100 dark:border-slate-800 space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">

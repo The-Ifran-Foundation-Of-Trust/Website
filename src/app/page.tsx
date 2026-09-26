@@ -5,7 +5,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-8 overflow-hidden bg-slate-50 dark:bg-[#030712] transition-colors duration-300">
+    <main className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-8 overflow-x-hidden bg-slate-50 dark:bg-[#030712] transition-colors duration-300">
       <LightPreloader />
       
       {/* Top Left Theme Toggle */}

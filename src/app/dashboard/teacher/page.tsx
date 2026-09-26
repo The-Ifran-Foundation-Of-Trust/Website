@@ -18,6 +18,8 @@ import {
 } from "recharts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
+import { AnimatedProgressBar } from "@/components/ui/AnimatedProgressBar";
 import { 
   AlertOctagon, 
   X, 
@@ -362,12 +364,22 @@ export default function TeacherDashboard() {
           </div>
 
           {/* Heading */}
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <motion.h1
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+          >
             Good Day, {username}
-          </h1>
+          </motion.h1>
 
           {/* Date & Contextual Meta */}
-          <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08 }}
+            className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-slate-500 dark:text-slate-400"
+          >
             <span className="inline-flex items-center gap-1.5 font-medium">
               <CalendarDays className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               {date}
@@ -376,7 +388,7 @@ export default function TeacherDashboard() {
             <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
               {assignedClasses.length} Assigned {assignedClasses.length === 1 ? "Class" : "Classes"}
             </span>
-          </div>
+          </motion.div>
         </div>
 
         {/* Header Actions */}
@@ -419,7 +431,7 @@ export default function TeacherDashboard() {
       </motion.div>
 
       {/* 2. Summary Statistics (Section 9: Number Emphasis, Hierarchy, Skeletons) */}
-      <div className="reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
         {/* Card 1: Total Students */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
@@ -441,7 +453,7 @@ export default function TeacherDashboard() {
               <div className="h-9 w-20 rounded-lg bg-slate-100 dark:bg-slate-800/80 animate-pulse mb-2" />
             ) : (
               <h3 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white font-mono">
-                {formattedTotalStudents}
+                <AnimatedNumber value={totalStudents ?? 0} />
               </h3>
             )}
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
@@ -473,13 +485,13 @@ export default function TeacherDashboard() {
               <div className="flex items-baseline gap-6">
                 <div>
                   <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono">
-                    {formattedPresent}
+                    <AnimatedNumber value={stats?.totalPresent ?? 0} />
                   </span>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 ml-1.5">Present</span>
                 </div>
                 <div>
                   <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-500 dark:text-rose-400 font-mono">
-                    {formattedAbsent}
+                    <AnimatedNumber value={stats?.totalAbsent ?? 0} />
                   </span>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 ml-1.5">Absent</span>
                 </div>
@@ -513,17 +525,18 @@ export default function TeacherDashboard() {
             ) : (
               <div className="flex items-baseline gap-2">
                 <h3 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white font-mono">
-                  {overallPercentage}%
+                  <AnimatedNumber value={overallPercentage} suffix="%" />
                 </h3>
                 <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Rate</span>
               </div>
             )}
 
             {/* Visual Progress Bar */}
-            <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800/90 overflow-hidden mt-3 mb-1">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-500"
-                style={{ width: `${Math.min(overallPercentage, 100)}%` }}
+            <div className="mt-3 mb-1">
+              <AnimatedProgressBar
+                value={overallPercentage}
+                className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800/90 overflow-hidden"
+                barClassName="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400"
               />
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -534,7 +547,7 @@ export default function TeacherDashboard() {
       </div>
 
       {/* 3. Analytics Grid (Section 10, 11, 12, 13: 7-Day Trend Chart + Present vs Absent Composition) */}
-      <div className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main 7-Day Attendance Trend AreaChart (2 Cols) */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
@@ -665,6 +678,8 @@ export default function TeacherDashboard() {
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorTeacherPresent)"
+                    isAnimationActive={true}
+                    animationDuration={650}
                     activeDot={{
                       r: 6,
                       strokeWidth: 2,
@@ -683,6 +698,8 @@ export default function TeacherDashboard() {
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#colorTeacherAbsent)"
+                    isAnimationActive={true}
+                    animationDuration={650}
                     activeDot={{
                       r: 5,
                       strokeWidth: 2,
@@ -759,7 +776,7 @@ export default function TeacherDashboard() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
-                      {stats?.totalPresent ?? 0}
+                      <AnimatedNumber value={stats?.totalPresent ?? 0} />
                     </span>
                     <span className="text-[11px] font-medium text-slate-400">
                       {totalRecordedToday > 0
@@ -776,7 +793,7 @@ export default function TeacherDashboard() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
-                      {stats?.totalAbsent ?? 0}
+                      <AnimatedNumber value={stats?.totalAbsent ?? 0} />
                     </span>
                     <span className="text-[11px] font-medium text-slate-400">
                       {totalRecordedToday > 0
