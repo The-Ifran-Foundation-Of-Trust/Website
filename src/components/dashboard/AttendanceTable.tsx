@@ -198,12 +198,12 @@ export function AttendanceTable() {
           </div>
 
           {isSaved ? (
-            <div className="flex items-center space-x-2 bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl text-sm font-medium border border-emerald-100">
+            <div className="flex items-center space-x-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 px-4 py-2 rounded-xl text-sm font-medium border border-emerald-100 dark:border-emerald-900/50">
               <CheckCircle2 className="w-4 h-4" />
               <span>Attendance Saved</span>
             </div>
           ) : (
-            <div className="flex items-center space-x-2 bg-amber-50 text-amber-700 px-4 py-2 rounded-xl text-sm font-medium border border-amber-100">
+            <div className="flex items-center space-x-2 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-4 py-2 rounded-xl text-sm font-medium border border-amber-100 dark:border-amber-900/50">
               <Clock className="w-4 h-4 animate-pulse" />
               <span>Resets in: {countdown}</span>
             </div>
@@ -212,20 +212,20 @@ export function AttendanceTable() {
       </div>
 
       {/* Roster Table */}
-      <div className="flex-1 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden flex flex-col">
+      <div className="flex-1 bg-white dark:bg-[#0b1120] border border-gray-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden flex flex-col">
         {isLoading ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
           </div>
         ) : students.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center p-12 text-gray-500">
+          <div className="flex-1 flex items-center justify-center p-12 text-gray-500 dark:text-slate-400">
             No active students enrolled in {selectedClass}.
           </div>
         ) : (
           <div className="flex-1 overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-gray-100 dark:border-slate-800 text-xs font-semibold text-gray-400 uppercase tracking-wider bg-gray-50/50 dark:bg-slate-800/50">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider bg-gray-50/50 dark:bg-slate-800/40">
                   <th className="py-4 px-6">Roll No</th>
                   <th className="py-4 px-6">Student Name</th>
                   <th className="py-4 px-6 text-center">Status Toggle</th>
@@ -236,7 +236,7 @@ export function AttendanceTable() {
                   const currentStatus = attendance[student.id];
                   return (
                     <tr key={student.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                      <td className="py-4 px-6 font-mono text-gray-400">{student.rollNo || student.rollNumber || `#${idx + 1}`}</td>
+                      <td className="py-4 px-6 font-mono text-gray-400 dark:text-slate-500">{student.rollNo || student.rollNumber || `#${idx + 1}`}</td>
                       <td className="py-4 px-6 font-semibold text-gray-900 dark:text-white">{student.name}</td>
                       <td className="py-4 px-6">
                         <div className="flex items-center justify-center space-x-3">
@@ -247,7 +247,7 @@ export function AttendanceTable() {
                             className={`px-4 py-2 rounded-xl flex items-center space-x-1.5 transition-all text-xs font-semibold ${
                               currentStatus === "present"
                                 ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
-                                : "bg-gray-100 text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 dark:bg-slate-800 dark:text-gray-300"
+                                : "bg-gray-100 text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 dark:bg-slate-800 dark:text-gray-300 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
                             }`}
                           >
                             <Check className="w-3.5 h-3.5" />
@@ -261,7 +261,7 @@ export function AttendanceTable() {
                             className={`px-4 py-2 rounded-xl flex items-center space-x-1.5 transition-all text-xs font-semibold ${
                               currentStatus === "absent"
                                 ? "bg-red-600 text-white shadow-md shadow-red-600/20"
-                                : "bg-gray-100 text-gray-600 hover:bg-red-50 hover:text-red-600 dark:bg-slate-800 dark:text-gray-300"
+                                : "bg-gray-100 text-gray-600 hover:bg-red-50 hover:text-red-600 dark:bg-slate-800 dark:text-gray-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                             }`}
                           >
                             <X className="w-3.5 h-3.5" />
@@ -283,7 +283,7 @@ export function AttendanceTable() {
             type="button"
             disabled={isSaved || students.length === 0}
             onClick={handleSave}
-            className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold text-sm shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50 transition-all"
+            className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold text-sm shadow-md shadow-emerald-600/20 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-50 transition-all"
           >
             Save Attendance
           </button>

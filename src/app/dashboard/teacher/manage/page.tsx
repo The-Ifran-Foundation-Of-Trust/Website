@@ -12,8 +12,8 @@ export default function ManageStudentsPage() {
         transition={{ duration: 0.4 }}
         className="mb-8"
       >
-        <p className="text-emerald-600 font-medium tracking-wide text-sm mb-1 uppercase">Administration</p>
-        <h1 className="text-4xl font-semibold tracking-tight text-gray-900">Manage Students</h1>
+        <p className="text-emerald-600 dark:text-emerald-400 font-medium tracking-wide text-xs uppercase">Administration</p>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">Manage Students</h1>
       </motion.div>
 
       <motion.div

@@ -12,8 +12,8 @@ export default function MarkAttendancePage() {
         transition={{ duration: 0.4 }}
         className="mb-8"
       >
-        <p className="text-emerald-600 font-medium tracking-wide text-sm mb-1 uppercase">Daily Routine</p>
-        <h1 className="text-4xl font-semibold tracking-tight text-gray-900">Mark Attendance</h1>
+        <p className="text-emerald-600 dark:text-emerald-400 font-medium tracking-wide text-xs uppercase">Daily Routine</p>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">Mark Attendance</h1>
       </motion.div>
 
       <motion.div

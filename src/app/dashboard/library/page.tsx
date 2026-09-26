@@ -147,17 +147,17 @@ export default function LibraryDashboardPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-amber-50 border border-amber-200 rounded-3xl p-5 flex items-start space-x-3 shadow-sm"
+          className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-3xl p-5 flex items-start space-x-3 shadow-sm"
         >
-          <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
+          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
           <div className="space-y-1 flex-1">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-amber-900">{announcements[0].title}</h4>
-              <span className="text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+              <h4 className="text-sm font-bold text-amber-900 dark:text-amber-200">{announcements[0].title}</h4>
+              <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full">
                 Notice
               </span>
             </div>
-            <p className="text-xs text-amber-800 leading-relaxed">{announcements[0].content}</p>
+            <p className="text-xs text-amber-800 dark:text-amber-300/90 leading-relaxed">{announcements[0].content}</p>
           </div>
         </motion.div>
       )}
@@ -169,15 +169,15 @@ export default function LibraryDashboardPage() {
         className="flex flex-col md:flex-row md:items-end justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Library Reading Lounge</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Library Reading Lounge</h1>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Track your continuous study sessions, view weekly analytics, and climb the leaderboard.
           </p>
         </div>
 
         {operatingHours && (
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-600">
-            <Clock className="w-3.5 h-3.5 text-gray-400" />
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-slate-900/60 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-gray-600 dark:text-slate-300">
+            <Clock className="w-3.5 h-3.5 text-gray-400 dark:text-slate-400" />
             <span>
               Operating Hours: {operatingHours.openTime} – {operatingHours.closeTime}
             </span>
@@ -192,16 +192,16 @@ export default function LibraryDashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           className={`p-4 rounded-2xl border flex items-center gap-3 text-xs md:text-sm font-medium ${
             sessionFeedback.type === "success"
-              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
               : sessionFeedback.type === "error"
-              ? "bg-red-50 border-red-200 text-red-800"
-              : "bg-blue-50 border-blue-200 text-blue-800"
+              ? "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-800 dark:text-red-300"
+              : "bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300"
           }`}
         >
           {sessionFeedback.type === "success" ? (
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           ) : (
-            <AlertCircle className="w-5 h-5 shrink-0 text-blue-600" />
+            <AlertCircle className="w-5 h-5 shrink-0 text-blue-600 dark:text-blue-400" />
           )}
           <span>{sessionFeedback.message}</span>
         </motion.div>
@@ -211,25 +211,25 @@ export default function LibraryDashboardPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-8 bg-white rounded-3xl border border-gray-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6"
+        className="p-8 bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6"
       >
         <div className="space-y-2 text-center md:text-left">
           <div className="flex items-center justify-center md:justify-start gap-2">
             <span
               className={`w-3 h-3 rounded-full ${
-                activeSession ? "bg-emerald-500 animate-ping" : "bg-gray-300"
+                activeSession ? "bg-emerald-500 animate-ping" : "bg-gray-300 dark:bg-slate-600"
               }`}
             />
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500">
               {activeSession ? "Active Study Session" : "Reading Lounge Inactive"}
             </span>
           </div>
 
-          <h2 className="text-2xl font-bold text-gray-900">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
             {activeSession ? "Currently Studying" : "Ready to Start Studying?"}
           </h2>
 
-          <p className="text-xs text-gray-500 max-w-md">
+          <p className="text-xs text-gray-500 dark:text-slate-400 max-w-md">
             {activeSession
               ? `Session started at ${new Date(activeSession.entryTime).toLocaleTimeString([], {
                   hour: "2-digit",
@@ -239,7 +239,7 @@ export default function LibraryDashboardPage() {
           </p>
 
           {activeSession && (
-            <div className="flex items-center justify-center md:justify-start gap-2 pt-2 text-emerald-600 font-mono font-bold text-2xl">
+            <div className="flex items-center justify-center md:justify-start gap-2 pt-2 text-emerald-600 dark:text-emerald-400 font-mono font-bold text-2xl">
               <Timer className="w-6 h-6 animate-pulse" />
               <span>{formatElapsed(elapsedSeconds)}</span>
             </div>
@@ -274,20 +274,20 @@ export default function LibraryDashboardPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center gap-6"
+          className="bg-white dark:bg-[#0b1120] p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center gap-6"
         >
-          <div className="w-16 h-16 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0">
-            <Award className="w-8 h-8 text-amber-500" />
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center shrink-0">
+            <Award className="w-8 h-8 text-amber-500 dark:text-amber-400" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+            <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-1">
               Active Streak
             </p>
             <div className="flex items-baseline space-x-2">
-              <span className="text-3xl font-bold text-gray-900">{stats?.streak || 0}</span>
-              <span className="text-xs font-medium text-gray-400">consecutive days</span>
+              <span className="text-3xl font-bold text-gray-900 dark:text-white">{stats?.streak || 0}</span>
+              <span className="text-xs font-medium text-gray-400 dark:text-slate-500">consecutive days</span>
             </div>
-            <p className="text-[11px] text-gray-400 mt-1">Requires 30+ min study sessions</p>
+            <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">Requires 30+ min study sessions</p>
           </div>
         </motion.div>
 
@@ -295,20 +295,20 @@ export default function LibraryDashboardPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center gap-6"
+          className="bg-white dark:bg-[#0b1120] p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center gap-6"
         >
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0">
-            <Trophy className="w-8 h-8 text-blue-500" />
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center shrink-0">
+            <Trophy className="w-8 h-8 text-blue-500 dark:text-blue-400" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+            <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-1">
               Global Leaderboard Rank
             </p>
             <div className="flex items-baseline space-x-2">
-              <span className="text-3xl font-bold text-gray-900">#{stats?.rank || 1}</span>
-              <span className="text-xs font-medium text-gray-400">among peers</span>
+              <span className="text-3xl font-bold text-gray-900 dark:text-white">#{stats?.rank || 1}</span>
+              <span className="text-xs font-medium text-gray-400 dark:text-slate-500">among peers</span>
             </div>
-            <p className="text-[11px] text-gray-400 mt-1">Sorted by streak and total hours</p>
+            <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">Sorted by streak and total hours</p>
           </div>
         </motion.div>
       </div>
@@ -320,15 +320,15 @@ export default function LibraryDashboardPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4"
+          className="bg-white dark:bg-[#0b1120] p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm space-y-4"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-blue-600" />
+              <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 Hours Studied (Past 7 Days)
               </h3>
-              <p className="text-xs text-gray-400">Daily study hours logged</p>
+              <p className="text-xs text-gray-400 dark:text-slate-500">Daily study hours logged</p>
             </div>
           </div>
           <div className="h-60 w-full pt-2">
@@ -340,7 +340,7 @@ export default function LibraryDashboardPage() {
                     <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-slate-100 dark:text-slate-800/80" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
                 <Tooltip
@@ -361,7 +361,7 @@ export default function LibraryDashboardPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4"
+          className="bg-white dark:bg-[#0b1120] p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm space-y-4"
         >
           <div className="flex items-center justify-between">
             <div>
