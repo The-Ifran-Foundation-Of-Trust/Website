@@ -110,32 +110,37 @@ export function OTPModal({ isOpen, email, onVerify, onClose, onResend }: OTPModa
             onClick={() => !isLoading && onClose()}
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 z-[101] overflow-hidden"
+            exit={{ opacity: 0, scale: 0.95, y: 15 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md max-h-[90vh] bg-white dark:bg-[#080d1a] rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 z-[101] overflow-hidden transition-colors duration-200"
           >
-            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-indigo-500" /> Verify Email
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
+                  <ShieldCheck className="w-5 h-5 text-emerald-500" /> Verify Your Email
                 </h2>
               </div>
               <button 
                 onClick={onClose}
                 disabled={isLoading}
-                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors disabled:opacity-50"
+                aria-label="Close verification modal"
+                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-full transition-colors disabled:opacity-50"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-6">
-              <div className="text-center space-y-2">
+            <div className="p-6 md:p-8 space-y-6">
+              <div className="text-center space-y-1.5">
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  We've sent a 6-digit verification code to
+                  Enter the 6-digit verification code sent to
                 </p>
-                <p className="font-semibold text-slate-900 dark:text-white">{email}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  Code sent to:
+                </p>
+                <p className="font-semibold text-slate-900 dark:text-white text-base break-all">{email}</p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -146,15 +151,17 @@ export function OTPModal({ isOpen, email, onVerify, onClose, onResend }: OTPModa
                       ref={(el) => { inputRefs.current[index] = el; }}
                       type="text"
                       inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={1}
                       autoComplete="one-time-code"
                       value={digit}
                       onChange={(e) => handleChange(index, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(index, e)}
                       disabled={isLoading}
-                      className={`w-10 h-12 md:w-12 md:h-14 text-center text-xl font-bold rounded-xl border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-slate-50 dark:bg-slate-800 ${
+                      className={`w-11 h-13 md:w-12 md:h-14 text-center text-xl font-bold rounded-xl border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 bg-white dark:bg-[#050505] shadow-sm ${
                         error 
-                          ? 'border-red-300 text-red-600 focus:border-red-500' 
-                          : 'border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-indigo-500'
+                          ? 'border-red-400 text-red-600 focus:border-red-500 dark:border-red-500' 
+                          : 'border-gray-300 dark:border-slate-600/90 text-slate-900 dark:text-white focus:border-emerald-500 dark:focus:border-emerald-400'
                       }`}
                     />
                   ))}
@@ -169,7 +176,7 @@ export function OTPModal({ isOpen, email, onVerify, onClose, onResend }: OTPModa
                 <Button 
                   type="submit" 
                   disabled={isLoading || otp.join("").length !== 6}
-                  className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold shadow-md disabled:opacity-50"
+                  className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-xl font-semibold shadow-lg shadow-emerald-600/25 border border-emerald-400/20 disabled:opacity-50"
                 >
                   {isLoading ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -180,13 +187,13 @@ export function OTPModal({ isOpen, email, onVerify, onClose, onResend }: OTPModa
               </form>
 
               <div className="text-center">
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   Didn't receive the code?{" "}
                   <button 
                     type="button" 
                     onClick={onResend}
                     disabled={isLoading}
-                    className="text-indigo-600 font-semibold hover:underline disabled:opacity-50"
+                    className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline disabled:opacity-50"
                   >
                     Resend
                   </button>

@@ -70,10 +70,10 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-14 md:mt-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white mb-2 mt-14 md:mt-6">
           Library Portal
         </h1>
-        <p className="text-gray-500 mb-8 text-sm">
+        <p className="text-gray-500 dark:text-slate-400 mb-8 text-sm">
           Enter your Library ID to access the reading lounge.
         </p>
       </motion.div>
@@ -98,13 +98,13 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
           <div className="flex items-center justify-between ml-1">
             <label
               htmlFor="library-pin"
-              className="block text-sm font-medium text-gray-600"
+              className="block text-sm font-medium text-gray-600 dark:text-slate-300"
             >
               PIN / Password
             </label>
             <button
               type="button"
-              className="text-xs text-gray-400 hover:text-primary-600 transition-colors"
+              className="text-xs text-gray-400 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
             >
               Forgot PIN?
             </button>

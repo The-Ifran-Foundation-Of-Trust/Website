@@ -4,7 +4,24 @@
 
 :root {
   --background: #fafafa;
-  --foreground: #1a1a1a;
+  --foreground: #0f172a;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+}
+
+.dark {
+  --background: #030712;
+  --foreground: #f8fafc;
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --surface: #0b1120;
+  --surface-elevated: #0f172a;
+  --border: #1e293b;
+  --border-strong: #334155;
 }
 
 * {
@@ -28,8 +45,13 @@ body {
 }
 
 ::selection {
-  background-color: rgba(5, 150, 105, 0.15);
+  background-color: rgba(5, 150, 105, 0.2);
   color: #047857;
+}
+
+.dark ::selection {
+  background-color: rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
 }
 
 /* Focus ring for accessibility */
@@ -40,7 +62,7 @@ body {
 
 @layer components {
   .glass-card {
-    @apply bg-white/80 backdrop-blur-xl border border-white/50 shadow-glass;
+    @apply bg-white/80 dark:bg-[#0b1120]/80 backdrop-blur-xl border border-white/50 dark:border-slate-800 shadow-glass;
   }
 }
 
@@ -50,15 +72,19 @@ body {
   }
 }
 
-/* --- Dashboard Scoped Dark Mode Overrides --- */
-/* These styles ONLY apply inside the dashboard, keeping the login/landing page fully light! */
+/* --- Global & Dashboard Dark Mode System --- */
+.dark body {
+  background-color: #030712;
+  color: #f8fafc;
+}
+
 .dark .dashboard-root {
-  background-color: #020617 !important;
+  background-color: #030712 !important;
   color: #f1f5f9 !important;
 }
 
 .dark .dashboard-root .bg-white {
-  background-color: #0f172a !important;
+  background-color: #0b1120 !important;
   border-color: #1e293b !important;
 }
 
@@ -68,14 +94,15 @@ body {
 .dark .dashboard-root .bg-gray-50\/80,
 .dark .dashboard-root .bg-gray-50\/90,
 .dark .dashboard-root .bg-gray-100\/50 {
-  background-color: #1e293b !important;
+  background-color: #111c30 !important;
 }
 
+/* Polished elevated hover with subtle emerald accent instead of generic grey */
 .dark .dashboard-root .hover\:bg-gray-50:hover,
 .dark .dashboard-root .hover\:bg-gray-100:hover,
 .dark .dashboard-root .hover\:bg-gray-50\/50:hover,
 .dark .dashboard-root .hover\:bg-gray-50\/80:hover {
-  background-color: #334155 !important;
+  background-color: rgba(16, 185, 129, 0.08) !important;
 }
 
 .dark .dashboard-root .text-gray-900, 
@@ -85,44 +112,48 @@ body {
 
 .dark .dashboard-root .hover\:text-gray-900:hover,
 .dark .dashboard-root .hover\:text-gray-800:hover {
-  color: #f8fafc !important;
+  color: #10b981 !important;
 }
 
 .dark .dashboard-root .text-gray-600, 
 .dark .dashboard-root .text-gray-500, 
 .dark .dashboard-root .text-gray-400 {
-  color: #cbd5e1 !important;
+  color: #94a3b8 !important;
 }
 
 .dark .dashboard-root .border-gray-100, 
 .dark .dashboard-root .border-gray-200, 
 .dark .dashboard-root .border-gray-300 {
-  border-color: #334155 !important;
+  border-color: #1e293b !important;
 }
 
 .dark .dashboard-root .bg-\[\#F8FAFC\], 
 .dark .dashboard-root .bg-\[\#FAFAFA\], 
 .dark .dashboard-root .bg-\[\#fafafa\] {
-  background-color: #020617 !important;
+  background-color: #030712 !important;
 }
 
-.dark .dashboard-root .bg-emerald-50, 
+.dark .dashboard-root .bg-emerald-50 {
+  background-color: rgba(5, 150, 105, 0.16) !important;
+  color: #34d399 !important;
+}
+
 .dark .dashboard-root .bg-blue-50 {
-  background-color: rgba(5, 150, 105, 0.1) !important;
+  background-color: rgba(37, 99, 235, 0.12) !important;
 }
 
 .dark .dashboard-root .shadow-sm {
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4) !important;
 }
 
 /* Ensure glassmorphism looks right in dark mode */
 .dark .dashboard-root .glass-card,
 .dark .dashboard-root [class*="bg-white/"] {
-  background-color: rgba(15, 23, 42, 0.7) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: rgba(11, 17, 32, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 .dark .dashboard-root .mesh-grid {
   background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px) !important;
-  opacity: 0.05 !important;
+  opacity: 0.03 !important;
 }

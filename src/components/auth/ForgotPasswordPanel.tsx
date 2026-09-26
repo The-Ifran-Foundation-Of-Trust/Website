@@ -163,10 +163,10 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-14 md:mt-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white mb-2 mt-14 md:mt-6">
           {step === "email" ? "Forgot Password" : "Create New Password"}
         </h1>
-        <p className="text-gray-500 mb-8 text-sm">
+        <p className="text-gray-500 dark:text-slate-400 mb-8 text-sm">
           {step === "email" 
             ? "Enter your verified email address and we will send you a 6-digit OTP code to reset your password."
             : "Enter a strong, secure new password for your account."}

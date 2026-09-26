@@ -75,13 +75,13 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
         transition={{ delay: 0.1 }}
         className="mt-14 md:mt-0"
       >
-        <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 border border-indigo-100 shadow-sm">
-          <ShieldCheck className="h-6 w-6 text-indigo-600" />
+        <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl flex items-center justify-center mb-6 border border-emerald-100 dark:border-emerald-800/40 shadow-sm">
+          <ShieldCheck className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2">
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white mb-2">
           Administrator
         </h1>
-        <p className="text-gray-500 mb-8 text-sm">
+        <p className="text-gray-500 dark:text-slate-400 mb-8 text-sm">
           Enter your admin credentials to access the enterprise dashboard.
         </p>
       </motion.div>
@@ -94,7 +94,7 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
         className="space-y-5"
       >
         <div className="space-y-1.5">
-          <label htmlFor="admin-username" className="block text-sm font-medium text-gray-700 ml-1">
+          <label htmlFor="admin-username" className="block text-sm font-medium text-gray-700 dark:text-slate-300 ml-1">
             Username
           </label>
           <Input
@@ -114,12 +114,12 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
         >
           <label
             htmlFor="admin-password"
-            className="block text-sm font-medium text-gray-700 ml-1"
+            className="block text-sm font-medium text-gray-700 dark:text-slate-300 ml-1"
           >
             Password
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400 dark:text-slate-500">
               <Lock className="h-5 w-5" />
             </div>
             <Input
@@ -140,7 +140,7 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
           <Button
             variant="primary"
             size="lg"
-            className="w-full group bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/25"
+            className="w-full group bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 shadow-emerald-600/25 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             type="submit"
             disabled={isLoading}
           >

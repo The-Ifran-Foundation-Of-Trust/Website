@@ -33,10 +33,10 @@ export function LoginOptions({ onSelect }: LoginOptionsProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2">
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white mb-2">
           Sign In to TIFT
         </h1>
-        <p className="text-gray-500 mb-10 text-sm leading-relaxed">
+        <p className="text-gray-500 dark:text-slate-400 mb-10 text-sm leading-relaxed">
           Select your role to access the management portal.
         </p>
       </motion.div>
@@ -51,11 +51,11 @@ export function LoginOptions({ onSelect }: LoginOptionsProps) {
           <Button
             variant="outline"
             size="lg"
-            className="w-full justify-start px-5 group"
+            className="w-full justify-start px-5 group dark:bg-[#050914] dark:border-slate-800 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-950/20"
             onClick={() => onSelect("teacher")}
           >
-            <BookOpen className="mr-4 h-5 w-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
-            <span>Teacher Login</span>
+            <BookOpen className="mr-4 h-5 w-5 text-gray-400 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" />
+            <span className="dark:text-slate-100 dark:group-hover:text-emerald-300">Teacher Login</span>
           </Button>
         </motion.div>
 
@@ -63,11 +63,11 @@ export function LoginOptions({ onSelect }: LoginOptionsProps) {
           <Button
             variant="outline"
             size="lg"
-            className="w-full justify-start px-5 group"
+            className="w-full justify-start px-5 group dark:bg-[#050914] dark:border-slate-800 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-950/20"
             onClick={() => onSelect("student")}
           >
-            <GraduationCap className="mr-4 h-5 w-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
-            <span>Student Login</span>
+            <GraduationCap className="mr-4 h-5 w-5 text-gray-400 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" />
+            <span className="dark:text-slate-100 dark:group-hover:text-emerald-300">Student Login</span>
           </Button>
         </motion.div>
 
@@ -75,11 +75,11 @@ export function LoginOptions({ onSelect }: LoginOptionsProps) {
           <Button
             variant="outline"
             size="lg"
-            className="w-full justify-start px-5 group"
+            className="w-full justify-start px-5 group dark:bg-[#050914] dark:border-slate-800 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-950/20"
             onClick={() => onSelect("library")}
           >
-            <Library className="mr-4 h-5 w-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
-            <span>Library Student Login</span>
+            <Library className="mr-4 h-5 w-5 text-gray-400 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" />
+            <span className="dark:text-slate-100 dark:group-hover:text-emerald-300">Library Student Login</span>
           </Button>
         </motion.div>
 
@@ -87,11 +87,11 @@ export function LoginOptions({ onSelect }: LoginOptionsProps) {
           <Button
             variant="outline"
             size="lg"
-            className="w-full justify-start px-5 group border-indigo-100 hover:border-indigo-300 hover:bg-indigo-50/50"
+            className="w-full justify-start px-5 group border-emerald-100 hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-[#050914] dark:hover:border-emerald-500/60 dark:hover:bg-emerald-950/30"
             onClick={() => onSelect("admin")}
           >
-            <Shield className="mr-4 h-5 w-5 text-indigo-400 group-hover:text-indigo-600 transition-colors" />
-            <span className="text-indigo-700 font-medium">Login as Admin</span>
+            <Shield className="mr-4 h-5 w-5 text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors" />
+            <span className="text-emerald-800 dark:text-emerald-300 font-medium">Login as Admin</span>
           </Button>
         </motion.div>
       </motion.div>

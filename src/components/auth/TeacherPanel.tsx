@@ -71,10 +71,10 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister, onForgotPassw
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2 mt-14 md:mt-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white mb-2 mt-14 md:mt-6">
           Teacher Portal
         </h1>
-        <p className="text-gray-500 mb-8 text-sm">
+        <p className="text-gray-500 dark:text-slate-400 mb-8 text-sm">
           Enter your credentials to access your dashboard.
         </p>
       </motion.div>
@@ -109,14 +109,14 @@ export function TeacherPanel({ onBack, onLoginSuccess, onRegister, onForgotPassw
           <div className="flex items-center justify-between ml-1">
             <label
               htmlFor="teacher-password"
-              className="block text-sm font-medium text-gray-600"
+              className="block text-sm font-medium text-gray-600 dark:text-slate-300"
             >
               Password
             </label>
             <button
               type="button"
               onClick={onForgotPassword}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
+              className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
             >
               Forgot password?
             </button>

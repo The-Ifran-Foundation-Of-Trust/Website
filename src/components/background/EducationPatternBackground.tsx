@@ -1,8 +1,8 @@
 export function EducationPatternBackground() {
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden bg-slate-50">
+    <div className="fixed inset-0 z-0 overflow-hidden bg-slate-50 dark:bg-[#030712] transition-colors duration-300">
       {/* Soft gradient overlay for a premium feel */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-100/30 via-transparent to-transparent pointer-events-none z-10" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-100/30 dark:from-emerald-950/25 via-transparent to-transparent pointer-events-none z-10" />
       
       {/* Tileable SVG Pattern (WhatsApp / Telegram Chat Style) */}
       <svg className="absolute inset-0 w-full h-full opacity-30 z-0" xmlns="http://www.w3.org/2000/svg">

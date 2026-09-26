@@ -52,13 +52,13 @@ export function AdminSidebar() {
         />
       )}
 
-      <aside className={`h-screen w-72 bg-white border-r border-gray-100 flex flex-col z-50 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] flex-shrink-0 fixed md:static top-0 left-0 transition-transform duration-300 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+      <aside className={`h-screen w-72 bg-white dark:bg-[#0b1120] border-r border-gray-100 dark:border-slate-800 flex flex-col z-50 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] flex-shrink-0 fixed md:static top-0 left-0 transition-transform duration-300 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
         <div className="p-6 flex justify-between items-center">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900">Admin Center</h2>
-            <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-medium">Enterprise Management</p>
+            <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Admin Center</h2>
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 uppercase tracking-wider font-medium">Enterprise Management</p>
           </div>
-          <button className="md:hidden text-gray-400" onClick={() => setIsMobileOpen(false)}>
+          <button className="md:hidden text-gray-400 hover:text-gray-600 dark:hover:text-white" onClick={() => setIsMobileOpen(false)}>
             <ArrowLeft className="w-5 h-5" />
           </button>
         </div>
@@ -71,14 +71,14 @@ export function AdminSidebar() {
                 <span
                   className={`flex items-center px-4 py-3 rounded-xl transition-all duration-200 group relative ${
                     isActive
-                      ? "text-emerald-700 bg-emerald-50/80 font-medium"
-                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                      ? "text-emerald-700 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/50 font-semibold border border-emerald-200/50 dark:border-emerald-500/25"
+                      : "text-gray-600 dark:text-slate-400 hover:bg-emerald-50/60 dark:hover:bg-slate-800/60 hover:text-emerald-800 dark:hover:text-emerald-300"
                   }`}
                 >
                   {isActive && (
                     <motion.div 
                       layoutId="admin-active-nav"
-                      className="absolute left-0 w-1 h-6 bg-emerald-500 rounded-r-full"
+                      className="absolute left-0 w-1.5 h-6 bg-emerald-600 dark:bg-emerald-500 rounded-r-full"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ type: "spring", stiffness: 300, damping: 30 }}
@@ -86,7 +86,7 @@ export function AdminSidebar() {
                   )}
                   <item.icon
                     className={`mr-3 h-5 w-5 ${
-                      isActive ? "text-emerald-600" : "text-gray-400 group-hover:text-gray-500"
+                      isActive ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
                     }`}
                   />
                   {item.name}
@@ -97,24 +97,24 @@ export function AdminSidebar() {
         </nav>
 
         {/* Profile Card Bottom Section */}
-        <div className="mt-auto p-4 border-t border-gray-100 bg-gray-50/50 space-y-3">
+        <div className="mt-auto p-4 border-t border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-900/60 space-y-3">
           <div className="px-1">
             <ThemeToggle />
           </div>
-          <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 mb-2 flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
-              <ShieldCheck className="h-5 w-5 text-emerald-600" />
+          <div className="bg-white dark:bg-slate-900 rounded-xl p-3 shadow-sm border border-gray-100 dark:border-slate-800 mb-2 flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/40 flex items-center justify-center flex-shrink-0">
+              <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">{userName}</p>
-              <p className="text-xs text-gray-500 truncate">Administrator</p>
+              <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{userName}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400 truncate">Administrator</p>
             </div>
           </div>
           
           <div className="flex space-x-2">
             <button 
               onClick={() => router.push("/")}
-              className="flex-1 flex items-center justify-center px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+              className="flex-1 flex items-center justify-center px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-medium text-gray-600 dark:text-slate-300 hover:bg-emerald-50/60 dark:hover:bg-slate-700 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
             >
               <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
               Home
@@ -124,7 +124,7 @@ export function AdminSidebar() {
                 api.clearToken();
                 router.push("/");
               }}
-              className="flex-1 flex items-center justify-center px-3 py-2 bg-red-50 border border-red-100 rounded-lg text-xs font-medium text-red-600 hover:bg-red-100 transition-colors"
+              className="flex-1 flex items-center justify-center px-3 py-2 bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/40 rounded-lg text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
             >
               <LogOut className="mr-1.5 h-3.5 w-3.5" />
               Logout

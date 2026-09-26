@@ -26,11 +26,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            "flex h-12 w-full rounded-xl border border-gray-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 px-4 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-400",
+            "flex h-12 w-full rounded-xl border border-gray-200 dark:border-slate-700/80 bg-white dark:bg-[#050505] px-4 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 shadow-sm",
             "transition-all duration-200",
-            "focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500",
-            "hover:border-gray-300 dark:hover:border-slate-700",
-            error && "border-red-400 focus:ring-red-500/20 focus:border-red-500",
+            "focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 dark:focus:border-emerald-500 dark:focus:ring-emerald-500/25",
+            "hover:border-gray-300 dark:hover:border-slate-600",
+            error && "border-red-400 focus:ring-red-500/20 focus:border-red-500 dark:border-red-500",
             className
           )}
           {...props}

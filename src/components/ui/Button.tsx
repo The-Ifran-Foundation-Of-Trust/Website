@@ -36,15 +36,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        "bg-primary-600 text-white hover:bg-primary-700 hover:shadow-lg shadow-primary-600/20",
+        "bg-emerald-600 text-white hover:bg-emerald-500 hover:shadow-lg shadow-emerald-600/25 active:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:border dark:border-emerald-400/20",
       secondary:
-        "bg-primary-50 text-primary-700 hover:bg-primary-100",
+        "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50 dark:border dark:border-emerald-800/40",
       outline:
-        "border border-gray-200 bg-white text-gray-700 hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-700",
+        "border border-gray-200 bg-white text-gray-800 hover:border-emerald-400 hover:bg-emerald-50/60 hover:text-emerald-800 dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-100 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-950/30 dark:hover:text-emerald-300",
       ghost:
-        "text-gray-500 hover:text-gray-900 hover:bg-gray-100",
+        "text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/80",
       destructive:
-        "bg-red-600 text-white hover:bg-red-700 hover:shadow-lg shadow-red-600/20",
+        "bg-red-600 text-white hover:bg-red-700 hover:shadow-lg shadow-red-600/20 dark:bg-red-600 dark:hover:bg-red-500",
     };
 
     const sizes = {
