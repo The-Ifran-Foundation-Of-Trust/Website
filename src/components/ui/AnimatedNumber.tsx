@@ -38,6 +38,7 @@ export function AnimatedNumber({
     // Accessibility: Respect user's reduced-motion preference
     if (
       typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       setDisplayValue(numericValue);

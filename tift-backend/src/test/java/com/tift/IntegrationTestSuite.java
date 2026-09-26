@@ -706,6 +706,34 @@ public class IntegrationTestSuite {
     }
 
     @Test
+    @DisplayName("GET /api/v1/student/attendance/calendar - Explicit Year and Month Query Success")
+    @WithMockUser(username = "student_oct", roles = {"STUDENT"})
+    void getStudentAttendanceCalendar_ExplicitMonthAndYear_Success() throws Exception {
+        com.tift.academic.entity.StudentEntity student = new com.tift.academic.entity.StudentEntity();
+        student.setRollNo("08");
+        student.setName("Student Oct");
+        student.setUsername("student_oct");
+        student.setEmail("student_oct@tift.edu");
+        student.setClassName("Class VI");
+        student = studentRepository.save(student);
+
+        // Add a September record for this student
+        com.tift.attendance.entity.AttendanceRecordEntity septRecord =
+                new com.tift.attendance.entity.AttendanceRecordEntity(student, LocalDate.of(2026, 9, 25), "PRESENT", null);
+        attendanceRecordRepository.save(septRecord);
+
+        // Query October 2026 calendar
+        mockMvc.perform(get("/api/v1/student/attendance/calendar?period=month&year=2026&month=10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(31))
+                .andExpect(jsonPath("$[0].date").value("2026-10-01"))
+                .andExpect(jsonPath("$[30].date").value("2026-10-31"))
+                .andExpect(jsonPath("$[24].date").value("2026-10-25"))
+                .andExpect(jsonPath("$[24].status").value("future"));
+    }
+
+    @Test
     @DisplayName("GET /api/v1/students/{id}/analytics - Deep Attendance Analytics")
     @WithMockUser(username = "teacher1", roles = {"TEACHER"})
     void getStudentAnalytics_Success() throws Exception {

@@ -14,6 +14,19 @@ vi.mock("@/lib/api", () => ({
 describe("StudentStatsPage Attendance Statement & CSV Export", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
     (api.getStudentInfo as any).mockResolvedValue({
       name: "Aarav Sharma",
       class: "Class IX",
@@ -35,7 +48,7 @@ describe("StudentStatsPage Attendance Statement & CSV Export", () => {
       expect(screen.getByText("Aarav Sharma")).toBeDefined();
       expect(screen.getByText("Class IX")).toBeDefined();
       expect(screen.getByText("92%")).toBeDefined();
-    });
+    }, { timeout: 5000 });
   });
 
   it("triggers CSV statement export on click and delegates to api.downloadStudentAttendanceCsv", async () => {
@@ -52,7 +65,11 @@ describe("StudentStatsPage Attendance Statement & CSV Export", () => {
     fireEvent.click(downloadBtn);
 
     await waitFor(() => {
-      expect(api.downloadStudentAttendanceCsv).toHaveBeenCalledWith("month");
+      expect(api.downloadStudentAttendanceCsv).toHaveBeenCalledWith(
+        "month",
+        expect.any(Number),
+        expect.any(Number)
+      );
       expect(screen.getByText("Downloaded!")).toBeDefined();
     });
   });
@@ -64,15 +81,54 @@ describe("StudentStatsPage Attendance Statement & CSV Export", () => {
       expect(screen.getByText("Download CSV")).toBeDefined();
     });
 
-    const select = screen.getByDisplayValue("Current Month");
+    const select = screen.getByDisplayValue(/Current Month|Selected Month/);
     fireEvent.change(select, { target: { value: "week" } });
 
     const downloadBtn = screen.getByText("Download CSV");
     fireEvent.click(downloadBtn);
 
     await waitFor(() => {
-      expect(api.downloadStudentAttendanceCsv).toHaveBeenCalledWith("week");
+      expect(api.downloadStudentAttendanceCsv).toHaveBeenCalledWith(
+        "week",
+        expect.any(Number),
+        expect.any(Number)
+      );
       expect(screen.getByText("Downloaded!")).toBeDefined();
+    });
+  });
+
+  it("navigates months and queries calendar and exports CSV for the target month", async () => {
+    render(<StudentStatsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTitle("Next Month")).toBeDefined();
+    });
+
+    const nextBtn = screen.getByTitle("Next Month");
+    fireEvent.click(nextBtn);
+
+    const now = new Date();
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const expectedYear = nextMonth.getFullYear();
+    const expectedMonth = nextMonth.getMonth() + 1;
+
+    await waitFor(() => {
+      expect(api.getStudentAttendanceCalendar).toHaveBeenCalledWith(
+        "month",
+        expectedYear,
+        expectedMonth
+      );
+    });
+
+    const downloadBtn = screen.getByText("Download CSV");
+    fireEvent.click(downloadBtn);
+
+    await waitFor(() => {
+      expect(api.downloadStudentAttendanceCsv).toHaveBeenCalledWith(
+        "month",
+        expectedYear,
+        expectedMonth
+      );
     });
   });
 

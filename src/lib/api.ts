@@ -455,10 +455,21 @@ export const api = {
   /**
    * Get Student Attendance Calendar
    */
-  async getStudentAttendanceCalendar(period: "week" | "month") {
-    console.log("API Call: getStudentAttendanceCalendar", period);
+  async getStudentAttendanceCalendar(
+    period: "week" | "month" = "month",
+    year?: number,
+    month?: number
+  ) {
+    console.log("API Call: getStudentAttendanceCalendar", { period, year, month });
+    const params = new URLSearchParams({ period });
+    if (year !== undefined && year !== null) {
+      params.append("year", String(year));
+    }
+    if (month !== undefined && month !== null) {
+      params.append("month", String(month));
+    }
     try {
-      return await fetch(`${getBaseUrl()}/student/attendance/calendar?period=${period}`, {
+      return await fetch(`${getBaseUrl()}/student/attendance/calendar?${params.toString()}`, {
         headers: getHeaders(),
       }).then(handleResponse);
     } catch (err) {

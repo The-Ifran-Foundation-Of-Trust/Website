@@ -34,16 +34,21 @@ export default function StudentStatsPage() {
       setIsLoading(true);
       try {
         const [calData, infoData] = await Promise.all([
-          api.getStudentAttendanceCalendar(period),
+          api.getStudentAttendanceCalendar(period, currentYear, currentMonthIndex + 1),
           api.getStudentInfo(),
         ]);
 
         if (period === "month") {
-          const recordMap = new Map<number, string>();
+          const recordMap = new Map<string, string>();
           if (Array.isArray(calData)) {
             calData.forEach((item: any) => {
-              if (item && typeof item.day === "number") {
-                recordMap.set(item.day, item.status ? item.status.toLowerCase() : "unmarked");
+              if (item) {
+                if (item.date) {
+                  recordMap.set(item.date, item.status ? item.status.toLowerCase() : "unmarked");
+                } else if (item.day) {
+                  const fallbackIso = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(item.day).padStart(2, "0")}`;
+                  recordMap.set(fallbackIso, item.status ? item.status.toLowerCase() : "unmarked");
+                }
               }
             });
           }
@@ -54,7 +59,8 @@ export default function StudentStatsPage() {
           for (let d = 1; d <= daysInMonth; d++) {
             const dayDate = new Date(currentYear, currentMonthIndex, d);
             const dayOfWeek = dayDate.getDay(); // 0 = Sun, 5 = Fri
-            let status = recordMap.get(d);
+            const isoDate = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+            let status = recordMap.get(isoDate);
             if (!status) {
               if (dayOfWeek === 5) {
                 status = "holiday";
@@ -81,7 +87,7 @@ export default function StudentStatsPage() {
       }
     };
     fetchData();
-  }, [period, viewDate]);
+  }, [period, viewDate, currentYear, currentMonthIndex]);
 
   const handlePrevMonth = () => {
     setSlideDirection(-1);
@@ -97,7 +103,11 @@ export default function StudentStatsPage() {
 
   const handleDownloadCsv = async () => {
     try {
-      await api.downloadStudentAttendanceCsv(csvTimeframe);
+      await api.downloadStudentAttendanceCsv(
+        csvTimeframe,
+        currentYear,
+        currentMonthIndex + 1
+      );
       setDownloadSuccess(true);
       setTimeout(() => setDownloadSuccess(false), 3000);
     } catch (err) {
@@ -132,7 +142,9 @@ export default function StudentStatsPage() {
               onChange={(e) => setCsvTimeframe(e.target.value as "month" | "week")}
               className="px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-slate-300 bg-transparent outline-none cursor-pointer border-r border-gray-200 dark:border-slate-800 mr-1"
             >
-              <option value="month" className="dark:bg-slate-900">Current Month</option>
+              <option value="month" className="dark:bg-slate-900">
+                {isCurrentMonth ? "Current Month" : `Selected Month (${viewDate.toLocaleDateString("en-US", { month: "short" })})`}
+              </option>
               <option value="week" className="dark:bg-slate-900">Current Week</option>
             </select>
             <button
