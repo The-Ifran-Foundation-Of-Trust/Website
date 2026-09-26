@@ -260,7 +260,7 @@ export default function StudentStatsPage() {
           ) : (
             <div>
               {/* Weekday Header per Reference 1 */}
-              <div className="grid grid-cols-7 gap-2 md:gap-3 mb-3">
+              <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5 md:gap-3 mb-2 sm:mb-3">
                 {[
                   { full: "MON", short: "M" },
                   { full: "TUE", short: "T" },
@@ -272,12 +272,12 @@ export default function StudentStatsPage() {
                 ].map((d, idx) => (
                   <div
                     key={`weekday-${idx}`}
-                    className="py-2.5 rounded-xl bg-gray-50/80 dark:bg-slate-900/60 text-center border border-gray-100 dark:border-slate-800/80"
+                    className="py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl bg-gray-50/80 dark:bg-slate-900/60 text-center border border-gray-100 dark:border-slate-800/80"
                   >
                     <span className="hidden sm:inline text-xs font-bold text-gray-700 dark:text-slate-300 tracking-wider">
                       {d.full}
                     </span>
-                    <span className="sm:hidden text-xs font-bold text-gray-700 dark:text-slate-300">
+                    <span className="sm:hidden text-[11px] font-bold text-gray-700 dark:text-slate-300">
                       {d.short}
                     </span>
                   </div>
@@ -292,14 +292,14 @@ export default function StudentStatsPage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -slideDirection * 10 }}
                   transition={{ duration: 0.15, ease: "easeOut" }}
-                  className="grid grid-cols-7 gap-2 md:gap-3"
+                  className="grid grid-cols-7 gap-1.5 sm:gap-2.5 md:gap-3"
                 >
                   {/* Monday-first leading padding for monthly calendar */}
                   {period === "month" &&
                     Array.from({ length: firstDayWeekday }).map((_, i) => (
                       <div
                         key={`offset-${i}`}
-                        className="aspect-square min-h-[64px] sm:min-h-[76px] rounded-2xl border border-dashed border-gray-100 dark:border-slate-800/40 bg-transparent"
+                        className="aspect-square min-h-[46px] sm:min-h-[64px] md:min-h-[76px] rounded-xl sm:rounded-2xl border border-dashed border-gray-100 dark:border-slate-800/40 bg-transparent"
                       />
                     ))}
 
@@ -371,7 +371,7 @@ export default function StudentStatsPage() {
                         key={`day-${index}`}
                         type="button"
                         onClick={() => setSelectedDay(data.day === selectedDay ? null : data.day)}
-                        className={`aspect-square min-h-[64px] sm:min-h-[76px] rounded-2xl flex flex-col items-center justify-between p-2 sm:p-2.5 border transition-all duration-150 hover:border-emerald-400/80 dark:hover:border-emerald-500/80 relative text-left ${cellBg} ${todayRing} ${selectedRing} ${pastOpacity}`}
+                        className={`aspect-square min-h-[46px] sm:min-h-[64px] md:min-h-[76px] rounded-xl sm:rounded-2xl flex flex-col items-center justify-between p-1 sm:p-2 md:p-2.5 border transition-all duration-150 hover:border-emerald-400/80 dark:hover:border-emerald-500/80 relative text-left ${cellBg} ${todayRing} ${selectedRing} ${pastOpacity}`}
                       >
                         {/* Top: Date Number & Today Tag */}
                         <div className="w-full flex items-center justify-between">

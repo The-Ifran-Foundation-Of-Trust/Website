@@ -176,7 +176,7 @@ export function DashboardSidebar({
         className={cn(
           "h-screen bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-md border-r border-gray-200/80 dark:border-slate-800/90 flex flex-col z-50 flex-shrink-0 transition-all duration-300 ease-in-out fixed md:static top-0 left-0",
           isCollapsed ? "md:w-[76px]" : "md:w-[270px]",
-          isMobileOpen ? "w-[270px] translate-x-0 shadow-2xl" : "w-[270px] -translate-x-full md:translate-x-0"
+          isMobileOpen ? "w-[285px] sm:w-[290px] translate-x-0 shadow-2xl" : "w-[285px] sm:w-[290px] -translate-x-full md:translate-x-0"
         )}
       >
         {/* Header: Logo, Portal Title & Collapse Toggle */}
@@ -237,14 +237,14 @@ export function DashboardSidebar({
             type="button"
             onClick={() => setIsMobileOpen(false)}
             aria-label="Close menu"
-            className="md:hidden p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+            className="md:hidden p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Scrollable Navigation List */}
-        <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto custom-scrollbar">
+        {/* Scrollable Navigation List with Enhanced Option Spacing */}
+        <nav className="flex-1 px-3.5 py-4 space-y-2.5 md:space-y-2 overflow-y-auto custom-scrollbar">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
@@ -256,7 +256,7 @@ export function DashboardSidebar({
                   onClick={() => setIsMobileOpen(false)}
                   className={cn(
                     "flex items-center rounded-xl transition-all duration-200 relative",
-                    isCollapsed ? "md:justify-center md:h-11 md:w-11 md:mx-auto" : "px-3.5 py-2.5 gap-3",
+                    isCollapsed ? "md:justify-center md:h-11 md:w-11 md:mx-auto" : "px-3.5 py-3 md:py-2.5 gap-3.5",
                     isActive
                       ? "bg-emerald-50 dark:bg-emerald-950/45 text-emerald-800 dark:text-emerald-300 font-semibold border-l-2 border-emerald-600 dark:border-emerald-400 shadow-sm"
                       : "text-gray-600 dark:text-slate-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:bg-emerald-50/50 dark:hover:bg-slate-800/60"
@@ -306,7 +306,7 @@ export function DashboardSidebar({
         </nav>
 
         {/* Footer Area: Theme Toggle, Profile Card & Logout */}
-        <div className="p-3 border-t border-gray-100 dark:border-slate-800/80 space-y-2 mt-auto">
+        <div className="p-3.5 border-t border-gray-100 dark:border-slate-800/80 space-y-3 mt-auto">
           {/* Theme Toggle Area */}
           <div className="relative group">
             {isCollapsed ? (
@@ -385,7 +385,7 @@ export function DashboardSidebar({
               onClick={handleLogout}
               className={cn(
                 "w-full rounded-xl flex items-center text-xs font-medium text-gray-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors duration-200",
-                isCollapsed ? "md:justify-center md:h-10 md:w-11 md:mx-auto" : "px-3 py-2.5 gap-2.5"
+                isCollapsed ? "md:justify-center md:h-10 md:w-11 md:mx-auto" : "px-3.5 py-3 md:py-2.5 gap-3"
               )}
             >
               <LogOut className="w-4 h-4 flex-shrink-0 text-gray-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors" />

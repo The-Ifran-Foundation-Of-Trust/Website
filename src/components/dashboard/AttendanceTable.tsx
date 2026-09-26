@@ -222,59 +222,111 @@ export function AttendanceTable() {
             No active students enrolled in {selectedClass}.
           </div>
         ) : (
-          <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-gray-100 dark:border-slate-800 text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider bg-gray-50/50 dark:bg-slate-800/40">
-                  <th className="py-4 px-6">Roll No</th>
-                  <th className="py-4 px-6">Student Name</th>
-                  <th className="py-4 px-6 text-center">Status Toggle</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-800 text-sm font-medium text-gray-700 dark:text-gray-200">
-                {students.map((student, idx) => {
-                  const currentStatus = attendance[student.id];
-                  return (
-                    <tr key={student.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                      <td className="py-4 px-6 font-mono text-gray-400 dark:text-slate-500">{student.rollNo || student.rollNumber || `#${idx + 1}`}</td>
-                      <td className="py-4 px-6 font-semibold text-gray-900 dark:text-white">{student.name}</td>
-                      <td className="py-4 px-6">
-                        <div className="flex items-center justify-center space-x-3">
-                          <button
-                            type="button"
-                            disabled={isSaved}
-                            onClick={() => markAttendance(student.id, "present")}
-                            className={`px-4 py-2 rounded-xl flex items-center space-x-1.5 transition-all text-xs font-semibold ${
-                              currentStatus === "present"
-                                ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
-                                : "bg-gray-100 text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 dark:bg-slate-800 dark:text-gray-300 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
-                            }`}
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Present</span>
-                          </button>
+          <>
+            {/* Desktop Table View */}
+            <div className="hidden md:block flex-1 overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-gray-100 dark:border-slate-800 text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider bg-gray-50/50 dark:bg-slate-800/40">
+                    <th className="py-4 px-6">Roll No</th>
+                    <th className="py-4 px-6">Student Name</th>
+                    <th className="py-4 px-6 text-center">Status Toggle</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-slate-800 text-sm font-medium text-gray-700 dark:text-gray-200">
+                  {students.map((student, idx) => {
+                    const currentStatus = attendance[student.id];
+                    return (
+                      <tr key={student.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                        <td className="py-4 px-6 font-mono text-gray-400 dark:text-slate-500">{student.rollNo || student.rollNumber || `#${idx + 1}`}</td>
+                        <td className="py-4 px-6 font-semibold text-gray-900 dark:text-white">{student.name}</td>
+                        <td className="py-4 px-6">
+                          <div className="flex items-center justify-center space-x-3">
+                            <button
+                              type="button"
+                              disabled={isSaved}
+                              onClick={() => markAttendance(student.id, "present")}
+                              className={`px-4 py-2 rounded-xl flex items-center space-x-1.5 transition-all text-xs font-semibold ${
+                                currentStatus === "present"
+                                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
+                                  : "bg-gray-100 text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 dark:bg-slate-800 dark:text-gray-300 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
+                              }`}
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Present</span>
+                            </button>
 
-                          <button
-                            type="button"
-                            disabled={isSaved}
-                            onClick={() => markAttendance(student.id, "absent")}
-                            className={`px-4 py-2 rounded-xl flex items-center space-x-1.5 transition-all text-xs font-semibold ${
-                              currentStatus === "absent"
-                                ? "bg-red-600 text-white shadow-md shadow-red-600/20"
-                                : "bg-gray-100 text-gray-600 hover:bg-red-50 hover:text-red-600 dark:bg-slate-800 dark:text-gray-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
-                            }`}
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            <span>Absent</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                            <button
+                              type="button"
+                              disabled={isSaved}
+                              onClick={() => markAttendance(student.id, "absent")}
+                              className={`px-4 py-2 rounded-xl flex items-center space-x-1.5 transition-all text-xs font-semibold ${
+                                currentStatus === "absent"
+                                  ? "bg-red-600 text-white shadow-md shadow-red-600/20"
+                                  : "bg-gray-100 text-gray-600 hover:bg-red-50 hover:text-red-600 dark:bg-slate-800 dark:text-gray-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                              }`}
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Absent</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Touch-Friendly Card List */}
+            <div className="md:hidden divide-y divide-gray-100 dark:divide-slate-800/80">
+              {students.map((student, idx) => {
+                const currentStatus = attendance[student.id];
+                return (
+                  <div key={student.id} className="p-4 flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-mono text-[11px] font-semibold text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                          {student.rollNo || student.rollNumber || `#${idx + 1}`}
+                        </span>
+                        <p className="font-semibold text-sm text-gray-900 dark:text-white">{student.name}</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        disabled={isSaved}
+                        onClick={() => markAttendance(student.id, "present")}
+                        className={`py-2.5 px-3 rounded-xl flex items-center justify-center space-x-1.5 transition-all text-xs font-semibold ${
+                          currentStatus === "present"
+                            ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
+                            : "bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-gray-300"
+                        }`}
+                      >
+                        <Check className="w-4 h-4" />
+                        <span>Present</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isSaved}
+                        onClick={() => markAttendance(student.id, "absent")}
+                        className={`py-2.5 px-3 rounded-xl flex items-center justify-center space-x-1.5 transition-all text-xs font-semibold ${
+                          currentStatus === "absent"
+                            ? "bg-red-600 text-white shadow-md shadow-red-600/20"
+                            : "bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-gray-300"
+                        }`}
+                      >
+                        <X className="w-4 h-4" />
+                        <span>Absent</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
 
         {/* Footer Action */}
@@ -283,7 +335,7 @@ export function AttendanceTable() {
             type="button"
             disabled={isSaved || students.length === 0}
             onClick={handleSave}
-            className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold text-sm shadow-md shadow-emerald-600/20 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-50 transition-all"
+            className="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold text-sm shadow-md shadow-emerald-600/20 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-50 transition-all text-center"
           >
             Save Attendance
           </button>

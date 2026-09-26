@@ -12,7 +12,7 @@ export default function LibraryLayout({
       
       <LibrarySidebar />
       
-      <main className="flex-1 overflow-y-auto pt-20 px-6 pb-6 md:pt-8 md:px-8 lg:p-10 h-screen custom-scrollbar">
+      <main className="flex-1 overflow-y-auto pt-20 px-4 sm:px-6 pb-6 md:pt-8 md:px-8 lg:p-10 h-screen custom-scrollbar">
         {children}
       </main>
     </div>
