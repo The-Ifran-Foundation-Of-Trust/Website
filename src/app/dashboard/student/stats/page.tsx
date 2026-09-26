@@ -2,9 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Download, Calendar as CalendarIcon, CheckCircle2, ChevronLeft, ChevronRight, User, BookOpen, Percent } from "lucide-react";
+import {
+  Download,
+  Calendar as CalendarIcon,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  User,
+  BookOpen,
+  Percent,
+  X,
+  Sparkles,
+} from "lucide-react";
 import { api } from "@/lib/api";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
+import { TiftCenterLoader } from "@/components/ui/TiftCenterLoader";
 
 export default function StudentStatsPage() {
   const [period, setPeriod] = useState<"week" | "month">("month");
@@ -52,13 +64,9 @@ export default function StudentStatsPage() {
           const denseMonthData = [];
 
           for (let d = 1; d <= daysInMonth; d++) {
-            const dayDate = new Date(currentYear, currentMonthIndex, d);
-            const dayOfWeek = dayDate.getDay(); // 0 = Sun, 5 = Fri
             let status = recordMap.get(d);
             if (!status) {
-              if (dayOfWeek === 5) {
-                status = "holiday";
-              } else if (isCurrentMonth && d > todayDate) {
+              if (isCurrentMonth && d > todayDate) {
                 status = "future";
               } else if (!isCurrentMonth && viewDate > now) {
                 status = "future";
@@ -105,13 +113,22 @@ export default function StudentStatsPage() {
     }
   };
 
+  // Find active selected day record
+  const selectedDayRecord = selectedDay ? calendarData.find((d) => d.day === selectedDay) : null;
+
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 fade-in flex flex-col pb-12">
-      {/* Header Section */}
+    <div className="w-full max-w-5xl mx-auto space-y-6 sm:space-y-8 flex flex-col pb-16 relative">
+      {/* Subtle Ambient Emerald Background Glow (§5) */}
+      <div
+        className="absolute top-28 left-1/2 -translate-x-1/2 w-80 sm:w-96 md:w-[32rem] h-80 sm:h-96 md:h-[32rem] bg-emerald-500/5 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-10"
+        aria-hidden="true"
+      />
+
+      {/* Header & Controls Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 shrink-0">
         <div>
           <div className="flex items-center space-x-3 mb-1.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-center shadow-sm">
               <CalendarIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
@@ -126,7 +143,7 @@ export default function StudentStatsPage() {
         {/* Action Controls: CSV Exporter & View Toggle */}
         <div className="flex flex-wrap items-center gap-3">
           {/* CSV Scope Config & Download */}
-          <div className="flex items-center bg-white dark:bg-[#0b1120] border border-gray-200/80 dark:border-slate-800 rounded-xl p-1 shadow-sm">
+          <div className="flex items-center bg-white/90 dark:bg-[#070e17]/90 border border-gray-200/80 dark:border-slate-800 rounded-xl p-1 shadow-sm backdrop-blur-md">
             <select
               value={csvTimeframe}
               onChange={(e) => setCsvTimeframe(e.target.value as "month" | "week")}
@@ -137,7 +154,7 @@ export default function StudentStatsPage() {
             </select>
             <button
               onClick={handleDownloadCsv}
-              className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg transition-colors"
+              className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg transition-colors active:scale-95"
               title="Download CSV Statement"
             >
               {downloadSuccess ? (
@@ -155,7 +172,7 @@ export default function StudentStatsPage() {
           </div>
 
           {/* Calendar View Toggle */}
-          <div className="flex p-1 bg-white dark:bg-[#0b1120] border border-gray-200/80 dark:border-slate-800 rounded-xl shadow-sm">
+          <div className="flex p-1 bg-white/90 dark:bg-[#070e17]/90 border border-gray-200/80 dark:border-slate-800 rounded-xl shadow-sm backdrop-blur-md">
             <button
               onClick={() => setPeriod("week")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
@@ -180,229 +197,314 @@ export default function StudentStatsPage() {
         </div>
       </div>
 
-      {/* Main Calendar Card per Section 1-9 */}
-      <div className="relative w-full bg-white dark:bg-[#0b1120] rounded-3xl shadow-sm border border-gray-200/80 dark:border-slate-800 flex flex-col overflow-hidden">
-        {/* Calendar Header with Navigation and Roster Info */}
-        <div className="px-6 md:px-8 py-5 border-b border-gray-100 dark:border-slate-800/80 flex flex-col md:flex-row justify-between items-center bg-gray-50/50 dark:bg-slate-900/40 gap-4">
-          {/* Previous / Month / Next */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handlePrevMonth}
-              className="w-8 h-8 rounded-xl bg-white dark:bg-slate-800 shadow-sm hover:border-emerald-500/50 flex items-center justify-center text-gray-700 dark:text-slate-200 border border-gray-200/80 dark:border-slate-700 transition-all hover:scale-105 active:scale-95"
-              title="Previous Month"
-              aria-label="Previous Month"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+      {/* Official Roster Overview Bar */}
+      <div className="w-full bg-white/80 dark:bg-[#070e17]/80 backdrop-blur-md rounded-2xl border border-gray-200/80 dark:border-white/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 uppercase tracking-wider border border-emerald-200/50 dark:border-emerald-800/50">
+            Official Roster
+          </span>
+          <span className="text-xs text-gray-500 dark:text-slate-400 font-medium">Academic Year 2026</span>
+        </div>
 
-            <div className="text-center sm:text-left min-w-[180px]">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 uppercase tracking-wider mb-0.5 border border-emerald-200/50 dark:border-emerald-800/50">
-                Official Roster
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                {currentMonthName}
-              </h2>
+        <div className="flex flex-wrap items-center gap-6 text-xs sm:text-sm">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-500 dark:text-slate-400">
+              <User className="w-3.5 h-3.5" />
             </div>
-
-            <button
-              onClick={handleNextMonth}
-              className="w-8 h-8 rounded-xl bg-white dark:bg-slate-800 shadow-sm hover:border-emerald-500/50 flex items-center justify-center text-gray-700 dark:text-slate-200 border border-gray-200/80 dark:border-slate-700 transition-all hover:scale-105 active:scale-95"
-              title="Next Month"
-              aria-label="Next Month"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            <div>
+              <p className="text-[10px] text-gray-400 dark:text-slate-500 uppercase tracking-wider font-semibold">Student</p>
+              <p className="text-gray-900 dark:text-white font-semibold truncate max-w-[140px]">{studentInfo?.name || "Student"}</p>
+            </div>
           </div>
 
-          {/* Roster Overview Cards */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-500 dark:text-slate-400">
-                <User className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-[10px] text-gray-400 dark:text-slate-500 uppercase tracking-wider font-semibold">Student</p>
-                <p className="text-gray-900 dark:text-white font-semibold truncate max-w-[120px]">{studentInfo?.name || "Student"}</p>
-              </div>
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-500 dark:text-slate-400">
+              <BookOpen className="w-3.5 h-3.5" />
             </div>
-
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-500 dark:text-slate-400">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-[10px] text-gray-400 dark:text-slate-500 uppercase tracking-wider font-semibold">Class</p>
-                <p className="text-gray-900 dark:text-white font-semibold">{studentInfo?.class || "Roster"}</p>
-              </div>
+            <div>
+              <p className="text-[10px] text-gray-400 dark:text-slate-500 uppercase tracking-wider font-semibold">Class</p>
+              <p className="text-gray-900 dark:text-white font-semibold">{studentInfo?.class || "Class IX"}</p>
             </div>
+          </div>
 
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                <Percent className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-[10px] text-gray-400 dark:text-slate-500 uppercase tracking-wider font-semibold">Rate</p>
-                <p className="text-emerald-600 dark:text-emerald-400 font-bold">
-                  <AnimatedNumber value={studentInfo?.attendancePercentage ?? 0} suffix="%" />
-                </p>
-              </div>
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <Percent className="w-3.5 h-3.5" />
+            </div>
+            <div>
+              <p className="text-[10px] text-gray-400 dark:text-slate-500 uppercase tracking-wider font-semibold">Attendance Rate</p>
+              <p className="text-emerald-600 dark:text-emerald-400 font-bold">
+                <AnimatedNumber value={studentInfo?.attendancePercentage ?? 0} suffix="%" />
+              </p>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Calendar Body */}
-        <div className="p-4 sm:p-6 md:p-8">
-          {isLoading ? (
-            <div className="w-full h-80 flex flex-col items-center justify-center gap-3">
-              <Loader2 className="w-8 h-8 animate-spin text-emerald-600 dark:text-emerald-400" />
-              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Loading attendance data...</span>
-            </div>
-          ) : (
-            <div>
-              {/* Weekday Header per Reference 1 */}
-              <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5 md:gap-3 mb-2 sm:mb-3">
-                {[
-                  { full: "MON", short: "M" },
-                  { full: "TUE", short: "T" },
-                  { full: "WED", short: "W" },
-                  { full: "THU", short: "T" },
-                  { full: "FRI", short: "F" },
-                  { full: "SAT", short: "S" },
-                  { full: "SUN", short: "S" },
-                ].map((d, idx) => (
-                  <div
-                    key={`weekday-${idx}`}
-                    className="py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl bg-gray-50/80 dark:bg-slate-900/60 text-center border border-gray-100 dark:border-slate-800/80"
-                  >
-                    <span className="hidden sm:inline text-xs font-bold text-gray-700 dark:text-slate-300 tracking-wider">
-                      {d.full}
-                    </span>
-                    <span className="sm:hidden text-[11px] font-bold text-gray-700 dark:text-slate-300">
-                      {d.short}
-                    </span>
-                  </div>
-                ))}
-              </div>
+      {/* Main Glassmorphic Calendar Surface (Design Reference Inspired) */}
+      <div className="relative w-full bg-white/90 dark:bg-[#070e17]/85 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.06)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] p-5 sm:p-7 md:p-9 flex flex-col transition-colors duration-200">
+        {/* Calendar Header with Prev / Month Title / Next Controls */}
+        <div className="flex items-center justify-between w-full mb-6 sm:mb-8">
+          <button
+            type="button"
+            onClick={handlePrevMonth}
+            aria-label="Previous month"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 shadow-sm flex items-center justify-center transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            title="Previous Month"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-              {/* 7-Column Date Grid with Smooth Navigation Animation */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentMonthName}
-                  initial={{ opacity: 0, x: slideDirection * 10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -slideDirection * 10 }}
-                  transition={{ duration: 0.15, ease: "easeOut" }}
-                  className="grid grid-cols-7 gap-1.5 sm:gap-2.5 md:gap-3"
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-white select-none">
+            {currentMonthName}
+          </h2>
+
+          <button
+            type="button"
+            onClick={handleNextMonth}
+            aria-label="Next month"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 shadow-sm flex items-center justify-center transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            title="Next Month"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Loading Indicator using TiftCenterLoader (§18, §19) */}
+        {isLoading ? (
+          <div className="w-full h-80 flex flex-col items-center justify-center">
+            <TiftCenterLoader size="md" text="Loading attendance calendar..." />
+          </div>
+        ) : (
+          <div className="w-full">
+            {/* Weekday Header Pills per Reference 1 (§14 - §16) */}
+            <div className="grid grid-cols-7 gap-1.5 sm:gap-3 md:gap-4 mb-3 sm:mb-4">
+              {[
+                { full: "MON", short: "M" },
+                { full: "TUE", short: "T" },
+                { full: "WED", short: "W" },
+                { full: "THU", short: "T" },
+                { full: "FRI", short: "F" },
+                { full: "SAT", short: "S" },
+                { full: "SUN", short: "S" },
+              ].map((d, idx) => (
+                <div
+                  key={`weekday-${idx}`}
+                  className="py-2 sm:py-2.5 rounded-xl bg-white dark:bg-white/[0.08] border border-slate-200/90 dark:border-white/10 text-center shadow-sm select-none"
                 >
-                  {/* Monday-first leading padding for monthly calendar */}
-                  {period === "month" &&
-                    Array.from({ length: firstDayWeekday }).map((_, i) => (
-                      <div
-                        key={`offset-${i}`}
-                        className="aspect-square min-h-[46px] sm:min-h-[64px] md:min-h-[76px] rounded-xl sm:rounded-2xl border border-dashed border-gray-100 dark:border-slate-800/40 bg-transparent"
-                      />
-                    ))}
-
-                  {/* Day Cells with Exact Date States (§2 & §3) */}
-                  {calendarData.map((data, index) => {
-                    const isToday = isCurrentMonth && data.day === todayDate;
-                    const isSelected = selectedDay === data.day;
-                    const isPast = isPastMonth || (isCurrentMonth && data.day < todayDate);
-                    const isFuture = (!isPastMonth && !isCurrentMonth && viewDate > now) || (isCurrentMonth && data.day > todayDate);
-
-                    const isPresent = data.status === "present";
-                    const isAbsent = data.status === "absent";
-                    const isHoliday = data.status === "holiday";
-
-                    // Base container classes
-                    let cellBg = "bg-white dark:bg-slate-900/50 border-gray-200/70 dark:border-slate-800";
-                    let numColor = "text-gray-900 dark:text-white";
-                    let stateBadge: { text: string; bg: string; dot: string } | null = null;
-
-                    if (isHoliday) {
-                      cellBg = "bg-sky-50/70 dark:bg-sky-950/30 border-sky-200/80 dark:border-sky-800/50";
-                      numColor = "text-sky-700 dark:text-sky-300";
-                      stateBadge = {
-                        text: "Holiday",
-                        bg: "text-sky-700 dark:text-sky-300",
-                        dot: "bg-sky-500",
-                      };
-                    } else if (isPresent) {
-                      cellBg = "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/50";
-                      numColor = "text-emerald-700 dark:text-emerald-300";
-                      stateBadge = {
-                        text: "Present",
-                        bg: "text-emerald-700 dark:text-emerald-300",
-                        dot: "bg-emerald-500",
-                      };
-                    } else if (isAbsent) {
-                      cellBg = "bg-rose-50/70 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-800/50";
-                      numColor = "text-rose-700 dark:text-rose-300";
-                      stateBadge = {
-                        text: "Absent",
-                        bg: "text-rose-700 dark:text-rose-300",
-                        dot: "bg-rose-500",
-                      };
-                    } else if (isFuture) {
-                      cellBg = "bg-gray-50/30 dark:bg-slate-900/20 border-dashed border-gray-200/60 dark:border-slate-800/60";
-                      numColor = "text-gray-400 dark:text-slate-500 font-normal";
-                    } else if (isPast) {
-                      cellBg = "bg-gray-50/40 dark:bg-slate-900/30 border-gray-100 dark:border-slate-800/50";
-                      numColor = "text-gray-500 dark:text-slate-400";
-                    }
-
-                    // Today Highlight per Section 2
-                    let todayRing = "";
-                    if (isToday) {
-                      todayRing = "ring-2 ring-emerald-500 dark:ring-emerald-400 border-emerald-500 dark:border-emerald-400 shadow-md shadow-emerald-500/20";
-                    }
-
-                    // Selected State per Section 4
-                    let selectedRing = "";
-                    if (isSelected) {
-                      selectedRing = "ring-2 ring-emerald-600 dark:ring-emerald-300 border-emerald-600 dark:border-emerald-300 shadow-lg scale-[1.02] z-10";
-                    }
-
-                    // Past fainted treatment per Section 2 (while preserving state indicators)
-                    const pastOpacity = isPast && !isToday && !isSelected ? "opacity-90" : "";
-
-                    return (
-                      <button
-                        key={`day-${index}`}
-                        type="button"
-                        onClick={() => setSelectedDay(data.day === selectedDay ? null : data.day)}
-                        className={`aspect-square min-h-[46px] sm:min-h-[64px] md:min-h-[76px] rounded-xl sm:rounded-2xl flex flex-col items-center justify-between p-1 sm:p-2 md:p-2.5 border transition-all duration-150 hover:border-emerald-400/80 dark:hover:border-emerald-500/80 relative text-left ${cellBg} ${todayRing} ${selectedRing} ${pastOpacity}`}
-                      >
-                        {/* Top: Date Number & Today Tag */}
-                        <div className="w-full flex items-center justify-between">
-                          <span className={`text-sm sm:text-base font-bold ${numColor}`}>
-                            {data.day}
-                          </span>
-                          {isToday && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm" title="Today" />
-                          )}
-                        </div>
-
-                        {/* Bottom: State Indicator Badge or Dot */}
-                        <div className="w-full flex items-center justify-start mt-auto">
-                          {stateBadge ? (
-                            <div className="flex items-center gap-1.5">
-                              <span className={`w-1.5 h-1.5 rounded-full ${stateBadge.dot} flex-shrink-0`} />
-                              <span className={`hidden sm:inline text-[9px] font-bold uppercase tracking-wider ${stateBadge.bg}`}>
-                                {stateBadge.text}
-                              </span>
-                            </div>
-                          ) : isFuture ? (
-                            <span className="text-[9px] text-gray-300 dark:text-slate-600 hidden sm:inline">•</span>
-                          ) : null}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </motion.div>
-              </AnimatePresence>
+                  <span className="hidden sm:inline text-xs md:text-sm font-bold tracking-wider text-slate-800 dark:text-slate-200">
+                    {d.full}
+                  </span>
+                  <span className="sm:hidden text-xs font-bold text-slate-800 dark:text-slate-200">
+                    {d.short}
+                  </span>
+                </div>
+              ))}
             </div>
-          )}
+
+            {/* 7-Column Date Grid with Fast Smooth Navigation Animation (§17 - §45) */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentMonthName + period}
+                initial={{ opacity: 0, x: slideDirection * 8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -slideDirection * 8 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="grid grid-cols-7 gap-1.5 sm:gap-3 md:gap-4"
+              >
+                {/* Monday-first leading padding for monthly calendar */}
+                {period === "month" &&
+                  Array.from({ length: firstDayWeekday }).map((_, i) => (
+                    <div
+                      key={`offset-${i}`}
+                      className="aspect-square w-full min-h-[44px] sm:min-h-[58px] md:min-h-[68px] rounded-2xl"
+                      aria-hidden="true"
+                    />
+                  ))}
+
+                {/* Day Cells: Centered numbers, clean whitespace, state containers (§18 - §40) */}
+                {calendarData.map((data, index) => {
+                  const isToday = isCurrentMonth && data.day === todayDate;
+                  const isSelected = selectedDay === data.day;
+                  const isPast = isPastMonth || (isCurrentMonth && data.day < todayDate);
+                  const isFuture =
+                    data.status === "future" ||
+                    (!isPastMonth && !isCurrentMonth && viewDate > now) ||
+                    (isCurrentMonth && data.day > todayDate);
+
+                  const isPresent = data.status === "present";
+                  const isAbsent = data.status === "absent";
+                  const isHoliday = data.status === "holiday";
+
+                  // Styling resolution:
+                  // Reference 1 rule (§18): Normal dates sit cleanly on surface with whitespace.
+                  // Only meaningful states receive containers/borders.
+                  let containerStyles = "hover:bg-slate-100/80 dark:hover:bg-white/5";
+                  let numberStyles = "text-slate-800 dark:text-slate-200 font-semibold";
+                  let indicator: React.ReactNode = null;
+
+                  if (isToday) {
+                    // Today: TIFT green border + subtle glow + green tint
+                    containerStyles =
+                      "border-2 border-emerald-500 dark:border-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/15 shadow-[0_0_12px_rgba(16,185,129,0.22)]";
+                    numberStyles = "text-slate-900 dark:text-white font-extrabold";
+                    indicator = (
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm mt-0.5" />
+                    );
+                  } else if (isHoliday) {
+                    // Holiday: Cool cyan treatment per §31, §32
+                    containerStyles =
+                      "bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/30 dark:border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.15)]";
+                    numberStyles = "text-cyan-700 dark:text-cyan-300 font-bold";
+                    indicator = (
+                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-sm mt-0.5" />
+                    );
+                  } else if (isPresent) {
+                    // Present: TIFT green subtle surface
+                    containerStyles =
+                      "bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30 dark:border-emerald-500/30";
+                    numberStyles = "text-emerald-700 dark:text-emerald-300 font-bold";
+                    indicator = (
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm mt-0.5" />
+                    );
+                  } else if (isAbsent) {
+                    // Absent: Restrained red surface per §27 - §29
+                    containerStyles =
+                      "bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/30 dark:border-rose-500/30";
+                    numberStyles = "text-rose-700 dark:text-rose-300 font-bold";
+                    indicator = (
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shadow-sm mt-0.5" />
+                    );
+                  } else if (isFuture) {
+                    // Future date: subtle, clean, upcoming
+                    numberStyles = "text-slate-400/70 dark:text-slate-600 font-medium";
+                  } else if (isPast) {
+                    // Past date: faint/subdued per §34 - §36
+                    numberStyles = "text-slate-400 dark:text-slate-500 font-medium";
+                  }
+
+                  // Selected date container enhancement per §38
+                  let selectedRing = "";
+                  if (isSelected) {
+                    selectedRing =
+                      "ring-2 ring-emerald-500 dark:ring-emerald-400 shadow-lg scale-[1.04] z-10 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700";
+                  }
+
+                  // Accessible label
+                  const ariaLabelText = `${currentMonthName.split(" ")[0]} ${data.day}, ${currentYear}${
+                    isToday ? ", Today" : ""
+                  }${isPresent ? ", Present" : ""}${isAbsent ? ", Absent" : ""}${
+                    isHoliday ? ", Holiday" : ""
+                  }`;
+
+                  return (
+                    <button
+                      key={`day-${index}`}
+                      type="button"
+                      aria-label={ariaLabelText}
+                      onClick={() => setSelectedDay(data.day === selectedDay ? null : data.day)}
+                      className={`aspect-square w-full min-h-[44px] sm:min-h-[58px] md:min-h-[68px] rounded-2xl flex flex-col items-center justify-center p-1 transition-all duration-150 relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-95 ${containerStyles} ${selectedRing}`}
+                    >
+                      {/* Centered Date Number */}
+                      <span className={`text-sm sm:text-base md:text-lg tracking-tight ${numberStyles}`}>
+                        {data.day}
+                      </span>
+
+                      {/* State Indicator Slot */}
+                      <div className="h-2 flex items-center justify-center">
+                        {indicator}
+                      </div>
+                    </button>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Selected Date Details Panel (§42) */}
+            <AnimatePresence>
+              {selectedDayRecord && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ duration: 0.15 }}
+                  className="mt-6 pt-5 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-bold">
+                      {selectedDayRecord.day}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {currentMonthName.split(" ")[0]} {selectedDayRecord.day}, {currentYear}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {selectedDayRecord.day === todayDate && isCurrentMonth ? "Today's Schedule" : "Daily Academic Attendance"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                        selectedDayRecord.status === "present"
+                          ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60"
+                          : selectedDayRecord.status === "absent"
+                          ? "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60"
+                          : selectedDayRecord.status === "holiday"
+                          ? "bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/60"
+                          : selectedDayRecord.status === "future"
+                          ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                      }`}
+                    >
+                      Status: {selectedDayRecord.status || "Unmarked"}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDay(null)}
+                      className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+                      title="Clear selection"
+                      aria-label="Clear selection"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
+
+      {/* Calendar Legend per §2 (§24 - §36) */}
+      <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-slate-500 dark:text-slate-400 pt-1 select-none">
+        <div className="flex items-center gap-2">
+          <div className="w-3.5 h-3.5 rounded-lg border-2 border-emerald-500 dark:border-emerald-400 bg-emerald-500/15" />
+          <span>Today</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-3.5 h-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center">
+            <span className="w-1 h-1 rounded-full bg-emerald-500" />
+          </div>
+          <span>Present</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-3.5 h-3.5 rounded-lg border border-rose-500/30 bg-rose-500/10 flex items-center justify-center">
+            <span className="w-1 h-1 rounded-full bg-rose-500" />
+          </div>
+          <span>Absent</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-3.5 h-3.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 flex items-center justify-center">
+            <span className="w-1 h-1 rounded-full bg-cyan-500" />
+          </div>
+          <span>Holiday</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-3.5 h-3.5 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/50 dark:border-white/5" />
+          <span>Past / Upcoming</span>
         </div>
       </div>
     </div>
