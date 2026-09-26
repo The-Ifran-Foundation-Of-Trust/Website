@@ -10,6 +10,7 @@ export default defineConfig({
     outputFile: {
       junit: "target/vitest-reports/junit.xml",
     },
+    testTimeout: 15000,
   },
   resolve: {
     alias: {

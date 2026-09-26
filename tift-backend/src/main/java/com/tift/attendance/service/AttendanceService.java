@@ -109,7 +109,7 @@ public class AttendanceService {
             String status;
             if (recordsByDate.containsKey(cur)) {
                 status = recordsByDate.get(cur);
-            } else if (cur.getDayOfWeek() == DayOfWeek.FRIDAY) {
+            } else if (cur.getDayOfWeek() == DayOfWeek.FRIDAY || cur.getDayOfWeek() == DayOfWeek.SUNDAY) {
                 status = "holiday";
             } else if (cur.isAfter(today)) {
                 status = "future";

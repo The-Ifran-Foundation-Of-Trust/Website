@@ -164,4 +164,26 @@ class AttendanceServiceTest {
         assertEquals(today.getDayOfMonth(), calendar.size());
         assertEquals("present", calendar.get(calendar.size() - 1).get("status"));
     }
+
+    @Test
+    @DisplayName("getCalendarDtoForStudent - marks Friday and Sunday as holidays when unrecorded")
+    void getCalendarDtoForStudent_MarksFridayAndSundayAsHolidays() {
+        mockStudent.setUsername("student1");
+        LocalDate start = LocalDate.of(2026, 9, 1); // Tuesday
+        LocalDate end = LocalDate.of(2026, 9, 7);   // Monday
+
+        when(studentRepository.findByUsername("student1")).thenReturn(Optional.of(mockStudent));
+        when(attendanceRecordRepository.findByStudentIdAndDateBetween(mockStudent.getId(), start, end))
+                .thenReturn(List.of());
+
+        List<Map<String, Object>> calendar = attendanceService.getCalendarDtoForStudent("student1", start, end);
+
+        assertNotNull(calendar);
+        assertEquals(7, calendar.size());
+
+        // Sept 4, 2026 is Friday -> index 3
+        assertEquals("holiday", calendar.get(3).get("status"));
+        // Sept 6, 2026 is Sunday -> index 5
+        assertEquals("holiday", calendar.get(5).get("status"));
+    }
 }

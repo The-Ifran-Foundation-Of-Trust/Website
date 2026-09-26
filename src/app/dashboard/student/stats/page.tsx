@@ -74,8 +74,8 @@ export default function StudentStatsPage() {
             const isoDate = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
             let status = recordMap.get(isoDate);
             if (!status) {
-              if (dayOfWeek === 5) {
-                // Friday is weekly institutional holiday (§33)
+              if (dayOfWeek === 5 || dayOfWeek === 0) {
+                // Friday and Sunday are weekly institutional holidays
                 status = "holiday";
               } else if (isCurrentMonth && d > todayDate) {
                 status = "future";
