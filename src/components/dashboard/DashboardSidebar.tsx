@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -48,8 +49,15 @@ export function DashboardSidebar({
   const router = useRouter();
   const { theme, setTheme } = useTheme();
 
+  // Mounted state to eliminate client-server hydration mismatch
+  const [isMounted, setIsMounted] = useState(false);
+
   // Collapsed state for desktop (starts false to ensure matching SSR/client initial HTML)
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   // Sync saved collapse preference safely after hydration
   useEffect(() => {
@@ -172,11 +180,18 @@ export function DashboardSidebar({
         )}
       >
         {/* Header: Logo, Portal Title & Collapse Toggle */}
-        <div className="h-18 px-4 py-4 flex items-center justify-between border-b border-gray-100 dark:border-slate-800/80">
+        <div className="h-18 px-4 py-4 flex items-center justify-between border-b border-gray-100 dark:border-slate-800/80 relative">
           <div className={cn("flex items-center min-w-0 transition-all duration-300", isCollapsed ? "md:justify-center md:w-full" : "gap-3")}>
-            {/* TIFT Crest */}
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-emerald-500 flex items-center justify-center flex-shrink-0 shadow-sm shadow-emerald-600/30">
-              <span className="text-white font-bold text-base tracking-tight">T</span>
+            {/* Real TIFT Project Logo Asset */}
+            <div className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 bg-white/70 dark:bg-slate-800/70 border border-gray-100 dark:border-slate-800/80 p-0.5 shadow-sm">
+              <Image
+                src="/tift_logo.png"
+                alt="TIFT Logo"
+                width={36}
+                height={36}
+                className="w-full h-full object-contain"
+                priority
+              />
             </div>
 
             {/* Portal Labels (Hidden on desktop collapsed) */}
@@ -197,14 +212,16 @@ export function DashboardSidebar({
             </div>
           </div>
 
-          {/* Desktop Arrow Toggle Button */}
+          {/* Desktop Arrow Toggle Button - Intentionally anchored to sidebar border */}
           <button
             type="button"
             onClick={toggleCollapse}
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             className={cn(
-              "hidden md:flex items-center justify-center w-7 h-7 rounded-lg border border-gray-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 text-gray-400 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-400 dark:hover:border-emerald-500/60 shadow-sm transition-all duration-200",
-              isCollapsed && "absolute -right-3.5 top-6 z-50 bg-white dark:bg-[#0b1120] border-gray-300 dark:border-slate-700 shadow-md"
+              "hidden md:flex items-center justify-center rounded-lg border border-gray-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 text-gray-400 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-400 dark:hover:border-emerald-500/60 shadow-sm transition-all duration-200",
+              isCollapsed
+                ? "absolute -right-3 top-5 z-40 w-6 h-6 rounded-full bg-white dark:bg-[#0b1120] border-gray-300 dark:border-slate-700 shadow-md hover:scale-110"
+                : "w-7 h-7"
             )}
           >
             <ChevronLeft
@@ -245,14 +262,20 @@ export function DashboardSidebar({
                       : "text-gray-600 dark:text-slate-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:bg-emerald-50/50 dark:hover:bg-slate-800/60"
                   )}
                 >
-                  <Icon
-                    className={cn(
-                      "w-5 h-5 flex-shrink-0 transition-colors duration-200",
-                      isActive
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-gray-400 dark:text-slate-500 group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
+                  <div className="relative flex-shrink-0 flex items-center justify-center">
+                    <Icon
+                      className={cn(
+                        "w-5 h-5 transition-colors duration-200",
+                        isActive
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-gray-400 dark:text-slate-500 group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
+                      )}
+                    />
+                    {/* Collapsed dot indicator */}
+                    {item.badge && isCollapsed && (
+                      <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0b1120] transition-transform duration-200 scale-100" />
                     )}
-                  />
+                  </div>
 
                   {/* Item Text */}
                   <span
@@ -264,9 +287,9 @@ export function DashboardSidebar({
                     {item.name}
                   </span>
 
-                  {/* Active / Notification Badge */}
+                  {/* Expanded Active / Notification Badge (Subtle entrance, no constant ping) */}
                   {item.badge && !isCollapsed && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-sm flex-shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-sm flex-shrink-0 transition-transform duration-200 scale-100" />
                   )}
                 </Link>
 
@@ -274,7 +297,7 @@ export function DashboardSidebar({
                 {isCollapsed && (
                   <div className="hidden md:block pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1 rounded-lg bg-gray-900 dark:bg-slate-800 text-white text-xs font-medium whitespace-nowrap shadow-lg opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
                     {item.name}
-                    {item.badge && " •"}
+                    {item.badge && " • Active"}
                   </div>
                 )}
               </div>
@@ -321,17 +344,26 @@ export function DashboardSidebar({
                 isCollapsed ? "md:p-2 md:flex md:justify-center" : "p-3 flex items-center gap-3"
               )}
             >
-              <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-center flex-shrink-0 text-emerald-700 dark:text-emerald-300 font-bold text-xs tracking-tight">
-                {getInitials(user.name)}
+              <div 
+                suppressHydrationWarning
+                className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-center flex-shrink-0 text-emerald-700 dark:text-emerald-300 font-bold text-xs tracking-tight"
+              >
+                {getInitials(isMounted ? user.name : defaultUser.name)}
               </div>
 
               {!isCollapsed && (
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-gray-900 dark:text-white truncate">
-                    {user.name}
+                  <p 
+                    suppressHydrationWarning 
+                    className="text-xs font-bold text-gray-900 dark:text-white truncate"
+                  >
+                    {isMounted ? user.name : defaultUser.name}
                   </p>
-                  <p className="text-[11px] text-gray-500 dark:text-slate-400 truncate">
-                    {user.subtitle || user.role}
+                  <p 
+                    suppressHydrationWarning 
+                    className="text-[11px] text-gray-500 dark:text-slate-400 truncate"
+                  >
+                    {isMounted ? (user.subtitle || user.role) : (defaultUser.badge || defaultUser.role)}
                   </p>
                 </div>
               )}
@@ -340,8 +372,8 @@ export function DashboardSidebar({
             {/* Profile Tooltip in Collapsed Mode */}
             {isCollapsed && (
               <div className="hidden md:block pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1.5 rounded-lg bg-gray-900 dark:bg-slate-800 text-white text-xs font-medium whitespace-nowrap shadow-lg opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
-                <span className="font-bold block">{user.name}</span>
-                <span className="text-[10px] text-emerald-400">{user.subtitle || user.role}</span>
+                <span suppressHydrationWarning className="font-bold block">{isMounted ? user.name : defaultUser.name}</span>
+                <span suppressHydrationWarning className="text-[10px] text-emerald-400">{isMounted ? (user.subtitle || user.role) : (defaultUser.badge || defaultUser.role)}</span>
               </div>
             )}
           </div>

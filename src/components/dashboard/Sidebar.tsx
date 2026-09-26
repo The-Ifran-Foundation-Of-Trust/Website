@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { 
   LayoutGrid, 
   ClipboardList, 
@@ -9,21 +9,41 @@ import {
   User 
 } from "lucide-react";
 import { DashboardSidebar, NavItem } from "./DashboardSidebar";
-
-const TEACHER_NAV_ITEMS: NavItem[] = [
-  { name: "General", icon: LayoutGrid, href: "/dashboard/teacher" },
-  { name: "Applications", icon: ClipboardList, href: "/dashboard/teacher/applications", badge: true },
-  { name: "Mark Attendance", icon: CalendarCheck, href: "/dashboard/teacher/attendance" },
-  { name: "Manage Students", icon: Settings, href: "/dashboard/teacher/manage" },
-  { name: "My Profile", icon: User, href: "/dashboard/teacher/profile" },
-];
+import { api } from "@/lib/api";
 
 export function Sidebar() {
+  const [hasPendingApps, setHasPendingApps] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    api.getTeacherVerifications()
+      .then((apps) => {
+        if (isMounted && Array.isArray(apps)) {
+          setHasPendingApps(apps.length > 0);
+        }
+      })
+      .catch(() => {
+        if (isMounted) setHasPendingApps(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const navItems: NavItem[] = [
+    { name: "General", icon: LayoutGrid, href: "/dashboard/teacher" },
+    { name: "Applications", icon: ClipboardList, href: "/dashboard/teacher/applications", badge: hasPendingApps },
+    { name: "Mark Attendance", icon: CalendarCheck, href: "/dashboard/teacher/attendance" },
+    { name: "Manage Students", icon: Settings, href: "/dashboard/teacher/manage" },
+    { name: "My Profile", icon: User, href: "/dashboard/teacher/profile" },
+  ];
+
   return (
     <DashboardSidebar
       portalName="TIFT Management"
       portalSubtitle="Faculty Portal"
-      navItems={TEACHER_NAV_ITEMS}
+      navItems={navItems}
       defaultUser={{
         name: "Teacher",
         role: "Faculty Member",

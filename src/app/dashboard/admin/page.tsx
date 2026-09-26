@@ -61,14 +61,41 @@ export default function AdminDashboardPage() {
   const loadDashboardData = async () => {
     try {
       setIsLoading(true);
-      const [stats, graphs, pending] = await Promise.all([
+      const [stats, graphs, pending, students] = await Promise.all([
         api.getAdminDashboardStats().catch(() => null),
         api.getAdminDashboardGraphs().catch(() => null),
         api.getPendingVerifications().catch(() => []),
+        api.getStudents().catch(() => []),
       ]);
       setStatsData(stats);
-      setGraphsData(graphs);
       setRecentApplications(Array.isArray(pending) ? pending.slice(0, 5) : []);
+
+      // If graphs API was not available or empty, calculate distribution from real students
+      if (graphs && graphs.classDistribution && graphs.classDistribution.length > 0) {
+        setGraphsData(graphs);
+      } else if (Array.isArray(students) && students.length > 0) {
+        const classMap = new Map<string, { count: number; totalPct: number }>();
+        students.forEach((s: any) => {
+          const cls = s.className || s.class || "General";
+          const current = classMap.get(cls) || { count: 0, totalPct: 0 };
+          current.count += 1;
+          current.totalPct += (typeof s.attendancePercentage === "number" ? s.attendancePercentage : 0);
+          classMap.set(cls, current);
+        });
+
+        const classDist: ClassDistribution[] = Array.from(classMap.entries()).map(([className, data]) => ({
+          className,
+          studentCount: data.count,
+          attendanceRate: data.count > 0 ? Math.round(data.totalPct / data.count) : 0,
+        }));
+
+        setGraphsData({
+          dailyTrends: graphs?.dailyTrends || [],
+          classDistribution: classDist,
+        });
+      } else {
+        setGraphsData(graphs);
+      }
     } catch (err) {
       console.error("Failed to load admin dashboard data:", err);
     } finally {
@@ -189,32 +216,47 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => (
-          <motion.div
-            key={stat.title}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.08 }}
-            className="p-5 sm:p-6 bg-white dark:bg-[#0b1120] rounded-2xl border border-gray-100 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-emerald-500/20 dark:hover:border-emerald-500/20 transition-all flex items-center space-x-4"
-          >
-            <div className={`w-13 h-13 rounded-2xl ${stat.bg} flex items-center justify-center flex-shrink-0 p-3`}>
-              <stat.icon className={`w-6 h-6 ${stat.color}`} />
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="p-5 sm:p-6 bg-white dark:bg-[#0b1120] rounded-2xl border border-gray-100 dark:border-slate-800/80 shadow-sm animate-pulse flex items-center space-x-4"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-slate-800 flex-shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3 w-20 bg-gray-100 dark:bg-slate-800 rounded" />
+                <div className="h-7 w-14 bg-gray-200 dark:bg-slate-700 rounded" />
+                <div className="h-2.5 w-24 bg-gray-100 dark:bg-slate-800 rounded" />
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 truncate">
-                {stat.title}
-              </p>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mt-0.5 tracking-tight">
-                <AnimatedNumber value={stat.value} />
-              </h3>
-              <p className="text-[11px] text-gray-400 dark:text-slate-500 truncate mt-0.5">
-                {stat.subtitle}
-              </p>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {stats.map((stat) => (
+            <div
+              key={stat.title}
+              className="p-5 sm:p-6 bg-white dark:bg-[#0b1120] rounded-2xl border border-gray-100 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-emerald-500/20 dark:hover:border-emerald-500/20 transition-all flex items-center space-x-4"
+            >
+              <div className={`w-12 h-12 rounded-2xl ${stat.bg} flex items-center justify-center flex-shrink-0 p-3`}>
+                <stat.icon className={`w-6 h-6 ${stat.color}`} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 truncate">
+                  {stat.title}
+                </p>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mt-0.5 tracking-tight">
+                  <AnimatedNumber value={stat.value} />
+                </h3>
+                <p className="text-[11px] text-gray-400 dark:text-slate-500 truncate mt-0.5">
+                  {stat.subtitle}
+                </p>
+              </div>
             </div>
-          </motion.div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
