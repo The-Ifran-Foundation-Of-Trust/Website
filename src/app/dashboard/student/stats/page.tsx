@@ -260,7 +260,7 @@ export default function StudentStatsPage() {
                   }
 
                   const todayBorder = isToday
-                    ? "ring-2 ring-black border-black/80 dark:ring-black dark:border-black/90 shadow-lg bg-black/10 dark:bg-black/40"
+                    ? "ring-2 ring-emerald-500 border-emerald-600/80 dark:ring-emerald-400 dark:border-emerald-500/80 shadow-lg shadow-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/40"
                     : "";
 
                   return (

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ArrowLeft, ArrowRight, Loader2, CheckCircle2, Mail, Lock } from "lucide-react";
 import { api } from "@/lib/api";
-import { OTPModal } from "./OTPModal";
+import { InlineOtpVerification } from "./InlineOtpVerification";
 
 interface ForgotPasswordPanelProps {
   onBack: () => void;
@@ -14,13 +14,12 @@ interface ForgotPasswordPanelProps {
 }
 
 export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) {
-  const [step, setStep] = useState<"email" | "reset" | "success">("email");
+  const [step, setStep] = useState<"email" | "otp" | "reset" | "success">("email");
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   
   // OTP State
-  const [showOtp, setShowOtp] = useState(false);
   const [resetToken, setResetToken] = useState("");
   
   // Password State
@@ -37,7 +36,7 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
     try {
       const res = await api.forgotPassword(email);
       if (res && res.success !== false) {
-        setShowOtp(true);
+        setStep("otp");
       } else {
         setError(res?.message || "Failed to process password reset request for that email.");
       }
@@ -55,7 +54,6 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
       if (verifyRes && verifyRes.token) {
         setResetToken(verifyRes.token);
       }
-      setShowOtp(false);
       setStep("reset");
       return true;
     } catch (err: any) {
@@ -92,21 +90,35 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
     }
   };
 
+  if (step === "otp") {
+    return (
+      <InlineOtpVerification
+        email={email}
+        onVerify={handleVerifyOtp}
+        onBack={() => setStep("email")}
+        onResend={() => api.forgotPassword(email)}
+        title="Reset Password Verification"
+        subtitle="Enter the 6-digit verification code sent to"
+        backLabel="Change email"
+      />
+    );
+  }
+
   if (step === "success") {
     return (
       <div className="relative w-full h-full flex flex-col justify-center items-center px-8 text-center">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6"
+          className="w-20 h-20 bg-emerald-100 dark:bg-emerald-950/60 rounded-full flex items-center justify-center mb-6 border border-emerald-200 dark:border-emerald-800/40"
         >
-          <CheckCircle2 className="w-10 h-10 text-green-600" />
+          <CheckCircle2 className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
         </motion.div>
         <motion.h2 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="text-2xl font-bold text-gray-900 mb-3"
+          className="text-2xl font-bold text-gray-900 dark:text-white mb-3"
         >
           Password Reset Complete
         </motion.h2>
@@ -114,7 +126,7 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="text-gray-500 mb-8 max-w-sm"
+          className="text-gray-500 dark:text-slate-400 mb-8 max-w-sm"
         >
           Your password has been successfully updated. You can now use your new password to log in.
         </motion.p>
@@ -134,13 +146,6 @@ export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) 
 
   return (
     <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14">
-      <OTPModal
-        isOpen={showOtp}
-        email={email}
-        onClose={() => setShowOtp(false)}
-        onVerify={handleVerifyOtp}
-        onResend={() => alert("OTP Resent!")}
-      />
 
       <motion.div
         initial={{ opacity: 0, x: -10 }}

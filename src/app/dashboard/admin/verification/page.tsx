@@ -179,16 +179,16 @@ export default function VerificationPage() {
               initial={{ opacity: 0, scale: 0.95 }} 
               animate={{ opacity: 1, scale: 1 }} 
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden"
+              className="bg-white dark:bg-[#0b1120] rounded-2xl shadow-xl border border-gray-100 dark:border-slate-800 w-full max-w-md overflow-hidden"
             >
               <div className="p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Approve {approvingReq.role === "TEACHER" ? "Teacher" : approvingReq.role === "STUDENT" ? "Student" : "Staff"}</h3>
-                <p className="text-sm text-gray-500 mb-6">You are approving <strong>{approvingReq.name}</strong>.</p>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Approve {approvingReq.role === "TEACHER" ? "Teacher" : approvingReq.role === "STUDENT" ? "Student" : "Staff"}</h3>
+                <p className="text-sm text-gray-500 dark:text-slate-400 mb-6">You are approving <strong>{approvingReq.name}</strong>.</p>
                 
                 {approvingReq.role === "TEACHER" && (
                   <div className="space-y-3 mb-6">
-                    <label className="block text-sm font-medium text-gray-700">Assign Classes <span className="text-red-500">*</span></label>
-                    <p className="text-xs text-gray-500">Select one or more classes to assign:</p>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-slate-200">Assign Classes <span className="text-red-500">*</span></label>
+                    <p className="text-xs text-gray-500 dark:text-slate-400">Select one or more classes to assign:</p>
                     <div className="space-y-2">
                       {["Class VI", "Class IX", "Class XI"].map((cls) => {
                         const isChecked = selectedTeacherClasses.includes(cls);
@@ -197,8 +197,8 @@ export default function VerificationPage() {
                             key={cls}
                             className={`flex items-center space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                               isChecked
-                                ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                                : "border-gray-200 hover:bg-gray-50 text-gray-700"
+                                ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300"
+                                : "border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/60 text-gray-700 dark:text-slate-300"
                             }`}
                           >
                             <input
@@ -211,7 +211,7 @@ export default function VerificationPage() {
                                   setSelectedTeacherClasses((prev) => prev.filter((c) => c !== cls));
                                 }
                               }}
-                              className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300"
+                              className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300 dark:border-slate-700"
                             />
                             <span className="text-sm font-medium">{cls}</span>
                           </label>
@@ -223,11 +223,11 @@ export default function VerificationPage() {
 
                 {approvingReq.role === "STUDENT" && (
                   <div className="space-y-2 mb-6">
-                    <label className="block text-sm font-medium text-gray-700">Assign Class <span className="text-red-500">*</span></label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-slate-200">Assign Class <span className="text-red-500">*</span></label>
                     <select 
                       value={selectedClass}
                       onChange={(e) => setSelectedClass(e.target.value)}
-                      className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                      className="block w-full pl-3 pr-10 py-2.5 border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-[#050505] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
                     >
                       <option value="" disabled>Select Class...</option>
                       <option value="Class VI">Class VI</option>
@@ -238,14 +238,14 @@ export default function VerificationPage() {
                 )}
                 
                 <div className="flex space-x-3">
-                  <button onClick={() => setApprovingReq(null)} className="flex-1 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 font-medium">Cancel</button>
+                  <button onClick={() => setApprovingReq(null)} className="flex-1 py-2.5 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 rounded-xl hover:bg-emerald-50/60 dark:hover:bg-slate-800/80 hover:text-emerald-800 dark:hover:text-emerald-400 font-medium transition-colors">Cancel</button>
                   <button 
                     onClick={handleApprove} 
                     disabled={
                       (approvingReq.role === "TEACHER" && selectedTeacherClasses.length === 0) ||
                       (approvingReq.role === "STUDENT" && !selectedClass)
                     }
-                    className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-colors"
                   >
                     Confirm & Approve
                   </button>

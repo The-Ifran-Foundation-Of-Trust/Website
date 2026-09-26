@@ -99,38 +99,38 @@ export function LibraryMemberAnalyticsModal({
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden z-10 max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-3xl bg-white dark:bg-[#0b1120] rounded-3xl shadow-2xl border border-gray-100 dark:border-slate-800 overflow-hidden z-10 max-h-[90vh] flex flex-col"
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50/80 to-white">
+        <div className="px-6 py-5 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-gray-50/80 to-white dark:from-[#0b1120] dark:to-[#0f172a]">
           <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg font-bold shadow-inner">
+            <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center text-lg font-bold shadow-inner border border-purple-200/50 dark:border-purple-800/40">
               {(data?.name || studentName || "S").charAt(0)}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="library-analytics-modal-title" className="text-xl font-bold text-gray-900">
+                <h2 id="library-analytics-modal-title" className="text-xl font-bold text-gray-900 dark:text-white">
                   {data?.name || studentName || "Student Analytics"}
                 </h2>
                 {data?.rollNo && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300">
                     {data.rollNo}
                   </span>
                 )}
                 {data?.rank && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                    <Trophy className="w-3 h-3 text-amber-600" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                    <Trophy className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                     Rank #{data.rank}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-gray-400 mt-0.5">@{data?.username || "username"}</p>
+              <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">@{data?.username || "username"}</p>
             </div>
           </div>
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors"
+            className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-white rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -151,60 +151,60 @@ export function LibraryMemberAnalyticsModal({
             <>
               {/* Metric Cards Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100 flex flex-col justify-center">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 flex items-center gap-1">
+                <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-100 dark:border-amber-900/30 flex flex-col justify-center">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1">
                     <Flame className="w-3.5 h-3.5" /> Current
                   </span>
-                  <span className="text-xl font-extrabold text-amber-900 mt-1">
-                    {data.currentStreak} <span className="text-xs font-medium text-amber-600">days</span>
+                  <span className="text-xl font-extrabold text-amber-900 dark:text-amber-200 mt-1">
+                    {data.currentStreak} <span className="text-xs font-medium text-amber-600 dark:text-amber-400">days</span>
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100 flex flex-col justify-center">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600 flex items-center gap-1">
+                <div className="p-3.5 rounded-2xl bg-orange-50/70 dark:bg-orange-950/25 border border-orange-100 dark:border-orange-900/30 flex flex-col justify-center">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400 flex items-center gap-1">
                     <Award className="w-3.5 h-3.5" /> Best Streak
                   </span>
-                  <span className="text-xl font-extrabold text-orange-900 mt-1">
-                    {data.longestStreak} <span className="text-xs font-medium text-orange-600">days</span>
+                  <span className="text-xl font-extrabold text-orange-900 dark:text-orange-200 mt-1">
+                    {data.longestStreak} <span className="text-xs font-medium text-orange-600 dark:text-orange-400">days</span>
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex flex-col justify-center">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 flex items-center gap-1">
+                <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-100 dark:border-emerald-900/30 flex flex-col justify-center">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5" /> Days Visited
                   </span>
-                  <span className="text-xl font-extrabold text-emerald-900 mt-1">
-                    {data.totalDaysAttended} <span className="text-xs font-medium text-emerald-600">days</span>
+                  <span className="text-xl font-extrabold text-emerald-900 dark:text-emerald-200 mt-1">
+                    {data.totalDaysAttended} <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">days</span>
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 flex flex-col justify-center">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1">
+                <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/25 border border-blue-100 dark:border-blue-900/30 flex flex-col justify-center">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" /> Total Hours
                   </span>
-                  <span className="text-xl font-extrabold text-blue-900 mt-1">
-                    {data.totalHoursStudied} <span className="text-xs font-medium text-blue-600">hrs</span>
+                  <span className="text-xl font-extrabold text-blue-900 dark:text-blue-200 mt-1">
+                    {data.totalHoursStudied} <span className="text-xs font-medium text-blue-600 dark:text-blue-400">hrs</span>
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100 flex flex-col justify-center col-span-2 sm:col-span-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 flex items-center gap-1">
+                <div className="p-3.5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/25 border border-purple-100 dark:border-purple-900/30 flex flex-col justify-center col-span-2 sm:col-span-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1">
                     <TrendingUp className="w-3.5 h-3.5" /> Avg Session
                   </span>
-                  <span className="text-xl font-extrabold text-purple-900 mt-1">
+                  <span className="text-xl font-extrabold text-purple-900 dark:text-purple-200 mt-1">
                     {data.averageSessionDuration}
                   </span>
                 </div>
               </div>
 
               {/* 7-Day Hours Studied Bar Chart */}
-              <div className="p-5 rounded-3xl bg-gray-50/70 border border-gray-100 space-y-3">
+              <div className="p-5 rounded-3xl bg-gray-50/70 dark:bg-slate-900/60 border border-gray-100 dark:border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-purple-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                     7-Day Study Hours Distribution
                   </h4>
-                  <span className="text-[11px] text-gray-400 font-medium">Current Week</span>
+                  <span className="text-[11px] text-gray-400 dark:text-slate-500 font-medium">Current Week</span>
                 </div>
 
                 <div className="h-44 w-full pt-2">
@@ -233,18 +233,18 @@ export function LibraryMemberAnalyticsModal({
               {/* Recent Visits Log Table */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-200">
                     Recent Study Sessions Log
                   </h4>
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-[11px] text-gray-400 dark:text-slate-500">
                     Showing latest {data.recentVisits?.length || 0} visits
                   </span>
                 </div>
 
-                <div className="border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+                <div className="border border-gray-100 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-bold uppercase tracking-wider">
+                      <tr className="bg-gray-50/80 dark:bg-slate-900/80 border-b border-gray-100 dark:border-slate-800 text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider">
                         <th className="py-2.5 px-4">Date</th>
                         <th className="py-2.5 px-3">Entry</th>
                         <th className="py-2.5 px-3">Exit</th>
@@ -252,25 +252,25 @@ export function LibraryMemberAnalyticsModal({
                         <th className="py-2.5 px-4 text-right">Attendance Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                    <tbody className="divide-y divide-gray-100 dark:divide-slate-800/80 text-gray-700 dark:text-slate-300">
                       {data.recentVisits && data.recentVisits.length > 0 ? (
                         data.recentVisits.map((v) => (
-                          <tr key={v.id} className="hover:bg-gray-50/50 transition-colors">
-                            <td className="py-2.5 px-4 font-semibold text-gray-900">{v.date}</td>
-                            <td className="py-2.5 px-3 font-mono text-gray-600">{v.entryTime}</td>
-                            <td className="py-2.5 px-3 font-mono text-gray-600">{v.exitTime}</td>
-                            <td className="py-2.5 px-3 font-semibold text-gray-800">
+                          <tr key={v.id} className="hover:bg-gray-50/50 dark:hover:bg-emerald-950/15 transition-colors">
+                            <td className="py-2.5 px-4 font-semibold text-gray-900 dark:text-white">{v.date}</td>
+                            <td className="py-2.5 px-3 font-mono text-gray-600 dark:text-slate-400">{v.entryTime}</td>
+                            <td className="py-2.5 px-3 font-mono text-gray-600 dark:text-slate-400">{v.exitTime}</td>
+                            <td className="py-2.5 px-3 font-semibold text-gray-800 dark:text-slate-200">
                               {v.durationMinutes} min
                             </td>
                             <td className="py-2.5 px-4 text-right">
                               {v.attended ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                   Attendance Counted (≥30m)
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                                  <AlertCircle className="w-3 h-3 text-amber-600" />
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40">
+                                  <AlertCircle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                                   Study Hours Only (&lt;30m)
                                 </span>
                               )}
@@ -279,7 +279,7 @@ export function LibraryMemberAnalyticsModal({
                         ))
                       ) : (
                         <tr>
-                          <td colSpan={5} className="py-6 text-center text-gray-400">
+                          <td colSpan={5} className="py-6 text-center text-gray-400 dark:text-slate-500">
                             No study session logs recorded.
                           </td>
                         </tr>
@@ -293,10 +293,10 @@ export function LibraryMemberAnalyticsModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end bg-gray-50/50">
+        <div className="px-6 py-4 border-t border-gray-100 dark:border-slate-800 flex justify-end bg-gray-50/50 dark:bg-slate-900/60">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-bold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors shadow-sm"
+            className="px-5 py-2 text-xs font-bold text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 border border-gray-200 dark:border-slate-700 rounded-xl transition-colors shadow-sm"
           >
             Close
           </button>

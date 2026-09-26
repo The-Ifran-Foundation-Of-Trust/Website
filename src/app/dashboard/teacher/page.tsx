@@ -188,19 +188,20 @@ export default function TeacherDashboard() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden"
+              className="relative w-full max-w-md bg-white dark:bg-[#0b1120] rounded-3xl shadow-2xl border border-gray-100 dark:border-slate-800 overflow-hidden"
             >
-              <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+              <div className="p-6 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
                     <AlertOctagon className="w-5 h-5 text-red-500" /> Declare Class Off
                   </h2>
-                  <p className="text-xs text-gray-500 mt-1">Notify your students immediately.</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">Notify your students immediately.</p>
                 </div>
                 <button
                   onClick={() => setShowClassOffModal(false)}
                   disabled={classOffLoading}
-                  className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors disabled:opacity-50"
+                  aria-label="Close modal"
+                  className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors disabled:opacity-50"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -208,7 +209,7 @@ export default function TeacherDashboard() {
 
               <div className="p-6 space-y-5">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Date</label>
+                  <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Date</label>
                   <Input
                     type="date"
                     value={classOffData.date}
@@ -219,7 +220,7 @@ export default function TeacherDashboard() {
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-sm font-medium text-gray-700">Select Classes</label>
+                  <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Select Classes</label>
                   <div className="grid grid-cols-2 gap-3">
                     {assignedClasses.map((cls) => (
                       <button
@@ -228,8 +229,8 @@ export default function TeacherDashboard() {
                         onClick={() => toggleClassSelection(cls)}
                         className={`px-4 py-2.5 rounded-xl border text-sm font-medium transition-all ${
                           classOffData.classes.includes(cls)
-                            ? "bg-red-50 border-red-200 text-red-700 font-semibold"
-                            : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
+                            ? "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 font-semibold"
+                            : "bg-white dark:bg-[#050505] border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:border-gray-300 dark:hover:border-slate-600"
                         }`}
                       >
                         {cls}
@@ -239,17 +240,17 @@ export default function TeacherDashboard() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Reason (Optional)</label>
+                  <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Reason (Optional)</label>
                   <textarea
                     placeholder="e.g. Unwell today, will reschedule..."
                     value={classOffData.reason}
                     onChange={(e) => setClassOffData({ ...classOffData, reason: e.target.value })}
-                    className="w-full h-24 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 resize-none"
+                    className="w-full h-24 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-[#050505] px-4 py-3 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 resize-none"
                   />
                 </div>
               </div>
 
-              <div className="p-6 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+              <div className="p-6 bg-gray-50 dark:bg-slate-900/60 border-t border-gray-100 dark:border-slate-800 flex justify-end gap-3">
                 <Button variant="outline" onClick={() => setShowClassOffModal(false)} disabled={classOffLoading}>
                   Cancel
                 </Button>

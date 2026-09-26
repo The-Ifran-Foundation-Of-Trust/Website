@@ -110,6 +110,10 @@ body {
   color: #f8fafc !important;
 }
 
+.dark .dashboard-root .text-gray-700 {
+  color: #cbd5e1 !important;
+}
+
 .dark .dashboard-root .hover\:text-gray-900:hover,
 .dark .dashboard-root .hover\:text-gray-800:hover {
   color: #10b981 !important;

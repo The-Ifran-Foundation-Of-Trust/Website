@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ArrowLeft, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
 import { api } from "@/lib/api";
-import { OTPModal } from "./OTPModal";
+import { InlineOtpVerification } from "./InlineOtpVerification";
 
 interface StudentRegistrationPanelProps {
   onBack: () => void;
@@ -121,21 +121,35 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
     }
   };
 
+  if (showOtp) {
+    return (
+      <InlineOtpVerification
+        email={registrationEmail}
+        onVerify={handleVerifyOtp}
+        onBack={() => setShowOtp(false)}
+        onResend={() => api.requestOtp(registrationEmail)}
+        title="Verify Your Email"
+        subtitle="Enter the 6-digit verification code sent to"
+        backLabel="Edit registration details"
+      />
+    );
+  }
+
   if (isSuccess) {
     return (
       <div className="relative w-full h-full flex flex-col justify-center items-center px-8 text-center">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-6"
+          className="w-20 h-20 bg-emerald-100 dark:bg-emerald-950/60 rounded-full flex items-center justify-center mb-6 border border-emerald-200 dark:border-emerald-800/40"
         >
-          <CheckCircle2 className="w-10 h-10 text-indigo-600" />
+          <CheckCircle2 className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
         </motion.div>
         <motion.h2 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="text-2xl font-bold text-gray-900 mb-3"
+          className="text-2xl font-bold text-gray-900 dark:text-white mb-3"
         >
           Application Submitted!
         </motion.h2>
@@ -143,7 +157,7 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="text-gray-500 mb-8 max-w-sm"
+          className="text-gray-500 dark:text-slate-400 mb-8 max-w-sm"
         >
           Your registration request has been sent to the administration. You will be able to log in once a teacher accepts your application.
         </motion.p>
@@ -163,13 +177,6 @@ export function StudentRegistrationPanel({ onBack }: StudentRegistrationPanelPro
 
   return (
     <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14">
-      <OTPModal
-        isOpen={showOtp}
-        email={registrationEmail}
-        onClose={() => setShowOtp(false)}
-        onVerify={handleVerifyOtp}
-        onResend={() => alert("OTP Resent!")}
-      />
 
       {/* Back button */}
       <motion.div

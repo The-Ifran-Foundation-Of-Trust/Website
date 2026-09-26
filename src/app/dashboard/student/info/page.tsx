@@ -67,7 +67,7 @@ export default function StudentInfoPage() {
         </div>
         <button
           onClick={() => setIsSettingsOpen(true)}
-          className="w-full md:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900 rounded-xl transition-colors font-medium shadow-sm"
+          className="w-full md:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-white dark:bg-[#0b1120] border border-gray-200 dark:border-slate-800 text-gray-700 dark:text-slate-200 hover:bg-emerald-50/60 dark:hover:bg-slate-800/80 hover:text-emerald-800 dark:hover:text-emerald-400 hover:border-emerald-300 dark:hover:border-emerald-500/40 rounded-xl transition-colors font-medium shadow-sm"
         >
           <Settings className="w-4 h-4 mr-2" />
           Settings
