@@ -374,7 +374,7 @@ export default function AdminDashboardPage() {
             {graphsData && graphsData.classDistribution && graphsData.classDistribution.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={graphsData.classDistribution} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" strokeOpacity={0.2} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-gray-200 dark:text-slate-800" strokeOpacity={0.6} />
                   <XAxis
                     dataKey="className"
                     tickLine={false}
@@ -387,16 +387,28 @@ export default function AdminDashboardPage() {
                     tick={{ fill: "#94a3b8", fontSize: 12 }}
                   />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: "rgba(15, 23, 42, 0.95)",
-                      borderRadius: "0.75rem",
-                      border: "1px solid rgba(51, 65, 85, 0.6)",
-                      color: "#ffffff",
-                      fontSize: "12px",
+                    cursor={{ fill: "rgba(16, 185, 129, 0.06)" }}
+                    content={({ active, payload, label }: any) => {
+                      if (active && payload && payload.length) {
+                        const count = payload[0].value;
+                        return (
+                          <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-3 rounded-xl shadow-xl text-xs">
+                            <p className="font-semibold text-gray-900 dark:text-white mb-1.5">{label}</p>
+                            <div className="flex items-center gap-2">
+                              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                              <span className="text-gray-600 dark:text-slate-300">Enrolled Students:</span>
+                              <span className="font-bold text-gray-900 dark:text-white">{count}</span>
+                            </div>
+                          </div>
+                        );
+                      }
+                      return null;
                     }}
-                    labelStyle={{ color: "#e2e8f0", fontWeight: 600 }}
                   />
-                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
+                  <Legend
+                    wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
+                    formatter={(value) => <span className="text-gray-600 dark:text-slate-300 font-medium text-xs">{value}</span>}
+                  />
                   <Bar
                     dataKey="studentCount"
                     name="Enrolled"

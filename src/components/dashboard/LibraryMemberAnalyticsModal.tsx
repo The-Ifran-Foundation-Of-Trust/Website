@@ -213,15 +213,25 @@ export function LibraryMemberAnalyticsModal({
                       data={data.weeklyHours || []}
                       margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-gray-200 dark:text-slate-800" strokeOpacity={0.6} />
                       <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                       <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                       <Tooltip
-                        formatter={(val?: number | string | readonly (string | number)[]) => [`${val ?? 0} hrs`, "Hours Studied"]}
-                        contentStyle={{
-                          borderRadius: "12px",
-                          border: "1px solid #e2e8f0",
-                          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                        cursor={{ fill: "rgba(139, 92, 246, 0.06)" }}
+                        content={({ active, payload, label }: any) => {
+                          if (active && payload && payload.length) {
+                            const val = payload[0].value;
+                            return (
+                              <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-2.5 rounded-xl shadow-xl text-xs">
+                                <p className="font-semibold text-gray-900 dark:text-white mb-1">{label}</p>
+                                <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-medium">
+                                  <span>Hours Studied:</span>
+                                  <span className="font-bold">{val ?? 0} hrs</span>
+                                </div>
+                              </div>
+                            );
+                          }
+                          return null;
                         }}
                       />
                       <Bar dataKey="hours" fill="#8b5cf6" radius={[6, 6, 0, 0]} maxBarSize={32} />
