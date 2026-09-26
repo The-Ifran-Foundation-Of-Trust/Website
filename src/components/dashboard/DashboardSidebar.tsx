@@ -48,13 +48,22 @@ export function DashboardSidebar({
   const router = useRouter();
   const { theme, setTheme } = useTheme();
 
-  // Collapsed state for desktop (persisted in localStorage if available)
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("tift_sidebar_collapsed") === "true";
+  // Collapsed state for desktop (starts false to ensure matching SSR/client initial HTML)
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
+
+  // Sync saved collapse preference safely after hydration
+  useEffect(() => {
+    try {
+      if (typeof window !== "undefined") {
+        const saved = localStorage.getItem("tift_sidebar_collapsed");
+        if (saved === "true") {
+          setIsCollapsed(true);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
     }
-    return false;
-  });
+  }, []);
 
   // Mobile drawer open state
   const [isMobileOpen, setIsMobileOpen] = useState(false);
