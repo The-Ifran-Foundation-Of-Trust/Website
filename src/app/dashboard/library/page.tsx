@@ -211,7 +211,7 @@ export default function LibraryDashboardPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-8 bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6"
+        className="reveal p-8 bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6"
       >
         <div className="space-y-2 text-center md:text-left">
           <div className="flex items-center justify-center md:justify-start gap-2">
@@ -270,7 +270,7 @@ export default function LibraryDashboardPage() {
       </motion.div>
 
       {/* KPI Cards: Streak & Rank */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="reveal grid grid-cols-1 md:grid-cols-2 gap-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -314,7 +314,7 @@ export default function LibraryDashboardPage() {
       </div>
 
       {/* Dual Graphs: Hours Studied & Attendance Trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="reveal grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Graph 1: Weekly Hours Studied */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

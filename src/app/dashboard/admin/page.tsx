@@ -188,7 +188,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => (
           <motion.div
             key={stat.title}
@@ -216,7 +216,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 7-Day Attendance Trend Area Chart */}
         <div className="lg:col-span-2 bg-white dark:bg-[#0b1120] p-6 rounded-3xl border border-gray-100 dark:border-slate-800/80 shadow-sm flex flex-col justify-between">
           <div>
@@ -428,7 +428,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Live Recent Pending Applications Feed */}
-      <div className="bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800/80 shadow-sm p-6 space-y-4">
+      <div className="reveal bg-white dark:bg-[#0b1120] rounded-3xl border border-gray-100 dark:border-slate-800/80 shadow-sm p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-900/50 flex items-center justify-center flex-shrink-0">

@@ -419,7 +419,7 @@ export default function TeacherDashboard() {
       </motion.div>
 
       {/* 2. Summary Statistics (Section 9: Number Emphasis, Hierarchy, Skeletons) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+      <div className="reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
         {/* Card 1: Total Students */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
@@ -534,7 +534,7 @@ export default function TeacherDashboard() {
       </div>
 
       {/* 3. Analytics Grid (Section 10, 11, 12, 13: 7-Day Trend Chart + Present vs Absent Composition) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main 7-Day Attendance Trend AreaChart (2 Cols) */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}

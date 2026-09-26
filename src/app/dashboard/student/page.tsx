@@ -88,7 +88,7 @@ export default function StudentDashboardPage() {
       </motion.div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <HoverCard className="rounded-3xl p-6 shadow-sm bg-white dark:bg-[#0b1120] border border-gray-100 dark:border-slate-800 flex flex-col justify-center h-full">
             <div className="flex items-center space-x-4 mb-2">
@@ -143,7 +143,7 @@ export default function StudentDashboardPage() {
       </div>
 
       {/* Donut Chart: Attended vs Absent Strictly */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="reveal">
         <HoverCard className="rounded-3xl p-8 shadow-sm bg-white dark:bg-[#0b1120] border border-gray-100 dark:border-slate-800">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="w-full md:w-1/2">
@@ -203,7 +203,7 @@ export default function StudentDashboardPage() {
       </motion.div>
 
       {/* Class Announcements & Class Off Feed */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="reveal">
         <HoverCard className="rounded-3xl p-8 shadow-sm bg-white dark:bg-[#0b1120] border border-gray-100 dark:border-slate-800 space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
