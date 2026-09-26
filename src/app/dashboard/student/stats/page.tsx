@@ -64,9 +64,14 @@ export default function StudentStatsPage() {
           const denseMonthData = [];
 
           for (let d = 1; d <= daysInMonth; d++) {
+            const dayDate = new Date(currentYear, currentMonthIndex, d);
+            const dayOfWeek = dayDate.getDay(); // 0 = Sun, 5 = Fri
             let status = recordMap.get(d);
             if (!status) {
-              if (isCurrentMonth && d > todayDate) {
+              if (dayOfWeek === 5) {
+                // Friday is weekly institutional holiday (§33)
+                status = "holiday";
+              } else if (isCurrentMonth && d > todayDate) {
                 status = "future";
               } else if (!isCurrentMonth && viewDate > now) {
                 status = "future";
@@ -341,40 +346,43 @@ export default function StudentStatsPage() {
                   // Only meaningful states receive containers/borders.
                   let containerStyles = "hover:bg-slate-100/80 dark:hover:bg-white/5";
                   let numberStyles = "text-slate-800 dark:text-slate-200 font-semibold";
-                  let indicator: React.ReactNode = null;
+                  let badgeLabel: string | null = null;
+                  let badgeStyles = "";
 
                   if (isToday) {
                     // Today: TIFT green border + subtle glow + green tint
                     containerStyles =
                       "border-2 border-emerald-500 dark:border-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/15 shadow-[0_0_12px_rgba(16,185,129,0.22)]";
                     numberStyles = "text-slate-900 dark:text-white font-extrabold";
-                    indicator = (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm mt-0.5" />
-                    );
+                    badgeLabel = isHoliday ? "Holiday" : isPresent ? "Present" : isAbsent ? "Absent" : "Today";
+                    badgeStyles = isHoliday
+                      ? "text-cyan-700 dark:text-cyan-300 font-bold"
+                      : isPresent
+                      ? "text-emerald-700 dark:text-emerald-300 font-bold"
+                      : isAbsent
+                      ? "text-rose-700 dark:text-rose-300 font-bold"
+                      : "text-emerald-700 dark:text-emerald-400 font-bold";
                   } else if (isHoliday) {
-                    // Holiday: Cool cyan treatment per §31, §32
+                    // Holiday: Cool cyan treatment per §31, §32, §33
                     containerStyles =
-                      "bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/30 dark:border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.15)]";
-                    numberStyles = "text-cyan-700 dark:text-cyan-300 font-bold";
-                    indicator = (
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-sm mt-0.5" />
-                    );
+                      "bg-cyan-500/10 dark:bg-cyan-950/40 border border-cyan-400/40 dark:border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.15)]";
+                    numberStyles = "text-cyan-800 dark:text-cyan-200 font-bold";
+                    badgeLabel = "Holiday";
+                    badgeStyles = "text-cyan-700 dark:text-cyan-300 font-bold";
                   } else if (isPresent) {
                     // Present: TIFT green subtle surface
                     containerStyles =
-                      "bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30 dark:border-emerald-500/30";
-                    numberStyles = "text-emerald-700 dark:text-emerald-300 font-bold";
-                    indicator = (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm mt-0.5" />
-                    );
+                      "bg-emerald-500/10 dark:bg-emerald-950/40 border border-emerald-400/40 dark:border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.12)]";
+                    numberStyles = "text-emerald-800 dark:text-emerald-200 font-bold";
+                    badgeLabel = "Present";
+                    badgeStyles = "text-emerald-700 dark:text-emerald-400 font-bold";
                   } else if (isAbsent) {
                     // Absent: Restrained red surface per §27 - §29
                     containerStyles =
-                      "bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/30 dark:border-rose-500/30";
-                    numberStyles = "text-rose-700 dark:text-rose-300 font-bold";
-                    indicator = (
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shadow-sm mt-0.5" />
-                    );
+                      "bg-rose-500/10 dark:bg-rose-950/40 border border-rose-400/40 dark:border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.12)]";
+                    numberStyles = "text-rose-800 dark:text-rose-200 font-bold";
+                    badgeLabel = "Absent";
+                    badgeStyles = "text-rose-700 dark:text-rose-400 font-bold";
                   } else if (isFuture) {
                     // Future date: subtle, clean, upcoming
                     numberStyles = "text-slate-400/70 dark:text-slate-600 font-medium";
@@ -403,17 +411,21 @@ export default function StudentStatsPage() {
                       type="button"
                       aria-label={ariaLabelText}
                       onClick={() => setSelectedDay(data.day === selectedDay ? null : data.day)}
-                      className={`aspect-square w-full min-h-[44px] sm:min-h-[58px] md:min-h-[68px] rounded-2xl flex flex-col items-center justify-center p-1 transition-all duration-150 relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-95 ${containerStyles} ${selectedRing}`}
+                      className={`aspect-square w-full min-h-[46px] sm:min-h-[58px] md:min-h-[68px] rounded-2xl flex flex-col items-center justify-center p-1 transition-all duration-150 relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-95 ${containerStyles} ${selectedRing}`}
                     >
                       {/* Centered Date Number */}
-                      <span className={`text-sm sm:text-base md:text-lg tracking-tight ${numberStyles}`}>
+                      <span className={`text-sm sm:text-base md:text-lg tracking-tight leading-none ${numberStyles}`}>
                         {data.day}
                       </span>
 
-                      {/* State Indicator Slot */}
-                      <div className="h-2 flex items-center justify-center">
-                        {indicator}
-                      </div>
+                      {/* State Label: uppercase bold text matching specification (§2, §31, §33) */}
+                      {badgeLabel ? (
+                        <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-wider mt-1 leading-none ${badgeStyles}`}>
+                          {badgeLabel}
+                        </span>
+                      ) : (
+                        <div className="h-2.5" />
+                      )}
                     </button>
                   );
                 })}
