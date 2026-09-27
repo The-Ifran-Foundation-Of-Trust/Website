@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AboutDevelopersModal } from "./AboutDevelopersModal";
 
 export interface NavItem {
   name: string;
@@ -73,6 +74,9 @@ export function DashboardSidebar({
 
   // Mobile drawer open state
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  // About Developers modal state
+  const [isAboutDevsOpen, setIsAboutDevsOpen] = useState(false);
 
   // User details state
   const [user, setUser] = useState({
@@ -300,6 +304,46 @@ export function DashboardSidebar({
               </div>
             );
           })}
+
+          {/* About Developers Option with Hammer Emoji */}
+          <div className="relative group pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileOpen(false);
+                setIsAboutDevsOpen(true);
+              }}
+              aria-label="About Developers"
+              className={cn(
+                "flex items-center rounded-xl transition-all duration-200 w-full text-left relative",
+                isCollapsed ? "md:justify-center md:h-11 md:w-11 md:mx-auto" : "px-3.5 py-3 md:py-2.5 gap-3.5",
+                "text-gray-600 dark:text-slate-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:bg-emerald-50/50 dark:hover:bg-slate-800/60"
+              )}
+            >
+              <div className="relative flex-shrink-0 flex items-center justify-center">
+                <span className="text-base select-none leading-none" role="img" aria-label="Developers">
+                  🛠️
+                </span>
+              </div>
+
+              {/* Item Text */}
+              <span
+                className={cn(
+                  "text-sm font-medium tracking-tight truncate flex-1 transition-all duration-200",
+                  isCollapsed ? "md:hidden" : "block"
+                )}
+              >
+                About Developers
+              </span>
+            </button>
+
+            {/* Collapsed Tooltip on Hover */}
+            {isCollapsed && (
+              <div className="hidden md:block pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1 rounded-lg bg-gray-900 dark:bg-slate-800 text-white text-xs font-medium whitespace-nowrap shadow-lg opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+                About Developers 🛠️
+              </div>
+            )}
+          </div>
         </nav>
 
         {/* Footer Area: Theme Toggle, Profile Card & Logout */}
@@ -394,6 +438,12 @@ export function DashboardSidebar({
           )}
         </div>
       </aside>
+
+      {/* About Developers Glassmorphic Modal */}
+      <AboutDevelopersModal
+        isOpen={isAboutDevsOpen}
+        onClose={() => setIsAboutDevsOpen(false)}
+      />
     </>
   );
 }
