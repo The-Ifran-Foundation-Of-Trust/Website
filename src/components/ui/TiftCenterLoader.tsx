@@ -48,7 +48,6 @@ export function TiftCenterLoader({
             fill
             sizes={`${dimensions.logo}px`}
             className="object-contain drop-shadow-sm select-none"
-            priority
           />
         </div>
       </div>

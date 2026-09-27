@@ -185,9 +185,9 @@ export function DashboardSidebar({
         {/* Header: Logo, Portal Title & Collapse Toggle */}
         <div className={cn(
           "h-18 py-4 flex items-center border-b border-gray-100 dark:border-slate-800/80 relative transition-all duration-300",
-          isCollapsed ? "px-2.5 justify-between" : "px-4 justify-between"
+          isCollapsed ? "px-2 justify-between" : "px-4 justify-between"
         )}>
-          <div className={cn("flex items-center min-w-0 transition-all duration-300", isCollapsed ? "gap-2" : "gap-3")}>
+          <div className={cn("flex items-center min-w-0 transition-all duration-300", isCollapsed ? "gap-1.5" : "gap-3")}>
             {/* Real TIFT Project Logo Asset */}
             <div className="relative w-8 h-8 rounded-xl overflow-hidden flex-shrink-0 bg-white/70 dark:bg-slate-800/70 border border-gray-100 dark:border-slate-800/80 p-0.5 shadow-sm">
               <Image
@@ -196,7 +196,6 @@ export function DashboardSidebar({
                 fill
                 sizes="32px"
                 className="object-contain"
-                priority
               />
             </div>
 
@@ -204,7 +203,7 @@ export function DashboardSidebar({
             <div
               className={cn(
                 "overflow-hidden transition-all duration-200",
-                isCollapsed ? "md:hidden" : "block min-w-0"
+                isCollapsed ? "hidden" : "block min-w-0"
               )}
             >
               <h2 className="text-sm font-bold tracking-tight text-gray-900 dark:text-white truncate">
@@ -245,7 +244,7 @@ export function DashboardSidebar({
         </div>
 
         {/* Scrollable Navigation List with Enhanced Option Spacing */}
-        <nav className="flex-1 px-3.5 py-4 space-y-2.5 md:space-y-2 overflow-y-auto custom-scrollbar">
+        <nav className="flex-1 px-3.5 py-4 space-y-2.5 md:space-y-2 overflow-y-auto overflow-x-hidden custom-scrollbar">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
@@ -345,7 +344,7 @@ export function DashboardSidebar({
         </nav>
 
         {/* Footer Area: Theme Toggle, Profile Card & Logout */}
-        <div className="p-3.5 border-t border-gray-100 dark:border-slate-800/80 space-y-3 mt-auto">
+        <div className={cn("border-t border-gray-100 dark:border-slate-800/80 space-y-3 mt-auto", isCollapsed ? "p-2" : "p-3.5")}>
           {/* Theme Toggle Area */}
           <div className="relative group">
             <div className={cn(isCollapsed ? "flex justify-center" : "px-1")}>

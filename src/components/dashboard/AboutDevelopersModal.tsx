@@ -47,11 +47,13 @@ export function AboutDevelopersModal({ isOpen, onClose }: AboutDevelopersModalPr
             role="dialog"
             aria-modal="true"
             aria-labelledby="contributors-heading"
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur-2xl border border-white/60 dark:border-slate-800/80 shadow-2xl p-6 sm:p-8 z-10 custom-scrollbar transition-colors duration-300"
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-3xl bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur-2xl border border-white/60 dark:border-slate-800/80 shadow-2xl p-6 sm:p-8 z-10 custom-scrollbar transition-colors duration-300"
           >
-            {/* Ambient emerald backlight inside card */}
-            <div className="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/10 dark:bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-teal-500/10 dark:bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+            {/* Ambient emerald backlight inside card (strictly clipped) */}
+            <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none" aria-hidden="true">
+              <div className="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/10 dark:bg-emerald-500/15 rounded-full blur-3xl" />
+              <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-teal-500/10 dark:bg-teal-500/10 rounded-full blur-3xl" />
+            </div>
 
             {/* Header */}
             <div className="flex items-start justify-between pb-5 border-b border-gray-100 dark:border-slate-800/80 relative z-10">
@@ -192,16 +194,15 @@ export function AboutDevelopersModal({ isOpen, onClose }: AboutDevelopersModalPr
 
                     {/* Terminal Prompt Portfolio Link */}
                     <a
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        // Placeholder link per user instructions
-                      }}
-                      title="Portfolio link coming soon"
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                      href="https://paragonal.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Visit Portfolio: https://paragonal.vercel.app/"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors"
                     >
                       <Terminal className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span>portfolio link</span>
+                      <span>paragonal.vercel.app</span>
+                      <ExternalLink className="w-3 h-3 opacity-60 flex-shrink-0" />
                     </a>
                   </div>
                 </div>
