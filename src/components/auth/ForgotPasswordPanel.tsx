@@ -13,7 +13,7 @@ interface ForgotPasswordPanelProps {
   role?: string;
 }
 
-export function ForgotPasswordPanel({ onBack, role }: ForgotPasswordPanelProps) {
+export function ForgotPasswordPanel({ onBack }: ForgotPasswordPanelProps) {
   const [step, setStep] = useState<"email" | "otp" | "reset" | "success">("email");
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);

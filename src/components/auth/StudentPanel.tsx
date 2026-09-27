@@ -40,7 +40,7 @@ export function StudentPanel({ onBack, onLoginSuccess, onRegister, onForgotPassw
         setError(response.message || "Login failed");
         setIsLoading(false);
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred.");
       setIsLoading(false);
     }

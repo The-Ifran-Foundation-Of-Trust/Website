@@ -11,10 +11,7 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  Cell
+  ResponsiveContainer
 } from "recharts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -192,17 +189,7 @@ export default function TeacherDashboard() {
     }
   };
 
-  // Formatted numbers
-  const formattedTotalStudents = totalStudents !== null ? String(totalStudents).padStart(2, "0") : "00";
-  const formattedPresent = stats?.totalPresent !== undefined ? String(stats.totalPresent).padStart(2, "0") : "00";
-  const formattedAbsent = stats?.totalAbsent !== undefined ? String(stats.totalAbsent).padStart(2, "0") : "00";
   const overallPercentage = stats?.overallAttendancePercentage !== undefined ? stats.overallAttendancePercentage : 100;
-
-  // Composition data for Today's Present vs Absent chart
-  const todayComposition = [
-    { name: "Present", value: stats?.totalPresent || 0, color: "#10b981" },
-    { name: "Absent", value: stats?.totalAbsent || 0, color: "#f43f5e" },
-  ];
   const totalRecordedToday = (stats?.totalPresent || 0) + (stats?.totalAbsent || 0);
 
   return (

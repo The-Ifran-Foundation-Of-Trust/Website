@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Mail, Phone, Calendar, Shield, Edit2, Save, X, CheckCircle, AlertCircle, GraduationCap } from "lucide-react";
+import { User, Mail, Phone, Shield, Edit2, Save, X, CheckCircle, AlertCircle, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -22,7 +22,12 @@ export default function StudentProfilePage() {
     phoneNumber: "", 
   });
 
-  const fetchProfile = async () => {
+  const showToast = useCallback((message: string, type: "success" | "error") => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  const fetchProfile = useCallback(async () => {
     try {
       setLoading(true);
       const data = await api.getStudentInfo();
@@ -32,21 +37,16 @@ export default function StudentProfilePage() {
         email: data?.email || "",
         phoneNumber: data?.phone || "+1 (555) 000-0000",
       });
-    } catch (err) {
+    } catch {
       showToast("Failed to load profile data", "error");
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     fetchProfile();
-  }, []);
-
-  const showToast = (message: string, type: "success" | "error") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
-  };
+  }, [fetchProfile]);
 
   const handleSave = async () => {
     setSaving(true);
