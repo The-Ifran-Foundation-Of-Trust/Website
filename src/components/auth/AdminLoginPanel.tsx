@@ -42,7 +42,7 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
         setTimeout(() => setShake(false), 500);
         setIsLoading(false);
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred.");
       setShake(true);
       setTimeout(() => setShake(false), 500);

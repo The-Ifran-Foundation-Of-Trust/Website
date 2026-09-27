@@ -34,7 +34,6 @@ export function RegistrationPanel({ onBack, role }: RegistrationPanelProps) {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     generateCaptcha();
   }, []);
 

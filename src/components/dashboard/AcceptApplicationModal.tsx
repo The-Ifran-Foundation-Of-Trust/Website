@@ -38,7 +38,7 @@ export function AcceptApplicationModal({ isOpen, onClose, application, onSuccess
       } else {
         setError("Failed to accept application.");
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred.");
     } finally {
       setIsLoading(false);

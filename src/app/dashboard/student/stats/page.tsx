@@ -12,7 +12,6 @@ import {
   BookOpen,
   Percent,
   X,
-  Sparkles,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
@@ -45,6 +44,12 @@ export default function StudentStatsPage() {
     const fetchData = async () => {
       setIsLoading(true);
       try {
+        const fetchNow = new Date();
+        const fetchIsCurrentMonth =
+          viewDate.getFullYear() === fetchNow.getFullYear() &&
+          viewDate.getMonth() === fetchNow.getMonth();
+        const fetchTodayDate = fetchNow.getDate();
+
         const [calData, infoData] = await Promise.all([
           api.getStudentAttendanceCalendar(period, currentYear, currentMonthIndex + 1),
           api.getStudentInfo(),
@@ -77,9 +82,9 @@ export default function StudentStatsPage() {
               if (dayOfWeek === 5 || dayOfWeek === 0) {
                 // Friday and Sunday are weekly institutional holidays
                 status = "holiday";
-              } else if (isCurrentMonth && d > todayDate) {
+              } else if (fetchIsCurrentMonth && d > fetchTodayDate) {
                 status = "future";
-              } else if (!isCurrentMonth && viewDate > now) {
+              } else if (!fetchIsCurrentMonth && viewDate > fetchNow) {
                 status = "future";
               } else {
                 status = "unmarked";

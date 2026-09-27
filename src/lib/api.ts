@@ -124,6 +124,7 @@ const handleResponse = async (response: Response) => {
   if (response.status === 401) {
     if (typeof window !== "undefined") {
       sessionStorage.removeItem("token");
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/";
     }
     throw new Error("Unauthorized");
@@ -600,6 +601,7 @@ export const api = {
     if (res.status === 401) {
       if (typeof window !== "undefined") {
         sessionStorage.removeItem("token");
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = "/";
       }
       throw new Error("Unauthorized");
@@ -667,6 +669,7 @@ export const api = {
     if (res.status === 401) {
       if (typeof window !== "undefined") {
         sessionStorage.removeItem("token");
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = "/";
       }
       throw new Error("Unauthorized");

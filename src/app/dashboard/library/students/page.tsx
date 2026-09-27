@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, Award, User, Search, Loader2, BarChart2, Trophy, Flame, Clock } from "lucide-react";
+import { ChevronRight, User, Search, Loader2, BarChart2, Trophy, Flame, Clock } from "lucide-react";
 import { api } from "@/lib/api";
 import { LibraryMemberAnalyticsModal } from "@/components/dashboard/LibraryMemberAnalyticsModal";
 
@@ -20,7 +20,7 @@ export default function LibraryStudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [students, setStudents] = useState<LeaderboardEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [myUsername, setMyUsername] = useState(() =>
+  const [myUsername] = useState(() =>
     typeof window !== "undefined" ? sessionStorage.getItem("username") || "" : ""
   );
 

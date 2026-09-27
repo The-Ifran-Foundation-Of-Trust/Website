@@ -17,7 +17,7 @@ export function StudentApprovalsPanel() {
       setIsLoading(true);
       const data = await api.getApplications();
       setApplications(data || []);
-    } catch (err: any) {
+    } catch {
       setError("Failed to load pending applications.");
     } finally {
       setIsLoading(false);

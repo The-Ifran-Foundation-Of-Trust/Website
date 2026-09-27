@@ -28,7 +28,6 @@ export function OTPModal({ isOpen, email, onVerify, onClose, onResend }: OTPModa
   // Reset state when modal opens
   useEffect(() => {
     if (isOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOtp(["", "", "", "", "", ""]);
       setError("");
       // Focus first input on next tick

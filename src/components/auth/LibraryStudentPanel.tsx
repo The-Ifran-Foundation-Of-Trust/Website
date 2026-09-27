@@ -39,7 +39,7 @@ export function LibraryStudentPanel({ onBack, onRegister, onLoginSuccess }: Libr
         setError(response.message || "Invalid Library ID or password.");
         setIsLoading(false);
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred.");
       setIsLoading(false);
     }

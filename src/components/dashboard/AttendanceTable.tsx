@@ -2,7 +2,6 @@
 
 import { useState, useEffect, KeyboardEvent, useRef } from "react";
 import { Check, X, ChevronDown, CheckCircle2, Clock, Loader2, Download } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { api, Student } from "@/lib/api";
 
 const CLASSES = ["Class VI", "Class IX", "Class XI"];

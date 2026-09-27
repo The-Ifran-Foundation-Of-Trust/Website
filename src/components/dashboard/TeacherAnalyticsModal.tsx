@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Calendar, Percent, AlertTriangle, BookOpen, Users, CheckCircle2 } from "lucide-react";
+import { X, Calendar, Percent, AlertTriangle, BookOpen, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { AnimatedProgressBar } from "@/components/ui/AnimatedProgressBar";

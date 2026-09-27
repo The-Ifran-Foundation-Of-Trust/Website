@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { User, Mail, Shield, Edit2, Save, X, CheckCircle, AlertCircle, Camera } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -21,7 +21,12 @@ export default function TeacherProfilePage() {
     email: "",
   });
 
-  const fetchProfile = async () => {
+  const showToast = useCallback((message: string, type: "success" | "error") => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  const fetchProfile = useCallback(async () => {
     try {
       setLoading(true);
       const data = await api.getTeacherProfile();
@@ -30,21 +35,16 @@ export default function TeacherProfilePage() {
         name: data.name || "",
         email: data.email || "",
       });
-    } catch (err) {
+    } catch {
       showToast("Failed to load profile data", "error");
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     fetchProfile();
-  }, []);
-
-  const showToast = (message: string, type: "success" | "error") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
-  };
+  }, [fetchProfile]);
 
   const handleSave = async () => {
     setSaving(true);

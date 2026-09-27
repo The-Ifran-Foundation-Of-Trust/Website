@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import {
-  CalendarCheck,
   TrendingUp,
   AlertCircle,
   Award,
@@ -14,7 +13,6 @@ import {
   Timer,
   BookOpen,
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import {
   AreaChart,
   Area,

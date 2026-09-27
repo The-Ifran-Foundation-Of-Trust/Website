@@ -2,9 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Clock, Users, ArrowRight, TrendingUp, Save, CheckCircle2, AlertCircle, Loader2, LogIn, LogOut } from "lucide-react";
+import { ChevronRight, Clock, Users, TrendingUp, Save, CheckCircle2, Loader2, LogIn, LogOut } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api";
 
 export default function LibraryAttendancePage() {
