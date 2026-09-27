@@ -134,6 +134,7 @@ export function WelcomePanel({ view }: WelcomePanelProps) {
             src={currentConfig.image}
             alt={currentConfig.alt}
             fill
+            sizes="(max-width: 768px) 224px, 240px"
             className={currentConfig.imageStyle}
             priority
           />

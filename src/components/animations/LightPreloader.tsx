@@ -33,7 +33,7 @@ export function LightPreloader() {
 
           {/* Centered TIFT Logo */}
           <motion.div
-            className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center select-none"
+            className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 select-none"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
@@ -41,10 +41,9 @@ export function LightPreloader() {
             <Image
               src="/tift_logo.png"
               alt="TIFT Logo"
-              width={112}
-              height={112}
-              className="w-full h-full object-contain drop-shadow-md"
-              style={{ width: "auto", height: "auto" }}
+              fill
+              sizes="(max-width: 640px) 96px, 112px"
+              className="object-contain drop-shadow-md"
               priority
             />
           </motion.div>

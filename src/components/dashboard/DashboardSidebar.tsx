@@ -188,14 +188,13 @@ export function DashboardSidebar({
         )}>
           <div className={cn("flex items-center min-w-0 transition-all duration-300", isCollapsed ? "gap-2" : "gap-3")}>
             {/* Real TIFT Project Logo Asset */}
-            <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 bg-white/70 dark:bg-slate-800/70 border border-gray-100 dark:border-slate-800/80 p-0.5 shadow-sm">
+            <div className="relative w-8 h-8 rounded-xl overflow-hidden flex-shrink-0 bg-white/70 dark:bg-slate-800/70 border border-gray-100 dark:border-slate-800/80 p-0.5 shadow-sm">
               <Image
                 src="/tift_logo.png"
                 alt="TIFT Logo"
-                width={32}
-                height={32}
-                className="w-full h-full object-contain"
-                style={{ width: "auto", height: "auto" }}
+                fill
+                sizes="32px"
+                className="object-contain"
                 priority
               />
             </div>
