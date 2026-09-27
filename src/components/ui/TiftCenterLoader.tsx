@@ -45,6 +45,7 @@ export function TiftCenterLoader({
             width={dimensions.logo}
             height={dimensions.logo}
             className="object-contain drop-shadow-sm select-none"
+            style={{ width: "auto", height: "auto" }}
             priority
           />
         </div>

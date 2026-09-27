@@ -44,6 +44,7 @@ export function LightPreloader() {
               width={112}
               height={112}
               className="w-full h-full object-contain drop-shadow-md"
+              style={{ width: "auto", height: "auto" }}
               priority
             />
           </motion.div>

@@ -11,8 +11,6 @@ import {
   X, 
   LogOut, 
   ArrowLeft, 
-  Sun, 
-  Moon,
   LucideIcon 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,7 +45,7 @@ export function DashboardSidebar({
 }: DashboardSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
 
   // Mounted state to eliminate client-server hydration mismatch
   const [isMounted, setIsMounted] = useState(false);
@@ -175,21 +173,25 @@ export function DashboardSidebar({
       <aside
         className={cn(
           "h-screen bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-md border-r border-gray-200/80 dark:border-slate-800/90 flex flex-col z-50 flex-shrink-0 transition-all duration-300 ease-in-out fixed md:static top-0 left-0",
-          isCollapsed ? "md:w-[76px]" : "md:w-[270px]",
+          isCollapsed ? "md:w-[84px]" : "md:w-[270px]",
           isMobileOpen ? "w-[285px] sm:w-[290px] translate-x-0 shadow-2xl" : "w-[285px] sm:w-[290px] -translate-x-full md:translate-x-0"
         )}
       >
         {/* Header: Logo, Portal Title & Collapse Toggle */}
-        <div className="h-18 px-4 py-4 flex items-center justify-between border-b border-gray-100 dark:border-slate-800/80 relative">
-          <div className={cn("flex items-center min-w-0 transition-all duration-300", isCollapsed ? "md:justify-center md:w-full" : "gap-3")}>
+        <div className={cn(
+          "h-18 py-4 flex items-center border-b border-gray-100 dark:border-slate-800/80 relative transition-all duration-300",
+          isCollapsed ? "px-2.5 justify-between" : "px-4 justify-between"
+        )}>
+          <div className={cn("flex items-center min-w-0 transition-all duration-300", isCollapsed ? "gap-2" : "gap-3")}>
             {/* Real TIFT Project Logo Asset */}
-            <div className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 bg-white/70 dark:bg-slate-800/70 border border-gray-100 dark:border-slate-800/80 p-0.5 shadow-sm">
+            <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 bg-white/70 dark:bg-slate-800/70 border border-gray-100 dark:border-slate-800/80 p-0.5 shadow-sm">
               <Image
                 src="/tift_logo.png"
                 alt="TIFT Logo"
-                width={36}
-                height={36}
+                width={32}
+                height={32}
                 className="w-full h-full object-contain"
+                style={{ width: "auto", height: "auto" }}
                 priority
               />
             </div>
@@ -212,17 +214,12 @@ export function DashboardSidebar({
             </div>
           </div>
 
-          {/* Desktop Arrow Toggle Button - Intentionally anchored to sidebar border */}
+          {/* Desktop Arrow Toggle Button - Fully inside sidebar header */}
           <button
             type="button"
             onClick={toggleCollapse}
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className={cn(
-              "hidden md:flex items-center justify-center rounded-lg border border-gray-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 text-gray-400 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-400 dark:hover:border-emerald-500/60 shadow-sm transition-all duration-200",
-              isCollapsed
-                ? "absolute -right-3 top-5 z-40 w-6 h-6 rounded-full bg-white dark:bg-[#0b1120] border-gray-300 dark:border-slate-700 shadow-md hover:scale-110"
-                : "w-7 h-7"
-            )}
+            className="hidden md:flex items-center justify-center w-7 h-7 rounded-lg border border-gray-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 text-gray-400 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-400 dark:hover:border-emerald-500/60 shadow-sm transition-all duration-200 flex-shrink-0"
           >
             <ChevronLeft
               className={cn(
@@ -309,24 +306,9 @@ export function DashboardSidebar({
         <div className="p-3.5 border-t border-gray-100 dark:border-slate-800/80 space-y-3 mt-auto">
           {/* Theme Toggle Area */}
           <div className="relative group">
-            {isCollapsed ? (
-              <button
-                type="button"
-                onClick={() => setTheme(isDark ? "light" : "dark")}
-                aria-label="Toggle color theme"
-                className="hidden md:flex items-center justify-center w-11 h-11 mx-auto rounded-xl border border-gray-200/80 dark:border-slate-800 text-gray-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-50/50 dark:hover:bg-slate-800/60 transition-colors"
-              >
-                {isDark ? (
-                  <Moon className="w-4 h-4 text-emerald-400" />
-                ) : (
-                  <Sun className="w-4 h-4 text-amber-500" />
-                )}
-              </button>
-            ) : (
-              <div className="px-1">
-                <ThemeToggle variant="full" />
-              </div>
-            )}
+            <div className={cn(isCollapsed ? "flex justify-center" : "px-1")}>
+              <ThemeToggle variant={isCollapsed ? "icon" : "full"} />
+            </div>
 
             {/* Theme Tooltip in Collapsed Mode */}
             {isCollapsed && (

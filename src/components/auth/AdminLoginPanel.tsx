@@ -53,21 +53,22 @@ export function AdminLoginPanel({ onBack, onLoginSuccess }: AdminLoginPanelProps
   return (
     <div className="relative w-full h-full flex flex-col justify-center px-8 md:px-14">
       {/* Back Button */}
-      <motion.button
+      <motion.div
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
-        onClick={onBack}
         className="absolute top-6 left-6"
       >
         <Button
           variant="ghost"
           size="icon"
+          onClick={onBack}
           className="rounded-full hover:bg-gray-100/50 text-gray-500"
           type="button"
+          aria-label="Go back to role selection"
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
-      </motion.button>
+      </motion.div>
 
       <motion.div
         initial={{ opacity: 0, y: 10 }}
