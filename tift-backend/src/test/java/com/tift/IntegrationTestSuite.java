@@ -730,7 +730,8 @@ public class IntegrationTestSuite {
                 .andExpect(jsonPath("$[0].date").value("2026-10-01"))
                 .andExpect(jsonPath("$[30].date").value("2026-10-31"))
                 .andExpect(jsonPath("$[24].date").value("2026-10-25"))
-                .andExpect(jsonPath("$[24].status").value("future"));
+                .andExpect(jsonPath("$[24].status").value("holiday"))
+                .andExpect(jsonPath("$[30].status", "$[0].status").value("future"));
     }
 
     @Test
