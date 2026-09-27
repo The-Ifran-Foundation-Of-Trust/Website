@@ -24,6 +24,15 @@ export const metadata: Metadata = {
   },
   description:
     "Enterprise school management platform streamlining academic rosters, daily attendance, library tracking, and system broadcasts.",
+  icons: {
+    icon: [
+      { url: "/tift_logo.png", type: "image/png" },
+      { url: "/icon.png", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/tift_logo.png",
+    apple: "/tift_logo.png",
+  },
   openGraph: {
     title: "TIFT Management Portal",
     description: "Enterprise school attendance & academic directory management platform.",
