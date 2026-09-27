@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Terminal, ExternalLink, Sparkles } from "lucide-react";
+import { X, Terminal, ExternalLink, Sparkles, Hammer, ArrowRight } from "lucide-react";
 
 interface AboutDevelopersModalProps {
   isOpen: boolean;
@@ -56,8 +56,8 @@ export function AboutDevelopersModal({ isOpen, onClose }: AboutDevelopersModalPr
             {/* Header */}
             <div className="flex items-start justify-between pb-5 border-b border-gray-100 dark:border-slate-800/80 relative z-10">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-xl shadow-sm">
-                  🛠️
+                <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center shadow-sm">
+                  <Hammer className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 <div>
                   <h2
@@ -128,24 +128,24 @@ export function AboutDevelopersModal({ isOpen, onClose }: AboutDevelopersModalPr
 
                 {/* Achievements List */}
                 <ul className="mt-4 space-y-2 text-sm text-gray-700 dark:text-slate-300">
-                  <li className="flex items-start gap-2">
-                    <span className="text-base leading-none select-none flex-shrink-0">➡️</span>
+                  <li className="flex items-start gap-2.5">
+                    <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                     <span className="font-semibold text-gray-900 dark:text-white">Main Backend Engineer</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-base leading-none select-none flex-shrink-0">➡️</span>
+                  <li className="flex items-start gap-2.5">
+                    <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                     <span>Fixed most of the bugs</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-base leading-none select-none flex-shrink-0">➡️</span>
+                  <li className="flex items-start gap-2.5">
+                    <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                     <span>Contributed maximum to this Website</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-base leading-none select-none flex-shrink-0">➡️</span>
+                  <li className="flex items-start gap-2.5">
+                    <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                     <span>Fixed major ui bugs</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-base leading-none select-none flex-shrink-0">➡️</span>
+                  <li className="flex items-start gap-2.5">
+                    <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                     <span className="font-medium text-emerald-700 dark:text-emerald-400">Lead Developer</span>
                   </li>
                 </ul>
@@ -208,12 +208,12 @@ export function AboutDevelopersModal({ isOpen, onClose }: AboutDevelopersModalPr
 
                 {/* Achievements List */}
                 <ul className="mt-4 space-y-2 text-sm text-gray-700 dark:text-slate-300">
-                  <li className="flex items-start gap-2">
-                    <span className="text-base leading-none select-none flex-shrink-0">➡️</span>
+                  <li className="flex items-start gap-2.5">
+                    <ArrowRight className="w-4 h-4 text-teal-600 dark:text-teal-400 flex-shrink-0 mt-0.5" />
                     <span className="font-semibold text-gray-900 dark:text-white">Frontend Developer</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-base leading-none select-none flex-shrink-0">➡️</span>
+                  <li className="flex items-start gap-2.5">
+                    <ArrowRight className="w-4 h-4 text-teal-600 dark:text-teal-400 flex-shrink-0 mt-0.5" />
                     <span>Designed the Ui</span>
                   </li>
                 </ul>
