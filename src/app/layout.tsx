@@ -24,6 +24,15 @@ export const metadata: Metadata = {
   },
   description:
     "Enterprise school management platform streamlining academic rosters, daily attendance, library tracking, and system broadcasts.",
+  icons: {
+    icon: [
+      { url: "/tift_logo.png", type: "image/png" },
+      { url: "/icon.png", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/tift_logo.png",
+    apple: "/tift_logo.png",
+  },
   openGraph: {
     title: "TIFT Management Portal",
     description: "Enterprise school attendance & academic directory management platform.",
@@ -54,9 +63,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <body suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 dark:bg-[#030712] text-gray-900 dark:text-slate-100 transition-colors duration-200`}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange={false}>
           <RouteProgressBar />
           <ScrollRevealInit />
           {children}

@@ -38,14 +38,16 @@ export function TiftCenterLoader({
         />
 
         {/* Stable center TIFT Logo */}
-        <div className="relative z-10 flex items-center justify-center p-1">
+        <div
+          className="relative z-10 flex items-center justify-center"
+          style={{ width: dimensions.logo, height: dimensions.logo }}
+        >
           <Image
             src="/tift_logo.png"
             alt="TIFT"
-            width={dimensions.logo}
-            height={dimensions.logo}
+            fill
+            sizes={`${dimensions.logo}px`}
             className="object-contain drop-shadow-sm select-none"
-            priority
           />
         </div>
       </div>
