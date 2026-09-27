@@ -165,7 +165,7 @@ export default function AnnouncementsPage() {
                 <option value="ALL">All Users (Global Broadcast)</option>
                 <option value="TEACHER">Teachers Only</option>
                 <option value="STUDENT">All Academic Students</option>
-                <option value="LIBRARY">Library Students Only</option>
+                <option value="LIBRARY_STUDENT">Library Students Only</option>
                 <option value="Class VI">Class VI Only</option>
                 <option value="Class IX">Class IX Only</option>
                 <option value="Class XI">Class XI Only</option>

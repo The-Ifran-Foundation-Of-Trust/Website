@@ -125,4 +125,41 @@ public class MassEmailSlowQueueServiceTest {
         verify(emailService).sendGenericEmail(eq("charlie@tift.edu"), eq(expectedSubject), contains("Heavy Rainfall"));
         verify(emailService).sendGenericEmail(eq("diana@tift.edu"), eq(expectedSubject), contains("Heavy Rainfall"));
     }
+
+    @Test
+    @DisplayName("Mass announcement dispatch: Library audience dispatches to both User and Student library members")
+    void sendMassAnnouncementEmailAsync_LibraryAudience_DispatchesLibraryMembers() {
+        StudentEntity s1 = new StudentEntity();
+        s1.setName("Rachit");
+        s1.setClassName("Library");
+        s1.setRollNo("LIB-05");
+        s1.setEmail("rachitanand3.8.2011@gmail.com");
+
+        User u1 = new User("testlib", "pass", "LIBRARY_STUDENT", "testlib@tift.edu");
+
+        when(studentRepository.findAll()).thenReturn(List.of(s1));
+        when(userRepository.findAll()).thenReturn(List.of(u1));
+
+        massEmailService.sendMassAnnouncementEmailAsync("Library Books Arrived", "New stock in reference.", "LIBRARY");
+
+        verify(emailService).sendGenericEmail(eq("rachitanand3.8.2011@gmail.com"), eq("TIFT Announcement: Library Books Arrived"), eq("New stock in reference."));
+        verify(emailService).sendGenericEmail(eq("testlib@tift.edu"), eq("TIFT Announcement: Library Books Arrived"), eq("New stock in reference."));
+    }
+
+    @Test
+    @DisplayName("Mass announcement dispatch: LIBRARY_STUDENT audience dispatches to library members")
+    void sendMassAnnouncementEmailAsync_LibraryStudentAudience_DispatchesLibraryMembers() {
+        StudentEntity s1 = new StudentEntity();
+        s1.setName("Rachit");
+        s1.setClassName("Library");
+        s1.setRollNo("LIB-05");
+        s1.setEmail("rachitanand3.8.2011@gmail.com");
+
+        when(studentRepository.findAll()).thenReturn(List.of(s1));
+        when(userRepository.findAll()).thenReturn(List.of());
+
+        massEmailService.sendMassAnnouncementEmailAsync("Exam Study Hall", "Hall open 24/7.", "LIBRARY_STUDENT");
+
+        verify(emailService).sendGenericEmail(eq("rachitanand3.8.2011@gmail.com"), eq("TIFT Announcement: Exam Study Hall"), eq("Hall open 24/7."));
+    }
 }

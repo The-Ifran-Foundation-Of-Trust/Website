@@ -10,6 +10,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -54,9 +56,24 @@ public class MassEmailSlowQueueService {
                     .filter(e -> e != null && !e.isBlank())
                     .distinct()
                     .toList();
+        } else if (targetAudience != null && ("LIBRARY".equalsIgnoreCase(targetAudience) || "LIBRARY_STUDENT".equalsIgnoreCase(targetAudience) || "LIBRARY_MEMBERS".equalsIgnoreCase(targetAudience))) {
+            Set<String> emails = new LinkedHashSet<>();
+            studentRepository.findAll().stream()
+                    .filter(s -> "Library".equalsIgnoreCase(s.getClassName()) || (s.getRollNo() != null && s.getRollNo().startsWith("LIB-")))
+                    .map(StudentEntity::getEmail)
+                    .filter(e -> e != null && !e.isBlank())
+                    .forEach(emails::add);
+            userRepository.findAll().stream()
+                    .filter(User::isActive)
+                    .filter(u -> u.getEmail() != null && !u.getEmail().isBlank())
+                    .filter(u -> "LIBRARY_STUDENT".equalsIgnoreCase(u.getRole()) || "LIBRARY".equalsIgnoreCase(u.getRole()))
+                    .map(User::getEmail)
+                    .forEach(emails::add);
+            recipientEmails = new ArrayList<>(emails);
         } else {
             List<User> users = userRepository.findAll();
-            recipientEmails = users.stream()
+            Set<String> emails = new LinkedHashSet<>();
+            users.stream()
                     .filter(User::isActive)
                     .filter(u -> u.getEmail() != null && !u.getEmail().isBlank())
                     .filter(u -> {
@@ -74,12 +91,24 @@ public class MassEmailSlowQueueService {
                             if ("TEACHERS".equalsIgnoreCase(targetAudience) && "TEACHER".equalsIgnoreCase(role)) {
                                 return true;
                             }
+                            if (("LIBRARY".equalsIgnoreCase(role) || "LIBRARY_STUDENT".equalsIgnoreCase(role)) &&
+                                ("LIBRARY".equalsIgnoreCase(targetAudience) || "LIBRARY_STUDENT".equalsIgnoreCase(targetAudience) || "LIBRARY_MEMBERS".equalsIgnoreCase(targetAudience))) {
+                                return true;
+                            }
                         }
                         return false;
                     })
                     .map(User::getEmail)
-                    .distinct()
-                    .toList();
+                    .forEach(emails::add);
+
+            if (targetAudience == null || targetAudience.isBlank() || "ALL".equalsIgnoreCase(targetAudience)) {
+                studentRepository.findAll().stream()
+                        .map(StudentEntity::getEmail)
+                        .filter(e -> e != null && !e.isBlank())
+                        .forEach(emails::add);
+            }
+
+            recipientEmails = new ArrayList<>(emails);
         }
 
         log.info("Resolved {} recipient(s) for announcement mass email dispatch", recipientEmails.size());
